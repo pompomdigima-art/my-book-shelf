@@ -7,9 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="我的書庫" />
   <title>我的實體書庫</title>
-  <!-- 條碼掃描庫 (ZXing) -->
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
-  <!-- 分享圖生成庫 (html2canvas) -->
   <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
@@ -22,6 +20,8 @@
       --gold: #e5a93c;
       --border: #e2e0d8;
       --danger: #cf222e;
+      --warn-bg: #fff8c5;
+      --warn-border: #d4a72c;
       --safe-top: env(safe-area-inset-top, 16px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
     }
@@ -34,7 +34,6 @@
       padding-top: var(--safe-top);
       padding-bottom: calc(84px + var(--safe-bottom));
     }
-    /* Header */
     header {
       position: sticky;
       top: 0;
@@ -51,13 +50,7 @@
       justify-content: space-between;
       margin-bottom: 10px;
     }
-    .header-title {
-      font-size: 20px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .header-title { font-size: 20px; font-weight: 700; }
     .icon-btns { display: flex; gap: 8px; }
     .icon-btn {
       background: var(--card);
@@ -67,14 +60,8 @@
       font-size: 14px;
       cursor: pointer;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 4px;
     }
-    .search-bar {
-      display: none;
-      margin-bottom: 8px;
-    }
+    .search-bar { display: none; margin-bottom: 8px; }
     .search-bar.open { display: block; }
     .search-bar input {
       width: 100%;
@@ -84,7 +71,6 @@
       background: var(--card);
       font-size: 15px;
     }
-    /* Category Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -110,7 +96,6 @@
       border-color: var(--accent);
     }
 
-    /* Bookshelf Grid */
     .shelf-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -130,11 +115,7 @@
       flex-direction: column;
       position: relative;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
-    .book-card:active { transform: scale(0.98); }
-
-    /* Series Stack Effect */
     .book-card.is-series {
       box-shadow: 4px 4px 0 #e6e3da, 8px 8px 0 #d5d1c5, 0 4px 10px rgba(0,0,0,0.05);
       margin-right: 4px;
@@ -151,11 +132,7 @@
       align-items: center;
       justify-content: center;
     }
-    .cover-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .cover-placeholder {
       padding: 12px;
       text-align: center;
@@ -187,7 +164,6 @@
       padding: 2px 6px;
       border-radius: 6px;
     }
-
     .book-title {
       font-size: 14px;
       font-weight: 700;
@@ -204,7 +180,21 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .mini-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
       margin-bottom: 6px;
+    }
+    .mini-cat-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 600;
     }
     .book-meta {
       margin-top: auto;
@@ -215,8 +205,6 @@
     }
     .stars { color: var(--gold); letter-spacing: -1px; }
     .date-txt { color: var(--sub); font-size: 11px; }
-
-    /* Progress bar for reading */
     .progress-bar {
       width: 100%;
       height: 4px;
@@ -225,12 +213,8 @@
       overflow: hidden;
       margin-top: 6px;
     }
-    .progress-fill {
-      height: 100%;
-      background: #d97706;
-    }
+    .progress-fill { height: 100%; background: #d97706; }
 
-    /* Floating Scan Button */
     .fab-wrap {
       position: fixed;
       bottom: calc(16px + var(--safe-bottom));
@@ -262,13 +246,12 @@
       padding: 13px 16px;
     }
 
-    /* Modals */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0,0,0,0.5);
+      background: rgba(0,0,0,0.55);
       align-items: flex-end;
       justify-content: center;
     }
@@ -276,8 +259,8 @@
     .modal-sheet {
       background: var(--card);
       width: 100%;
-      max-width: 600px;
-      max-height: 92vh;
+      max-width: 620px;
+      max-height: 93vh;
       border-radius: 20px 20px 0 0;
       overflow-y: auto;
       padding: 18px 18px calc(24px + var(--safe-bottom));
@@ -301,7 +284,27 @@
       cursor: pointer;
     }
 
-    /* Form Controls */
+    .dup-alert {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .dup-alert-title { font-weight: 700; margin-bottom: 4px; color: #7d4e00; }
+    .dup-btn {
+      margin-top: 8px;
+      background: #7d4e00;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .form-row { margin-bottom: 12px; }
     .form-row label {
       display: block;
@@ -333,13 +336,54 @@
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: #fee2e2; color: var(--danger); margin-top: 8px; }
 
-    /* Star Picker */
+    /* Multi-category Chips */
+    .tag-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tag-chip {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: #faf9f6;
+      color: var(--sub);
+      cursor: pointer;
+      user-select: none;
+    }
+    .tag-chip.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Candidate Covers */
+    .candidate-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0 10px;
+    }
+    .candidate-item {
+      width: 56px;
+      height: 84px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+      cursor: pointer;
+      background: #eae7df;
+    }
+    .candidate-item.active { border-color: var(--accent); }
+    .candidate-item img { width: 100%; height: 100%; object-fit: cover; }
+
     .star-picker { display: flex; gap: 8px; font-size: 28px; cursor: pointer; }
     .star-picker span { color: #d0d7de; }
     .star-picker span.active { color: var(--gold); }
 
-    /* Cover Edit Box */
-    .edit-top { display: flex; gap: 14px; margin-bottom: 14px; }
+    .edit-top { display: flex; gap: 14px; margin-bottom: 10px; }
     .edit-cover {
       width: 90px;
       height: 135px;
@@ -368,7 +412,22 @@
       cursor: pointer;
     }
 
-    /* Scanner Video */
+    /* Cropper Canvas */
+    #cropStage {
+      position: relative;
+      width: 100%;
+      max-height: 55vh;
+      background: #111;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      margin-bottom: 12px;
+    }
+    #cropCanvas { max-width: 100%; max-height: 55vh; display: block; }
+
     #scannerWrap {
       position: relative;
       width: 100%;
@@ -387,7 +446,6 @@
       box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
     }
 
-    /* Series List Item */
     .series-item {
       display: flex;
       gap: 12px;
@@ -407,7 +465,6 @@
       flex-shrink: 0;
     }
 
-    /* Share Card Preview */
     .share-card {
       background: linear-gradient(145deg, #244b3f 0%, #162e27 100%);
       color: #fff;
@@ -433,12 +490,7 @@
       object-fit: cover;
       background: #333;
     }
-    .platform-links {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
+    .platform-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .platform-chip {
       font-size: 11px;
       padding: 4px 8px;
@@ -448,11 +500,7 @@
       text-decoration: none;
       font-weight: 600;
     }
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--sub);
-    }
+    .empty-state { text-align: center; padding: 60px 20px; color: var(--sub); }
   </style>
 </head>
 <body>
@@ -461,13 +509,13 @@
   <div class="header-top">
     <div class="header-title">📚 我的實體書庫</div>
     <div class="icon-btns">
-      <button class="icon-btn" onclick="toggleSearch()" title="搜尋">🔍</button>
-      <button class="icon-btn" onclick="openShareModal()" title="年度金選分享">🏆 分享</button>
-      <button class="icon-btn" onclick="openBackupModal()" title="備份與搬家">⚙️</button>
+      <button class="icon-btn" onclick="toggleSearch()">🔍</button>
+      <button class="icon-btn" onclick="openShareModal()">🏆 分享</button>
+      <button class="icon-btn" onclick="openBackupModal()">⚙️</button>
     </div>
   </div>
   <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" placeholder="搜尋書名、作者、系列或筆記..." oninput="renderShelf()" />
+    <input type="search" id="searchInput" placeholder="搜尋書名、作者、系列、分類或筆記..." oninput="renderShelf()" />
   </div>
   <div class="tabs" id="categoryTabs"></div>
 </header>
@@ -479,7 +527,7 @@
   <button class="fab secondary" onclick="openEditModal()">＋ 手動</button>
 </div>
 
-<!-- 1. 掃描條碼 Modal -->
+<!-- 1. 條碼掃描 Modal -->
 <div class="modal" id="scannerModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -494,7 +542,7 @@
       請將書背條碼對準綠色框框...
     </p>
     <div class="grid-2" style="margin-top:12px;">
-      <input type="text" id="manualIsbnInput" placeholder="或手動輸入 ISBN" style="padding:10px; border:1px solid var(--border); border-radius:10px;" />
+      <input type="text" id="manualIsbnInput" placeholder="或輸入 ISBN 查詢/搜尋" style="padding:10px; border:1px solid var(--border); border-radius:10px;" />
       <button class="btn btn-primary" onclick="lookupManualIsbn()">查詢 ISBN</button>
     </div>
   </div>
@@ -508,25 +556,38 @@
       <button class="close-btn" onclick="closeModal('editModal')">✕</button>
     </div>
 
+    <!-- 重複 ISBN 提醒與快速開啟 -->
+    <div class="dup-alert" id="duplicateIsbnBox" style="display:none;">
+      <div class="dup-alert-title">⚠️ 書庫中已有相同 ISBN 的書籍！</div>
+      <div id="duplicateBookSummary"></div>
+      <button type="button" class="dup-btn" id="openExistingBookBtn">直接開啟這筆既有紀錄</button>
+    </div>
+
     <input type="hidden" id="bookId" />
-    <input type="file" id="coverFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleCoverUpload(event)" />
+    <input type="file" id="coverFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleCoverFilePicked(event)" />
 
     <div class="edit-top">
       <div class="edit-cover" onclick="document.getElementById('coverFileInput').click()">
         <img id="editCoverPreview" style="display:none" />
         <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center;">點擊拍書封<br/>或選圖</span>
-        <div class="edit-cover-btn">📷 換封面</div>
+        <div class="edit-cover-btn">📷 拍照/裁切</div>
       </div>
       <div style="flex:1;">
         <div class="form-row">
-          <label>書名 *</label>
+          <label>書名 *（掃碼後自動帶入，可手動修改）</label>
           <input type="text" id="bookTitle" placeholder="例如：原子習慣" />
         </div>
         <div class="form-row" style="margin-bottom:0;">
-          <label>作者</label>
+          <label>作者（掃碼後自動帶入，可手動修改）</label>
           <input type="text" id="bookAuthor" placeholder="例如：詹姆斯·克利爾" />
         </div>
       </div>
+    </div>
+
+    <!-- 網路搜尋到的多張候選封面 -->
+    <div id="candidateCoversBox" class="form-row" style="display:none;">
+      <label>🖼️ 網路書目候選封面（點選切換，或左側自行拍照裁切）</label>
+      <div class="candidate-strip" id="candidateCoversList"></div>
     </div>
 
     <div class="grid-2">
@@ -566,16 +627,20 @@
       </div>
     </div>
 
-    <div class="grid-2">
-      <div class="form-row">
-        <label>手動分類</label>
-        <input type="text" id="bookCategory" list="categorySuggestions" placeholder="例如：文學小說、漫畫" />
-        <datalist id="categorySuggestions"></datalist>
+    <!-- 多分類標籤選擇 + 自訂新增（自動歸併同義詞） -->
+    <div class="form-row">
+      <label>分類標籤（可複選，例如同時選「懸疑」與「愛情」；同義詞會自動歸併）</label>
+      <div class="tag-selector" id="categoryChipPicker"></div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="新增或輸入分類（如 bl / 耽美 / 推理）" style="flex:1;" />
+        <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋ 加入</button>
       </div>
-      <div class="form-row">
-        <label>ISBN（選填）</label>
-        <input type="text" id="bookIsbn" placeholder="978..." />
-      </div>
+      <datalist id="categorySuggestions"></datalist>
+    </div>
+
+    <div class="form-row">
+      <label>ISBN</label>
+      <input type="text" id="bookIsbn" placeholder="978..." />
     </div>
 
     <div class="form-row">
@@ -604,7 +669,27 @@
   </div>
 </div>
 
-<!-- 3. 系列書籍展開 Modal -->
+<!-- 3. 書封裁切 Modal -->
+<div class="modal" id="cropModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">✂️ 裁切書封畫面</div>
+      <button class="close-btn" onclick="closeModal('cropModal')">✕</button>
+    </div>
+    <p style="font-size:12px; color:var(--sub); margin-top:0;">
+      拖曳綠色裁切框調整書封範圍，完成後按「確認裁切」。
+    </p>
+    <div id="cropStage">
+      <canvas id="cropCanvas"></canvas>
+    </div>
+    <div class="grid-2">
+      <button class="btn btn-outline" onclick="closeModal('cropModal')">取消</button>
+      <button class="btn btn-primary" onclick="applyCrop()">確認裁切</button>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 系列展開 Modal -->
 <div class="modal" id="seriesModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -619,7 +704,7 @@
   </div>
 </div>
 
-<!-- 4. 年度金選與分享卡 Modal -->
+<!-- 5. 年度金選分享卡 Modal -->
 <div class="modal" id="shareModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -636,7 +721,6 @@
         <select id="shareCatFilter" onchange="renderSharePreview()"></select>
       </div>
     </div>
-
     <div id="shareCardCapture" class="share-card">
       <h3 id="shareCardHeading">🏆 2026 我的年度金選書單</h3>
       <p class="sub" id="shareCardSub">精選高分實體閱讀紀錄</p>
@@ -645,12 +729,11 @@
         Generated by 我的私人實體書庫
       </div>
     </div>
-
     <button class="btn btn-primary" onclick="exportShareImage()">📸 儲存 / 分享書單圖片</button>
   </div>
 </div>
 
-<!-- 5. 備份與無痛搬家 Modal -->
+<!-- 6. 備份與無痛搬家 Modal -->
 <div class="modal" id="backupModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -658,8 +741,7 @@
       <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:13px; color:var(--sub); line-height:1.6;">
-      🔒 <strong>資安說明</strong>：你的所有書單、自拍書封與心得皆 100% 儲存在本機 iPhone 瀏覽器中，不會上傳至任何伺服器。<br/>
-      建議定期匯出 JSON 備份檔存至 iCloud 雲端硬碟，未來轉移至 iOS 原生 App 時可直接一鍵匯入。
+      🔒 <strong>資安說明</strong>：所有書單、裁切書封與筆記皆 100% 儲存在本機 iPhone 瀏覽器中，不會上傳至任何伺服器。
     </p>
     <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整書庫備份 (.json)</button>
     <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
@@ -668,7 +750,6 @@
 </div>
 
 <script>
-  // ====== 1. IndexedDB 本機資料庫設定（支援大容量自拍書封） ======
   const DB_NAME = 'MyPhysicalBookshelfDB';
   const DB_VERSION = 1;
   const STORE_NAME = 'books';
@@ -677,7 +758,42 @@
   let currentTab = 'ALL';
   let currentRating = 5;
   let currentCoverDataUrl = '';
+  let selectedCategories = [];
+  let candidateCovers = [];
   let codeReader = null;
+
+  // 同義詞歸併表（可依個人習慣擴充）
+  const SYNONYM_MAP = {
+    'bl': '耽美 (BL)',
+    '耽美': '耽美 (BL)',
+    'boys love': '耽美 (BL)',
+    'gl': '百合 (GL)',
+    '百合': '百合 (GL)',
+    '推理': '推理懸疑',
+    '懸疑': '推理懸疑',
+    '偵探': '推理懸疑',
+    'sci-fi': '科幻',
+    '科幻小說': '科幻',
+    '奇幻小說': '奇幻',
+    '自我成長': '心理成長',
+    '個人成長': '心理成長',
+    '心理學': '心理成長'
+  };
+
+  function normalizeCategory(raw) {
+    const cleaned = (raw || '').trim();
+    if (!cleaned) return '';
+    const lower = cleaned.toLowerCase();
+    return SYNONYM_MAP[lower] || SYNONYM_MAP[cleaned] || cleaned;
+  }
+
+  // 取得一本書的所有分類陣列（相容舊版單一 category 欄位）
+  function getBookCategories(book) {
+    const list = Array.isArray(book.categories) && book.categories.length > 0
+      ? book.categories
+      : (book.category ? [book.category] : []);
+    return [...new Set(list.map(normalizeCategory).filter(Boolean))];
+  }
 
   function initDB() {
     return new Promise((resolve, reject) => {
@@ -688,10 +804,7 @@
           database.createObjectStore(STORE_NAME, { keyPath: 'id' });
         }
       };
-      req.onsuccess = (e) => {
-        db = e.target.result;
-        resolve(db);
-      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
       req.onerror = (e) => reject(e.target.error);
     });
   }
@@ -699,12 +812,8 @@
   function loadAllBooks() {
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.getAll();
-      req.onsuccess = () => {
-        allBooks = req.result || [];
-        resolve(allBooks);
-      };
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => { allBooks = req.result || []; resolve(allBooks); };
     });
   }
 
@@ -724,7 +833,6 @@
     });
   }
 
-  // ====== 2. 資安防 XSS 輔助函式 ======
   function escapeHtml(str) {
     if (!str) return '';
     return String(str)
@@ -735,16 +843,21 @@
       .replace(/'/g, '&#039;');
   }
 
-  // ====== 3. 畫面渲染：分類標籤與書牆（含系列自動折疊） ======
+  function getAllNormalizedCategories() {
+    const set = new Set(['文學小說', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長']);
+    allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
+    return [...set];
+  }
+
   function renderTabs() {
     const tabsEl = document.getElementById('categoryTabs');
     const readingCount = allBooks.filter(b => b.status === 'reading').length;
-    const categories = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
+    const usedCats = [...new Set(allBooks.flatMap(b => getBookCategories(b)))];
 
     const tabItems = [
       { id: 'ALL', label: `全部 (${allBooks.length})` },
       { id: 'READING', label: `📖 閱讀中 (${readingCount})` },
-      ...categories.map(c => ({ id: `CAT:${c}`, label: c }))
+      ...usedCats.map(c => ({ id: `CAT:${c}`, label: c }))
     ];
 
     tabsEl.innerHTML = tabItems.map(t => `
@@ -763,20 +876,19 @@
   function toggleSearch() {
     const bar = document.getElementById('searchBar');
     bar.classList.toggle('open');
-    if (bar.classList.contains('open')) {
-      document.getElementById('searchInput').focus();
-    }
+    if (bar.classList.contains('open')) document.getElementById('searchInput').focus();
   }
 
   function renderShelf() {
     const container = document.getElementById('shelfContainer');
     const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
-    let filtered = allBooks.filter(b => {
+    const filtered = allBooks.filter(b => {
+      const cats = getBookCategories(b);
       if (currentTab === 'READING' && b.status !== 'reading') return false;
-      if (currentTab.startsWith('CAT:') && b.category !== currentTab.slice(4)) return false;
+      if (currentTab.startsWith('CAT:') && !cats.includes(currentTab.slice(4))) return false;
       if (keyword) {
-        const hay = `${b.title} ${b.author} ${b.series} ${b.category} ${b.review}`.toLowerCase();
+        const hay = `${b.title} ${b.author} ${b.series} ${cats.join(' ')} ${b.review} ${b.isbn || ''}`.toLowerCase();
         if (!hay.includes(keyword)) return false;
       }
       return true;
@@ -786,13 +898,12 @@
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <div style="font-size:42px; margin-bottom:10px;">📚</div>
-          <div style="font-weight:600; margin-bottom:6px;">書架目前空空的</div>
-          <div style="font-size:13px;">點擊下方「📷 掃描條碼」或「＋ 手動」加入你的第一本實體書！</div>
+          <div style="font-weight:600; margin-bottom:6px;">沒有符合的書籍</div>
+          <div style="font-size:13px;">點擊下方「📷 掃描條碼」或「＋ 手動」新增書籍吧！</div>
         </div>`;
       return;
     }
 
-    // 將同系列書籍折疊歸納
     const displayUnits = [];
     const seriesMap = new Map();
 
@@ -810,13 +921,9 @@
       }
     });
 
-    container.innerHTML = displayUnits.map(unit => {
-      if (unit.type === 'single') {
-        return renderSingleBookCard(unit.book);
-      } else {
-        return renderSeriesCard(unit.seriesName, unit.books);
-      }
-    }).join('');
+    container.innerHTML = displayUnits.map(unit =>
+      unit.type === 'single' ? renderSingleBookCard(unit.book) : renderSeriesCard(unit.seriesName, unit.books)
+    ).join('');
   }
 
   function renderSingleBookCard(b) {
@@ -825,6 +932,7 @@
       ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100))
       : 0;
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
+    const cats = getBookCategories(b).slice(0, 2);
 
     return `
       <div class="book-card" onclick="openEditModal('${escapeHtml(b.id)}')">
@@ -833,12 +941,11 @@
             ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" loading="lazy" />`
             : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
           ${isReading ? `<span class="badge reading">閱讀中</span>` : ''}
-          ${(b.totalPage > 0)
-            ? `<span class="page-pill">${b.currentPage || 0}/${b.totalPage}p</span>`
-            : ''}
+          ${(b.totalPage > 0) ? `<span class="page-pill">${b.currentPage || 0}/${b.totalPage}p</span>` : ''}
         </div>
         <div class="book-title">${escapeHtml(b.title)}</div>
         <div class="book-author">${escapeHtml(b.author || '未知作者')}</div>
+        ${cats.length ? `<div class="mini-cats">${cats.map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
         <div class="book-meta">
           <span class="stars">${starsStr}</span>
           <span class="date-txt">${escapeHtml(b.date || '')}</span>
@@ -878,7 +985,6 @@
     `;
   }
 
-  // ====== 4. 系列展開 Modal ======
   function openSeriesModal(seriesName) {
     const books = allBooks
       .filter(b => (b.series || '').trim() === seriesName)
@@ -897,7 +1003,7 @@
         author: sample.author || '',
         series: seriesName,
         volume: nextVol,
-        category: sample.category || '',
+        categories: getBookCategories(sample),
         totalPage: sample.totalPage || ''
       });
     };
@@ -925,7 +1031,7 @@
     document.getElementById('seriesModal').classList.add('open');
   }
 
-  // ====== 5. 條碼掃描與線上書目查詢 ======
+  // ====== 條碼掃描、重複檢查與多來源書目查詢 ======
   async function openScanner() {
     document.getElementById('scannerModal').classList.add('open');
     document.getElementById('scanStatus').textContent = '正在啟動相機，請允許相機權限...';
@@ -935,12 +1041,12 @@
       await codeReader.decodeFromConstraints(
         { video: { facingMode: 'environment' } },
         videoEl,
-        (result, err) => {
+        (result) => {
           if (result) {
             const isbn = result.getText().replace(/[^0-9X]/gi, '');
             if (isbn.length === 10 || isbn.length === 13) {
               closeScanner();
-              fetchBookByIsbn(isbn);
+              handleScannedIsbn(isbn);
             }
           }
         }
@@ -952,41 +1058,80 @@
   }
 
   function closeScanner() {
-    if (codeReader) {
-      codeReader.reset();
-      codeReader = null;
-    }
+    if (codeReader) { codeReader.reset(); codeReader = null; }
     closeModal('scannerModal');
   }
 
   function lookupManualIsbn() {
     const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, '');
-    if (!isbn) return alert('請輸入有效的 ISBN 號碼');
+    if (!isbn) return alert('請輸入 ISBN');
     closeScanner();
-    fetchBookByIsbn(isbn);
+    handleScannedIsbn(isbn);
   }
 
-  async function fetchBookByIsbn(isbn) {
-    let prefill = { isbn, title: '', author: '', totalPage: '', cover: '' };
+  async function handleScannedIsbn(isbn) {
+    // 1. 檢查書庫中是否已有相同 ISBN（防重複＋變相搜尋）
+    const existing = allBooks.find(b => (b.isbn || '').replace(/[^0-9X]/gi, '') === isbn);
+
+    let prefill = {
+      isbn,
+      title: existing ? existing.title : '',
+      author: existing ? existing.author : '',
+      totalPage: existing ? existing.totalPage : '',
+      categories: existing ? getBookCategories(existing) : [],
+      cover: existing ? existing.cover : '',
+      candidateCovers: [],
+      duplicateBook: existing || null
+    };
+
+    // 2. 查詢 Google Books 與 Open Library 取得預設欄位與候選封面
+    const coverSet = new Set();
+    if (existing && existing.cover) coverSet.add(existing.cover);
+
     try {
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
-      const data = await res.json();
-      if (data.items && data.items.length > 0) {
-        const info = data.items[0].volumeInfo;
-        prefill.title = info.title || '';
-        prefill.author = (info.authors || []).join(', ');
-        prefill.totalPage = info.pageCount || '';
-        if (info.imageLinks && info.imageLinks.thumbnail) {
-          prefill.cover = info.imageLinks.thumbnail.replace('http://', 'https://');
+      const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
+      const gData = await gRes.json();
+      if (gData.items && gData.items.length > 0) {
+        const info = gData.items[0].volumeInfo;
+        if (!prefill.title && info.title) prefill.title = info.title;
+        if (!prefill.author && info.authors) prefill.author = info.authors.join(', ');
+        if (!prefill.totalPage && info.pageCount) prefill.totalPage = info.pageCount;
+        if (info.categories) {
+          info.categories.forEach(cat => {
+            const norm = normalizeCategory(cat);
+            if (norm && !prefill.categories.includes(norm)) prefill.categories.push(norm);
+          });
+        }
+        if (info.imageLinks) {
+          Object.values(info.imageLinks).forEach(url => {
+            if (url) coverSet.add(url.replace('http://', 'https://'));
+          });
         }
       }
-    } catch (e) {
-      // 離線或查無資料時仍開啟編輯視窗讓使用者填寫
+    } catch (e) {}
+
+    // 補充 Open Library 封面候選
+    coverSet.add(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg`);
+    coverSet.add(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg`);
+
+    // 過濾出實際能載入的圖片網址
+    const validCovers = [];
+    for (const url of coverSet) {
+      if (url.startsWith('data:image')) {
+        validCovers.push(url);
+        continue;
+      }
+      const ok = await testImageLoad(url);
+      if (ok) validCovers.push(url);
     }
 
-    // 智慧偵測系列與集數（例如 "迷宮飯 4" 或 "哈利波特(3)"）
+    prefill.candidateCovers = validCovers;
+    if (!prefill.cover && validCovers.length > 0) {
+      prefill.cover = validCovers[0];
+    }
+
     const match = prefill.title.match(/^(.+?)\s*[\(（第]?\s*(\d+)\s*[\)）集卷]?$/);
-    if (match) {
+    if (match && !prefill.series) {
       prefill.series = match[1].trim();
       prefill.volume = Number(match[2]);
     }
@@ -994,13 +1139,28 @@
     openEditModal(null, prefill);
   }
 
-  // ====== 6. 編輯 / 新增視窗與圖片壓縮 ======
+  function testImageLoad(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      const timer = setTimeout(() => resolve(false), 2500);
+      img.onload = () => {
+        clearTimeout(timer);
+        // Open Library 查無時常回傳 1x1 像素圖
+        resolve(img.naturalWidth > 10 && img.naturalHeight > 10);
+      };
+      img.onerror = () => { clearTimeout(timer); resolve(false); };
+      img.src = url;
+    });
+  }
+
+  // ====== 編輯視窗、多分類標籤與候選封面 ======
   function openEditModal(bookId = null, prefill = {}) {
     updateDatalists();
     const isEdit = Boolean(bookId);
     const book = isEdit ? allBooks.find(b => b.id === bookId) : prefill;
 
-    document.getElementById('editModalTitle').textContent = isEdit ? '編輯閱讀紀錄' : '新增書籍紀錄';
+    document.getElementById('editModalTitle').textContent = isEdit ? '編輯閱讀紀錄' : '新增 / 確認書籍紀錄';
     document.getElementById('bookId').value = book.id || '';
     document.getElementById('bookTitle').value = book.title || '';
     document.getElementById('bookAuthor').value = book.author || '';
@@ -1010,17 +1170,38 @@
     document.getElementById('bookDate').value = book.date || new Date().toISOString().slice(0, 10);
     document.getElementById('bookCurrentPage').value = book.currentPage || '';
     document.getElementById('bookTotalPage').value = book.totalPage || '';
-    document.getElementById('bookCategory').value = book.category || '';
     document.getElementById('bookIsbn').value = book.isbn || '';
     document.getElementById('bookReview').value = book.review || '';
+    document.getElementById('newCategoryInput').value = '';
 
+    // 重複 ISBN 提示框
+    const dupBox = document.getElementById('duplicateIsbnBox');
+    if (!isEdit && prefill.duplicateBook) {
+      const dup = prefill.duplicateBook;
+      dupBox.style.display = 'block';
+      document.getElementById('duplicateBookSummary').textContent =
+        `《${dup.title}》（${dup.author || '未知作者'}）｜閱讀日期：${dup.date || '未填'}｜${'★'.repeat(dup.rating || 0)}`;
+      document.getElementById('openExistingBookBtn').onclick = () => {
+        openEditModal(dup.id);
+      };
+    } else {
+      dupBox.style.display = 'none';
+    }
+
+    // 多分類標籤初始化
+    selectedCategories = getBookCategories(book);
+    renderCategoryChipPicker();
+
+    // 封面與候選清單初始化
     currentCoverDataUrl = book.cover || '';
     updateCoverPreview();
-    setRating(book.rating || 5);
 
+    candidateCovers = prefill.candidateCovers || [];
+    renderCandidateCovers();
+
+    setRating(book.rating || 5);
     document.getElementById('deleteBookBtn').style.display = isEdit ? 'block' : 'none';
 
-    // 電子書 / 網路書店跳轉連結
     const q = encodeURIComponent(book.title || book.isbn || '');
     const linkWrap = document.getElementById('platformQuickLinks');
     if (q) {
@@ -1037,14 +1218,212 @@
     document.getElementById('editModal').classList.add('open');
   }
 
+  function renderCategoryChipPicker() {
+    const picker = document.getElementById('categoryChipPicker');
+    const pool = [...new Set([...getAllNormalizedCategories(), ...selectedCategories])];
+    picker.innerHTML = pool.map(cat => {
+      const active = selectedCategories.includes(cat);
+      return `<div class="tag-chip ${active ? 'selected' : ''}" onclick="toggleCategoryChip('${escapeHtml(cat)}')">${escapeHtml(cat)}</div>`;
+    }).join('');
+  }
+
+  function toggleCategoryChip(cat) {
+    const norm = normalizeCategory(cat);
+    if (selectedCategories.includes(norm)) {
+      selectedCategories = selectedCategories.filter(c => c !== norm);
+    } else {
+      selectedCategories.push(norm);
+    }
+    renderCategoryChipPicker();
+  }
+
+  function addCustomCategoryTag() {
+    const input = document.getElementById('newCategoryInput');
+    const norm = normalizeCategory(input.value);
+    if (!norm) return;
+    if (!selectedCategories.includes(norm)) {
+      selectedCategories.push(norm);
+    }
+    input.value = '';
+    renderCategoryChipPicker();
+  }
+
+  function renderCandidateCovers() {
+    const box = document.getElementById('candidateCoversBox');
+    const list = document.getElementById('candidateCoversList');
+    if (!candidateCovers || candidateCovers.length === 0) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    list.innerHTML = candidateCovers.map((url, idx) => `
+      <div class="candidate-item ${currentCoverDataUrl === url ? 'active' : ''}" onclick="selectCandidateCover(${idx})">
+        <img src="${url}" crossorigin="anonymous" />
+      </div>
+    `).join('');
+  }
+
+  function selectCandidateCover(idx) {
+    currentCoverDataUrl = candidateCovers[idx];
+    updateCoverPreview();
+    renderCandidateCovers();
+  }
+
+  // ====== 書封拍照 / 選圖與裁切器 ======
+  let cropImg = new Image();
+  let cropBox = { x: 40, y: 30, w: 140, h: 210 };
+  let draggingMode = null; // 'move' or 'resize'
+  let dragStart = { x: 0, y: 0 };
+
+  function handleCoverFilePicked(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      cropImg = new Image();
+      cropImg.onload = () => {
+        openCropModal();
+      };
+      cropImg.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openCropModal() {
+    const canvas = document.getElementById('cropCanvas');
+    const maxW = Math.min(window.innerWidth - 64, 520);
+    const maxH = Math.min(window.innerHeight * 0.5, 420);
+    const scale = Math.min(maxW / cropImg.width, maxH / cropImg.height, 1);
+
+    canvas.width = Math.round(cropImg.width * scale);
+    canvas.height = Math.round(cropImg.height * scale);
+
+    // 預設 2:3 書封比例裁切框
+    let bw = Math.round(canvas.width * 0.65);
+    let bh = Math.round(bw * 1.5);
+    if (bh > canvas.height * 0.85) {
+      bh = Math.round(canvas.height * 0.85);
+      bw = Math.round(bh / 1.5);
+    }
+    cropBox = {
+      x: Math.round((canvas.width - bw) / 2),
+      y: Math.round((canvas.height - bh) / 2),
+      w: bw,
+      h: bh
+    };
+
+    drawCropCanvas();
+    document.getElementById('cropModal').classList.add('open');
+  }
+
+  function drawCropCanvas() {
+    const canvas = document.getElementById('cropCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(cropImg, 0, 0, canvas.width, canvas.height);
+
+    // 暗化裁切框外區域
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+    ctx.fillRect(0, 0, canvas.width, cropBox.y);
+    ctx.fillRect(0, cropBox.y + cropBox.h, canvas.width, canvas.height - (cropBox.y + cropBox.h));
+    ctx.fillRect(0, cropBox.y, cropBox.x, cropBox.h);
+    ctx.fillRect(cropBox.x + cropBox.w, cropBox.y, canvas.width - (cropBox.x + cropBox.w), cropBox.h);
+
+    // 裁切框邊界
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+
+    // 右下角縮放把手
+    ctx.fillStyle = '#34d399';
+    ctx.fillRect(cropBox.x + cropBox.w - 14, cropBox.y + cropBox.h - 14, 14, 14);
+  }
+
+  (function bindCropEvents() {
+    const canvas = document.getElementById('cropCanvas');
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    };
+
+    const onDown = (e) => {
+      const p = getPos(e);
+      if (
+        p.x >= cropBox.x + cropBox.w - 24 && p.x <= cropBox.x + cropBox.w + 10 &&
+        p.y >= cropBox.y + cropBox.h - 24 && p.y <= cropBox.y + cropBox.h + 10
+      ) {
+        draggingMode = 'resize';
+      } else if (
+        p.x >= cropBox.x && p.x <= cropBox.x + cropBox.w &&
+        p.y >= cropBox.y && p.y <= cropBox.y + cropBox.h
+      ) {
+        draggingMode = 'move';
+      } else {
+        draggingMode = null;
+      }
+      dragStart = p;
+    };
+
+    const onMove = (e) => {
+      if (!draggingMode) return;
+      e.preventDefault();
+      const p = getPos(e);
+      const dx = p.x - dragStart.x;
+      const dy = p.y - dragStart.y;
+      const canvas = document.getElementById('cropCanvas');
+
+      if (draggingMode === 'move') {
+        cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx));
+        cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy));
+      } else if (draggingMode === 'resize') {
+        cropBox.w = Math.max(50, Math.min(canvas.width - cropBox.x, cropBox.w + dx));
+        cropBox.h = Math.max(60, Math.min(canvas.height - cropBox.y, cropBox.h + dy));
+      }
+      dragStart = p;
+      drawCropCanvas();
+    };
+
+    const onUp = () => { draggingMode = null; };
+
+    canvas.addEventListener('mousedown', onDown);
+    canvas.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    canvas.addEventListener('touchstart', onDown, { passive: false });
+    canvas.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('touchend', onUp);
+  })();
+
+  function applyCrop() {
+    const canvas = document.getElementById('cropCanvas');
+    const ratioX = cropImg.width / canvas.width;
+    const ratioY = cropImg.height / canvas.height;
+
+    const sx = cropBox.x * ratioX;
+    const sy = cropBox.y * ratioY;
+    const sw = cropBox.w * ratioX;
+    const sh = cropBox.h * ratioY;
+
+    const outCanvas = document.createElement('canvas');
+    const targetW = Math.min(420, sw);
+    const targetH = Math.round(targetW * (sh / sw));
+    outCanvas.width = targetW;
+    outCanvas.height = targetH;
+
+    const ctx = outCanvas.getContext('2d');
+    ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, targetW, targetH);
+
+    currentCoverDataUrl = outCanvas.toDataURL('image/jpeg', 0.82);
+    updateCoverPreview();
+    closeModal('cropModal');
+  }
+
   function updateDatalists() {
     const seriesSet = [...new Set(allBooks.map(b => b.series).filter(Boolean))];
     document.getElementById('seriesSuggestions').innerHTML =
       seriesSet.map(s => `<option value="${escapeHtml(s)}">`).join('');
-
-    const catSet = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
     document.getElementById('categorySuggestions').innerHTML =
-      catSet.map(c => `<option value="${escapeHtml(c)}">`).join('');
+      getAllNormalizedCategories().map(c => `<option value="${escapeHtml(c)}">`).join('');
   }
 
   function updateCoverPreview() {
@@ -1060,32 +1439,8 @@
     }
   }
 
-  function handleCoverUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const img = new Image();
-      img.onload = () => {
-        // 壓縮封面至寬度 400px，節省手機空間且清晰
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 400 / img.width);
-        canvas.width = img.width * scale;
-        canvas.height = img.height * scale;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        currentCoverDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        updateCoverPreview();
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
   document.getElementById('starPicker').addEventListener('click', (e) => {
-    if (e.target.dataset.val) {
-      setRating(Number(e.target.dataset.val));
-    }
+    if (e.target.dataset.val) setRating(Number(e.target.dataset.val));
   });
 
   function setRating(val) {
@@ -1107,6 +1462,15 @@
     const title = document.getElementById('bookTitle').value.trim();
     if (!title) return alert('請輸入書名');
 
+    // 若輸入框還有未按「＋ 加入」的分類字樣，也一併納入並歸併
+    const pendingCat = normalizeCategory(document.getElementById('newCategoryInput').value);
+    if (pendingCat && !selectedCategories.includes(pendingCat)) {
+      selectedCategories.push(pendingCat);
+    }
+
+    const finalCats = [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))];
+    if (finalCats.length === 0) finalCats.push('未分類');
+
     const status = document.getElementById('bookStatus').value;
     const totalPage = Number(document.getElementById('bookTotalPage').value) || 0;
     let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0;
@@ -1122,7 +1486,8 @@
       date: document.getElementById('bookDate').value,
       currentPage,
       totalPage,
-      category: document.getElementById('bookCategory').value.trim() || '未分類',
+      categories: finalCats,
+      category: finalCats[0], // 保留主分類相容舊結構
       isbn: document.getElementById('bookIsbn').value.trim(),
       rating: currentRating,
       review: document.getElementById('bookReview').value.trim(),
@@ -1148,16 +1513,16 @@
     renderShelf();
   }
 
-  // ====== 7. 年度金選分享卡 ======
+  // ====== 年度金選分享卡 ======
   function openShareModal() {
     const years = [...new Set(allBooks.map(b => (b.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
     if (!years.includes('2026')) years.unshift('2026');
-    const yearSel = document.getElementById('shareYearFilter');
-    yearSel.innerHTML = `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+    document.getElementById('shareYearFilter').innerHTML =
+      `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
 
-    const cats = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
-    const catSel = document.getElementById('shareCatFilter');
-    catSel.innerHTML = `<option value="ALL">全部分類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    const cats = [...new Set(allBooks.flatMap(b => getBookCategories(b)))];
+    document.getElementById('shareCatFilter').innerHTML =
+      `<option value="ALL">全部分類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
     renderSharePreview();
     document.getElementById('shareModal').classList.add('open');
@@ -1174,7 +1539,7 @@
 
     const picks = allBooks
       .filter(b => (y === 'ALL' || (b.date || '').startsWith(y)))
-      .filter(b => (c === 'ALL' || b.category === c))
+      .filter(b => (c === 'ALL' || getBookCategories(b).includes(c)))
       .sort((a, b) => (b.rating || 0) - (a.rating || 0))
       .slice(0, 6);
 
@@ -1213,14 +1578,14 @@
     });
   }
 
-  // ====== 8. JSON 備份與無痛搬家（對齊未來 iOS 原生 App） ======
+  // ====== 備份與無痛搬家 ======
   function openBackupModal() {
     document.getElementById('backupModal').classList.add('open');
   }
 
   function exportBackupJson() {
     const payload = {
-      schemaVersion: '1.0',
+      schemaVersion: '1.1',
       exportedAt: new Date().toISOString(),
       app: 'PersonalPhysicalBookshelf',
       books: allBooks
@@ -1264,7 +1629,6 @@
     document.getElementById(id).classList.remove('open');
   }
 
-  // 啟動 App
   (async function start() {
     await initDB();
     await loadAllBooks();
