@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="我的書庫" />
+  <title>我的實體書庫</title>
+  <!-- 條碼掃描庫 (ZXing) -->
+  <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <!-- 分享圖生成庫 (html2canvas) -->
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --card: #ffffff;
+      --text: #1f2328;
+      --sub: #656d76;
+      --accent: #2c5e4f;
+      --accent-light: #e6f0ec;
+      --gold: #e5a93c;
+      --border: #e2e0d8;
+      --danger: #cf222e;
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: var(--safe-top);
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 245, 242, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 8px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btns { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .search-bar {
+      display: none;
+      margin-bottom: 8px;
+    }
+    .search-bar.open { display: block; }
+    .search-bar input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 15px;
+    }
+    /* Category Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      white-space: nowrap;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 500;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Bookshelf Grid */
+    .shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding: 16px;
+    }
+    @media (min-width: 600px) {
+      .shelf-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .book-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .book-card:active { transform: scale(0.98); }
+
+    /* Series Stack Effect */
+    .book-card.is-series {
+      box-shadow: 4px 4px 0 #e6e3da, 8px 8px 0 #d5d1c5, 0 4px 10px rgba(0,0,0,0.05);
+      margin-right: 4px;
+    }
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #eae7df;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover-placeholder {
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sub);
+      line-height: 1.4;
+    }
+    .badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(31, 35, 40, 0.82);
+      color: #fff;
+    }
+    .badge.reading { background: #d97706; }
+    .badge.series { left: auto; right: 6px; background: var(--accent); }
+    .page-pill {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .book-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 2px;
+    }
+    .book-author {
+      font-size: 12px;
+      color: var(--sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+    .book-meta {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .stars { color: var(--gold); letter-spacing: -1px; }
+    .date-txt { color: var(--sub); font-size: 11px; }
+
+    /* Progress bar for reading */
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #eee;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #d97706;
+    }
+
+    /* Floating Scan Button */
+    .fab-wrap {
+      position: fixed;
+      bottom: calc(16px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      gap: 10px;
+    }
+    .fab {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 99px;
+      padding: 13px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(44, 94, 79, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .fab.secondary {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 13px 16px;
+    }
+
+    /* Modals */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.5);
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      border-radius: 20px 20px 0 0;
+      overflow-y: auto;
+      padding: 18px 18px calc(24px + var(--safe-bottom));
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 17px; font-weight: 700; }
+    .close-btn {
+      background: #f0efeb;
+      border: none;
+      border-radius: 99px;
+      width: 30px;
+      height: 30px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    /* Form Controls */
+    .form-row { margin-bottom: 12px; }
+    .form-row label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-family: inherit;
+      background: #faf9f6;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: #fee2e2; color: var(--danger); margin-top: 8px; }
+
+    /* Star Picker */
+    .star-picker { display: flex; gap: 8px; font-size: 28px; cursor: pointer; }
+    .star-picker span { color: #d0d7de; }
+    .star-picker span.active { color: var(--gold); }
+
+    /* Cover Edit Box */
+    .edit-top { display: flex; gap: 14px; margin-bottom: 14px; }
+    .edit-cover {
+      width: 90px;
+      height: 135px;
+      border-radius: 8px;
+      background: #eae7df;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+    }
+    .edit-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .edit-cover-btn {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 11px;
+      text-align: center;
+      padding: 4px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Scanner Video */
+    #scannerWrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    #scannerVideo { width: 100%; height: 100%; object-fit: cover; }
+    .scan-guide {
+      position: absolute;
+      inset: 20% 12%;
+      border: 2px solid #34d399;
+      border-radius: 12px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.45);
+    }
+
+    /* Series List Item */
+    .series-item {
+      display: flex;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      align-items: center;
+      cursor: pointer;
+    }
+    .series-thumb {
+      width: 48px;
+      height: 72px;
+      border-radius: 6px;
+      background: #eae7df;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    /* Share Card Preview */
+    .share-card {
+      background: linear-gradient(145deg, #244b3f 0%, #162e27 100%);
+      color: #fff;
+      padding: 20px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+    }
+    .share-card h3 { margin: 0 0 4px; font-size: 18px; }
+    .share-card p.sub { margin: 0 0 14px; font-size: 12px; opacity: 0.8; }
+    .share-book-row {
+      display: flex;
+      gap: 10px;
+      background: rgba(255,255,255,0.1);
+      padding: 10px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+    .share-book-row img {
+      width: 42px;
+      height: 62px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #333;
+    }
+    .platform-links {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .platform-chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--sub);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="header-title">📚 我的實體書庫</div>
+    <div class="icon-btns">
+      <button class="icon-btn" onclick="toggleSearch()" title="搜尋">🔍</button>
+      <button class="icon-btn" onclick="openShareModal()" title="年度金選分享">🏆 分享</button>
+      <button class="icon-btn" onclick="openBackupModal()" title="備份與搬家">⚙️</button>
+    </div>
+  </div>
+  <div class="search-bar" id="searchBar">
+    <input type="search" id="searchInput" placeholder="搜尋書名、作者、系列或筆記..." oninput="renderShelf()" />
+  </div>
+  <div class="tabs" id="categoryTabs"></div>
+</header>
+
+<main id="shelfContainer" class="shelf-grid"></main>
+
+<div class="fab-wrap">
+  <button class="fab" onclick="openScanner()">📷 掃描條碼</button>
+  <button class="fab secondary" onclick="openEditModal()">＋ 手動</button>
+</div>
+
+<!-- 1. 掃描條碼 Modal -->
+<div class="modal" id="scannerModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">📷 掃描書籍背面 ISBN 條碼</div>
+      <button class="close-btn" onclick="closeScanner()">✕</button>
+    </div>
+    <div id="scannerWrap">
+      <video id="scannerVideo" playsinline></video>
+      <div class="scan-guide"></div>
+    </div>
+    <p id="scanStatus" style="font-size:13px; color:var(--sub); text-align:center; margin:8px 0;">
+      請將書背條碼對準綠色框框...
+    </p>
+    <div class="grid-2" style="margin-top:12px;">
+      <input type="text" id="manualIsbnInput" placeholder="或手動輸入 ISBN" style="padding:10px; border:1px solid var(--border); border-radius:10px;" />
+      <button class="btn btn-primary" onclick="lookupManualIsbn()">查詢 ISBN</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 新增 / 編輯書籍 Modal -->
+<div class="modal" id="editModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">編輯閱讀紀錄</div>
+      <button class="close-btn" onclick="closeModal('editModal')">✕</button>
+    </div>
+
+    <input type="hidden" id="bookId" />
+    <input type="file" id="coverFileInput" accept="image/*" capture="environment" style="display:none" onchange="handleCoverUpload(event)" />
+
+    <div class="edit-top">
+      <div class="edit-cover" onclick="document.getElementById('coverFileInput').click()">
+        <img id="editCoverPreview" style="display:none" />
+        <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center;">點擊拍書封<br/>或選圖</span>
+        <div class="edit-cover-btn">📷 換封面</div>
+      </div>
+      <div style="flex:1;">
+        <div class="form-row">
+          <label>書名 *</label>
+          <input type="text" id="bookTitle" placeholder="例如：原子習慣" />
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>作者</label>
+          <input type="text" id="bookAuthor" placeholder="例如：詹姆斯·克利爾" />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-row">
+        <label>系列名稱（同系列自動折疊）</label>
+        <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="單行本可留空" />
+        <datalist id="seriesSuggestions"></datalist>
+      </div>
+      <div class="form-row">
+        <label>集數（數字）</label>
+        <input type="number" id="bookVolume" placeholder="例如：1" min="1" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-row">
+        <label>閱讀狀態</label>
+        <select id="bookStatus" onchange="togglePageFields()">
+          <option value="finished">✅ 已讀完</option>
+          <option value="reading">📖 閱讀中</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>閱讀日期</label>
+        <input type="date" id="bookDate" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-row">
+        <label>目前已讀頁數</label>
+        <input type="number" id="bookCurrentPage" placeholder="0" min="0" />
+      </div>
+      <div class="form-row">
+        <label>書籍總頁數</label>
+        <input type="number" id="bookTotalPage" placeholder="例如：320" min="1" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-row">
+        <label>手動分類</label>
+        <input type="text" id="bookCategory" list="categorySuggestions" placeholder="例如：文學小說、漫畫" />
+        <datalist id="categorySuggestions"></datalist>
+      </div>
+      <div class="form-row">
+        <label>ISBN（選填）</label>
+        <input type="text" id="bookIsbn" placeholder="978..." />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>我的星等評價</label>
+      <div class="star-picker" id="starPicker">
+        <span data-val="1">★</span>
+        <span data-val="2">★</span>
+        <span data-val="3">★</span>
+        <span data-val="4">★</span>
+        <span data-val="5">★</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>閱讀心得與一句話推薦</label>
+      <textarea id="bookReview" rows="3" placeholder="寫下你的想法或金句..."></textarea>
+    </div>
+
+    <div id="platformQuickLinks" class="form-row" style="display:none;">
+      <label>🔗 前往電子書 / 網路書店查看此書</label>
+      <div class="platform-links" id="editPlatformBtns"></div>
+    </div>
+
+    <button class="btn btn-primary" onclick="saveBook()">💾 儲存紀錄</button>
+    <button class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除此書</button>
+  </div>
+</div>
+
+<!-- 3. 系列書籍展開 Modal -->
+<div class="modal" id="seriesModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="seriesModalTitle">系列名稱</div>
+        <div style="font-size:12px; color:var(--sub);" id="seriesModalAuthor"></div>
+      </div>
+      <button class="close-btn" onclick="closeModal('seriesModal')">✕</button>
+    </div>
+    <button class="btn btn-outline" style="margin-bottom:12px;" id="addNextVolumeBtn">＋ 新增此系列下一集</button>
+    <div id="seriesListContainer"></div>
+  </div>
+</div>
+
+<!-- 4. 年度金選與分享卡 Modal -->
+<div class="modal" id="shareModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">🏆 年度金選與書單分享</div>
+      <button class="close-btn" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="form-row" style="margin:0;">
+        <label>篩選年份</label>
+        <select id="shareYearFilter" onchange="renderSharePreview()"></select>
+      </div>
+      <div class="form-row" style="margin:0;">
+        <label>篩選分類</label>
+        <select id="shareCatFilter" onchange="renderSharePreview()"></select>
+      </div>
+    </div>
+
+    <div id="shareCardCapture" class="share-card">
+      <h3 id="shareCardHeading">🏆 2026 我的年度金選書單</h3>
+      <p class="sub" id="shareCardSub">精選高分實體閱讀紀錄</p>
+      <div id="shareBooksList"></div>
+      <div style="font-size:11px; opacity:0.75; margin-top:10px; text-align:right;">
+        Generated by 我的私人實體書庫
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="exportShareImage()">📸 儲存 / 分享書單圖片</button>
+  </div>
+</div>
+
+<!-- 5. 備份與無痛搬家 Modal -->
+<div class="modal" id="backupModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">⚙️ 資料備份與無痛搬家</div>
+      <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--sub); line-height:1.6;">
+      🔒 <strong>資安說明</strong>：你的所有書單、自拍書封與心得皆 100% 儲存在本機 iPhone 瀏覽器中，不會上傳至任何伺服器。<br/>
+      建議定期匯出 JSON 備份檔存至 iCloud 雲端硬碟，未來轉移至 iOS 原生 App 時可直接一鍵匯入。
+    </p>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整書庫備份 (.json)</button>
+    <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
+    <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">⬆️ 匯入備份檔還原資料</button>
+  </div>
+</div>
+
+<script>
+  // ====== 1. IndexedDB 本機資料庫設定（支援大容量自拍書封） ======
+  const DB_NAME = 'MyPhysicalBookshelfDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'books';
+  let db = null;
+  let allBooks = [];
+  let currentTab = 'ALL';
+  let currentRating = 5;
+  let currentCoverDataUrl = '';
+  let codeReader = null;
+
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      req.onsuccess = (e) => {
+        db = e.target.result;
+        resolve(db);
+      };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  function loadAllBooks() {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        allBooks = req.result || [];
+        resolve(allBooks);
+      };
+    });
+  }
+
+  function putBook(book) {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(book);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  function removeBook(id) {
+    return new Promise((resolve) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  // ====== 2. 資安防 XSS 輔助函式 ======
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // ====== 3. 畫面渲染：分類標籤與書牆（含系列自動折疊） ======
+  function renderTabs() {
+    const tabsEl = document.getElementById('categoryTabs');
+    const readingCount = allBooks.filter(b => b.status === 'reading').length;
+    const categories = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
+
+    const tabItems = [
+      { id: 'ALL', label: `全部 (${allBooks.length})` },
+      { id: 'READING', label: `📖 閱讀中 (${readingCount})` },
+      ...categories.map(c => ({ id: `CAT:${c}`, label: c }))
+    ];
+
+    tabsEl.innerHTML = tabItems.map(t => `
+      <div class="tab ${currentTab === t.id ? 'active' : ''}" onclick="selectTab('${escapeHtml(t.id)}')">
+        ${escapeHtml(t.label)}
+      </div>
+    `).join('');
+  }
+
+  function selectTab(tabId) {
+    currentTab = tabId;
+    renderTabs();
+    renderShelf();
+  }
+
+  function toggleSearch() {
+    const bar = document.getElementById('searchBar');
+    bar.classList.toggle('open');
+    if (bar.classList.contains('open')) {
+      document.getElementById('searchInput').focus();
+    }
+  }
+
+  function renderShelf() {
+    const container = document.getElementById('shelfContainer');
+    const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+    let filtered = allBooks.filter(b => {
+      if (currentTab === 'READING' && b.status !== 'reading') return false;
+      if (currentTab.startsWith('CAT:') && b.category !== currentTab.slice(4)) return false;
+      if (keyword) {
+        const hay = `${b.title} ${b.author} ${b.series} ${b.category} ${b.review}`.toLowerCase();
+        if (!hay.includes(keyword)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state" style="grid-column: 1 / -1;">
+          <div style="font-size:42px; margin-bottom:10px;">📚</div>
+          <div style="font-weight:600; margin-bottom:6px;">書架目前空空的</div>
+          <div style="font-size:13px;">點擊下方「📷 掃描條碼」或「＋ 手動」加入你的第一本實體書！</div>
+        </div>`;
+      return;
+    }
+
+    // 將同系列書籍折疊歸納
+    const displayUnits = [];
+    const seriesMap = new Map();
+
+    filtered.sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(book => {
+      const sName = (book.series || '').trim();
+      if (!sName) {
+        displayUnits.push({ type: 'single', book });
+      } else {
+        if (!seriesMap.has(sName)) {
+          const group = { type: 'series', seriesName: sName, books: [] };
+          seriesMap.set(sName, group);
+          displayUnits.push(group);
+        }
+        seriesMap.get(sName).books.push(book);
+      }
+    });
+
+    container.innerHTML = displayUnits.map(unit => {
+      if (unit.type === 'single') {
+        return renderSingleBookCard(unit.book);
+      } else {
+        return renderSeriesCard(unit.seriesName, unit.books);
+      }
+    }).join('');
+  }
+
+  function renderSingleBookCard(b) {
+    const isReading = b.status === 'reading';
+    const pct = (b.totalPage > 0 && b.currentPage > 0)
+      ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100))
+      : 0;
+    const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
+
+    return `
+      <div class="book-card" onclick="openEditModal('${escapeHtml(b.id)}')">
+        <div class="cover-wrap">
+          ${b.cover
+            ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" loading="lazy" />`
+            : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
+          ${isReading ? `<span class="badge reading">閱讀中</span>` : ''}
+          ${(b.totalPage > 0)
+            ? `<span class="page-pill">${b.currentPage || 0}/${b.totalPage}p</span>`
+            : ''}
+        </div>
+        <div class="book-title">${escapeHtml(b.title)}</div>
+        <div class="book-author">${escapeHtml(b.author || '未知作者')}</div>
+        <div class="book-meta">
+          <span class="stars">${starsStr}</span>
+          <span class="date-txt">${escapeHtml(b.date || '')}</span>
+        </div>
+        ${isReading && b.totalPage > 0
+          ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`
+          : ''}
+      </div>
+    `;
+  }
+
+  function renderSeriesCard(seriesName, books) {
+    books.sort((a, b) => (a.volume || 0) - (b.volume || 0));
+    const latest = books[books.length - 1];
+    const coverBook = books.find(b => b.cover) || latest;
+    const readingBook = books.find(b => b.status === 'reading');
+    const avgRating = Math.round(books.reduce((s, b) => s + (b.rating || 0), 0) / books.length);
+    const starsStr = '★'.repeat(avgRating) + '☆'.repeat(5 - avgRating);
+    const author = latest.author || books.find(b => b.author)?.author || '未知作者';
+
+    return `
+      <div class="book-card is-series" onclick="openSeriesModal('${escapeHtml(seriesName)}')">
+        <div class="cover-wrap">
+          ${coverBook.cover
+            ? `<img src="${coverBook.cover}" alt="${escapeHtml(seriesName)}" loading="lazy" />`
+            : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}
+          ${readingBook ? `<span class="badge reading">閱讀中 Vol.${readingBook.volume || '?'}</span>` : ''}
+          <span class="badge series">全 ${books.length} 冊</span>
+        </div>
+        <div class="book-title">${escapeHtml(seriesName)}</div>
+        <div class="book-author">${escapeHtml(author)}</div>
+        <div class="book-meta">
+          <span class="stars">${starsStr}</span>
+          <span class="date-txt">系列合集</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // ====== 4. 系列展開 Modal ======
+  function openSeriesModal(seriesName) {
+    const books = allBooks
+      .filter(b => (b.series || '').trim() === seriesName)
+      .sort((a, b) => (a.volume || 0) - (b.volume || 0));
+
+    document.getElementById('seriesModalTitle').textContent = `${seriesName}（共 ${books.length} 冊）`;
+    const author = books.find(b => b.author)?.author || '';
+    document.getElementById('seriesModalAuthor').textContent = author ? `作者：${author}` : '';
+
+    const nextVol = books.reduce((max, b) => Math.max(max, Number(b.volume) || 0), 0) + 1;
+    const sample = books[books.length - 1] || {};
+    document.getElementById('addNextVolumeBtn').onclick = () => {
+      closeModal('seriesModal');
+      openEditModal(null, {
+        title: `${seriesName} ${nextVol}`,
+        author: sample.author || '',
+        series: seriesName,
+        volume: nextVol,
+        category: sample.category || '',
+        totalPage: sample.totalPage || ''
+      });
+    };
+
+    document.getElementById('seriesListContainer').innerHTML = books.map(b => {
+      const stars = '★'.repeat(b.rating || 0);
+      const statusTxt = b.status === 'reading'
+        ? `📖 閱讀中 (${b.currentPage || 0}/${b.totalPage || '?'}p)`
+        : `✅ ${b.date || '已讀完'}`;
+      return `
+        <div class="series-item" onclick="closeModal('seriesModal'); openEditModal('${escapeHtml(b.id)}')">
+          ${b.cover
+            ? `<img class="series-thumb" src="${b.cover}" />`
+            : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;">Vol.${b.volume || '-'}</div>`}
+          <div style="flex:1;">
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
+            <div style="font-size:12px; color:var(--sub); margin-top:2px;">${statusTxt}</div>
+            <div style="font-size:12px; color:var(--gold); margin-top:2px;">${stars}</div>
+          </div>
+          <div style="color:var(--sub);">›</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('seriesModal').classList.add('open');
+  }
+
+  // ====== 5. 條碼掃描與線上書目查詢 ======
+  async function openScanner() {
+    document.getElementById('scannerModal').classList.add('open');
+    document.getElementById('scanStatus').textContent = '正在啟動相機，請允許相機權限...';
+    try {
+      codeReader = new ZXing.BrowserMultiFormatReader();
+      const videoEl = document.getElementById('scannerVideo');
+      await codeReader.decodeFromConstraints(
+        { video: { facingMode: 'environment' } },
+        videoEl,
+        (result, err) => {
+          if (result) {
+            const isbn = result.getText().replace(/[^0-9X]/gi, '');
+            if (isbn.length === 10 || isbn.length === 13) {
+              closeScanner();
+              fetchBookByIsbn(isbn);
+            }
+          }
+        }
+      );
+      document.getElementById('scanStatus').textContent = '請將書籍背面 ISBN 條碼對準綠色框框';
+    } catch (e) {
+      document.getElementById('scanStatus').textContent = '無法開啟相機，請在下方手動輸入 ISBN 或直接手動新增。';
+    }
+  }
+
+  function closeScanner() {
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
+    }
+    closeModal('scannerModal');
+  }
+
+  function lookupManualIsbn() {
+    const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, '');
+    if (!isbn) return alert('請輸入有效的 ISBN 號碼');
+    closeScanner();
+    fetchBookByIsbn(isbn);
+  }
+
+  async function fetchBookByIsbn(isbn) {
+    let prefill = { isbn, title: '', author: '', totalPage: '', cover: '' };
+    try {
+      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
+      const data = await res.json();
+      if (data.items && data.items.length > 0) {
+        const info = data.items[0].volumeInfo;
+        prefill.title = info.title || '';
+        prefill.author = (info.authors || []).join(', ');
+        prefill.totalPage = info.pageCount || '';
+        if (info.imageLinks && info.imageLinks.thumbnail) {
+          prefill.cover = info.imageLinks.thumbnail.replace('http://', 'https://');
+        }
+      }
+    } catch (e) {
+      // 離線或查無資料時仍開啟編輯視窗讓使用者填寫
+    }
+
+    // 智慧偵測系列與集數（例如 "迷宮飯 4" 或 "哈利波特(3)"）
+    const match = prefill.title.match(/^(.+?)\s*[\(（第]?\s*(\d+)\s*[\)）集卷]?$/);
+    if (match) {
+      prefill.series = match[1].trim();
+      prefill.volume = Number(match[2]);
+    }
+
+    openEditModal(null, prefill);
+  }
+
+  // ====== 6. 編輯 / 新增視窗與圖片壓縮 ======
+  function openEditModal(bookId = null, prefill = {}) {
+    updateDatalists();
+    const isEdit = Boolean(bookId);
+    const book = isEdit ? allBooks.find(b => b.id === bookId) : prefill;
+
+    document.getElementById('editModalTitle').textContent = isEdit ? '編輯閱讀紀錄' : '新增書籍紀錄';
+    document.getElementById('bookId').value = book.id || '';
+    document.getElementById('bookTitle').value = book.title || '';
+    document.getElementById('bookAuthor').value = book.author || '';
+    document.getElementById('bookSeries').value = book.series || '';
+    document.getElementById('bookVolume').value = book.volume || '';
+    document.getElementById('bookStatus').value = book.status || 'finished';
+    document.getElementById('bookDate').value = book.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('bookCurrentPage').value = book.currentPage || '';
+    document.getElementById('bookTotalPage').value = book.totalPage || '';
+    document.getElementById('bookCategory').value = book.category || '';
+    document.getElementById('bookIsbn').value = book.isbn || '';
+    document.getElementById('bookReview').value = book.review || '';
+
+    currentCoverDataUrl = book.cover || '';
+    updateCoverPreview();
+    setRating(book.rating || 5);
+
+    document.getElementById('deleteBookBtn').style.display = isEdit ? 'block' : 'none';
+
+    // 電子書 / 網路書店跳轉連結
+    const q = encodeURIComponent(book.title || book.isbn || '');
+    const linkWrap = document.getElementById('platformQuickLinks');
+    if (q) {
+      linkWrap.style.display = 'block';
+      document.getElementById('editPlatformBtns').innerHTML = `
+        <a class="platform-chip" target="_blank" rel="noopener" href="https://search.books.com.tw/search/query/key/${q}">博客來</a>
+        <a class="platform-chip" target="_blank" rel="noopener" href="https://readmoo.com/search/keyword?q=${q}">Readmoo 讀墨</a>
+        <a class="platform-chip" target="_blank" rel="noopener" href="https://www.kobo.com/tw/zh/search?query=${q}">樂天 Kobo</a>
+      `;
+    } else {
+      linkWrap.style.display = 'none';
+    }
+
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function updateDatalists() {
+    const seriesSet = [...new Set(allBooks.map(b => b.series).filter(Boolean))];
+    document.getElementById('seriesSuggestions').innerHTML =
+      seriesSet.map(s => `<option value="${escapeHtml(s)}">`).join('');
+
+    const catSet = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
+    document.getElementById('categorySuggestions').innerHTML =
+      catSet.map(c => `<option value="${escapeHtml(c)}">`).join('');
+  }
+
+  function updateCoverPreview() {
+    const img = document.getElementById('editCoverPreview');
+    const ph = document.getElementById('editCoverPlaceholder');
+    if (currentCoverDataUrl) {
+      img.src = currentCoverDataUrl;
+      img.style.display = 'block';
+      ph.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+      ph.style.display = 'block';
+    }
+  }
+
+  function handleCoverUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        // 壓縮封面至寬度 400px，節省手機空間且清晰
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 400 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        currentCoverDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        updateCoverPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  document.getElementById('starPicker').addEventListener('click', (e) => {
+    if (e.target.dataset.val) {
+      setRating(Number(e.target.dataset.val));
+    }
+  });
+
+  function setRating(val) {
+    currentRating = val;
+    document.querySelectorAll('#starPicker span').forEach(el => {
+      el.classList.toggle('active', Number(el.dataset.val) <= val);
+    });
+  }
+
+  function togglePageFields() {
+    const status = document.getElementById('bookStatus').value;
+    const total = Number(document.getElementById('bookTotalPage').value);
+    if (status === 'finished' && total > 0) {
+      document.getElementById('bookCurrentPage').value = total;
+    }
+  }
+
+  async function saveBook() {
+    const title = document.getElementById('bookTitle').value.trim();
+    if (!title) return alert('請輸入書名');
+
+    const status = document.getElementById('bookStatus').value;
+    const totalPage = Number(document.getElementById('bookTotalPage').value) || 0;
+    let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0;
+    if (status === 'finished' && totalPage > 0) currentPage = totalPage;
+
+    const book = {
+      id: document.getElementById('bookId').value || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      title,
+      author: document.getElementById('bookAuthor').value.trim(),
+      series: document.getElementById('bookSeries').value.trim(),
+      volume: Number(document.getElementById('bookVolume').value) || null,
+      status,
+      date: document.getElementById('bookDate').value,
+      currentPage,
+      totalPage,
+      category: document.getElementById('bookCategory').value.trim() || '未分類',
+      isbn: document.getElementById('bookIsbn').value.trim(),
+      rating: currentRating,
+      review: document.getElementById('bookReview').value.trim(),
+      cover: currentCoverDataUrl,
+      updatedAt: new Date().toISOString()
+    };
+
+    await putBook(book);
+    await loadAllBooks();
+    closeModal('editModal');
+    renderTabs();
+    renderShelf();
+  }
+
+  async function deleteCurrentBook() {
+    const id = document.getElementById('bookId').value;
+    if (!id) return;
+    if (!confirm('確定要刪除這本書的紀錄嗎？')) return;
+    await removeBook(id);
+    await loadAllBooks();
+    closeModal('editModal');
+    renderTabs();
+    renderShelf();
+  }
+
+  // ====== 7. 年度金選分享卡 ======
+  function openShareModal() {
+    const years = [...new Set(allBooks.map(b => (b.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+    if (!years.includes('2026')) years.unshift('2026');
+    const yearSel = document.getElementById('shareYearFilter');
+    yearSel.innerHTML = `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+
+    const cats = [...new Set(allBooks.map(b => b.category).filter(Boolean))];
+    const catSel = document.getElementById('shareCatFilter');
+    catSel.innerHTML = `<option value="ALL">全部分類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+    renderSharePreview();
+    document.getElementById('shareModal').classList.add('open');
+  }
+
+  function renderSharePreview() {
+    const y = document.getElementById('shareYearFilter').value;
+    const c = document.getElementById('shareCatFilter').value;
+
+    document.getElementById('shareCardHeading').textContent =
+      `🏆 ${y === 'ALL' ? '我的精選書單' : `${y} 我的年度金選書單`}`;
+    document.getElementById('shareCardSub').textContent =
+      c === 'ALL' ? '私人實體書庫推薦' : `分類精選：${c}`;
+
+    const picks = allBooks
+      .filter(b => (y === 'ALL' || (b.date || '').startsWith(y)))
+      .filter(b => (c === 'ALL' || b.category === c))
+      .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      .slice(0, 6);
+
+    const listEl = document.getElementById('shareBooksList');
+    if (picks.length === 0) {
+      listEl.innerHTML = `<div style="font-size:13px; opacity:0.8; padding:12px 0;">此篩選條件下尚無書籍紀錄</div>`;
+      return;
+    }
+
+    listEl.innerHTML = picks.map(b => `
+      <div class="share-book-row">
+        ${b.cover ? `<img src="${b.cover}" crossorigin="anonymous" />` : ''}
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
+          <div style="font-size:11px; opacity:0.85;">${escapeHtml(b.author || '')} ・ ${'★'.repeat(b.rating || 0)}</div>
+          ${b.review ? `<div style="font-size:12px; margin-top:4px; opacity:0.95;">「${escapeHtml(b.review)}」</div>` : ''}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function exportShareImage() {
+    const target = document.getElementById('shareCardCapture');
+    const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#162e27' });
+    canvas.toBlob(async (blob) => {
+      const file = new File([blob], 'my-book-list.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: '我的年度金選書單' });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'my-book-list.png';
+        a.click();
+      }
+    });
+  }
+
+  // ====== 8. JSON 備份與無痛搬家（對齊未來 iOS 原生 App） ======
+  function openBackupModal() {
+    document.getElementById('backupModal').classList.add('open');
+  }
+
+  function exportBackupJson() {
+    const payload = {
+      schemaVersion: '1.0',
+      exportedAt: new Date().toISOString(),
+      app: 'PersonalPhysicalBookshelf',
+      books: allBooks
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  }
+
+  function importBackupJson(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        const list = Array.isArray(data) ? data : data.books;
+        if (!Array.isArray(list)) throw new Error('格式不符');
+        for (const item of list) {
+          if (item && item.title) {
+            item.id = item.id || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            await putBook(item);
+          }
+        }
+        await loadAllBooks();
+        renderTabs();
+        renderShelf();
+        closeModal('backupModal');
+        alert(`成功匯入 ${list.length} 本書籍紀錄！`);
+      } catch (err) {
+        alert('備份檔格式錯誤，請確認選擇的是正確的 .json 備份檔。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // 啟動 App
+  (async function start() {
+    await initDB();
+    await loadAllBooks();
+    renderTabs();
+    renderShelf();
+  })();
+</script>
+</body>
+</html>
