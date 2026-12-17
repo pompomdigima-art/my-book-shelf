@@ -117,15 +117,8 @@
       flex-shrink: 0;
       position: relative;
     }
-    .desktop-only-btns {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .mobile-more-wrap {
-      display: none;
-      position: relative;
-    }
+    .desktop-only-btns { display: flex; gap: 6px; align-items: center; }
+    .mobile-more-wrap { display: none; position: relative; }
     .icon-btn {
       background: var(--pill-bg);
       border: 1px solid var(--border);
@@ -193,7 +186,6 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 8px;
-      flex-wrap: wrap;
     }
     .media-bar {
       display: flex;
@@ -201,8 +193,8 @@
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
-      flex: 1;
-      min-width: 0;
+      flex-shrink: 0;
+      max-width: 100%;
     }
     .media-bar::-webkit-scrollbar { display: none; }
     .media-pill {
@@ -223,79 +215,39 @@
       font-weight: 600;
     }
 
-    /* 電腦版留白處迷你跑步小恐龍 */
-    .dino-stage {
+    /* 桌機寬螢幕跑道：從影集按鈕一路延伸到右側控制區 */
+    .dino-lane-wrap {
       display: none;
+      flex: 1;
+      min-width: 140px;
+      height: 30px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
       position: relative;
-      width: 140px;
-      height: 26px;
-      flex-shrink: 0;
       cursor: pointer;
       user-select: none;
-      overflow: visible;
     }
-    @media (min-width: 860px) {
-      .dino-stage { display: block; }
+    @media (min-width: 900px) {
+      .dino-lane-wrap { display: block; }
     }
-    .dino-track {
+    #dinoCanvas { width: 100%; height: 100%; display: block; }
+    .weather-badge {
       position: absolute;
-      left: 4px;
-      right: 4px;
-      bottom: 3px;
-      height: 1.5px;
-      background: var(--border);
-      border-radius: 99px;
-    }
-    .dino-runner {
-      position: absolute;
-      bottom: 4px;
-      left: 0;
-      display: inline-flex;
-      align-items: center;
-      animation: dinoPatrol 8s linear infinite alternate;
-    }
-    .dino-sprite {
-      display: inline-block;
-      font-size: 16px;
-      line-height: 1;
-      animation: dinoJog 0.45s ease-in-out infinite;
-    }
-    .dino-bubble {
-      position: absolute;
-      top: -13px;
-      left: 4px;
+      top: 2px;
+      right: 6px;
       font-size: 10px;
-      color: var(--accent);
-      opacity: 0;
+      line-height: 1.2;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #1f2328;
       pointer-events: none;
-      transition: opacity 0.2s ease;
+      font-weight: 600;
     }
-    .dino-runner.hop .dino-sprite {
-      animation: dinoHopOnce 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
-    }
-    .dino-runner.hop .dino-bubble {
-      opacity: 1;
-      animation: bubbleFloat 0.55s ease-out;
-    }
-    @keyframes dinoPatrol {
-      0% { transform: translateX(6px); }
-      100% { transform: translateX(108px); }
-    }
-    @keyframes dinoJog {
-      0%, 100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-2.5px) rotate(4deg); }
-    }
-    @keyframes dinoHopOnce {
-      0% { transform: translateY(0) scale(1); }
-      45% { transform: translateY(-11px) scale(1.12, 0.92); }
-      100% { transform: translateY(0) scale(1); }
-    }
-    @keyframes bubbleFloat {
-      0% { transform: translateY(2px); opacity: 1; }
-      100% { transform: translateY(-6px); opacity: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .dino-runner, .dino-sprite { animation: none !important; }
+    body.theme-dark .weather-badge {
+      background: rgba(18, 21, 20, 0.65);
+      color: #eef2f0;
     }
 
     .right-controls {
@@ -304,14 +256,37 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .sort-select {
+    .sort-group {
+      display: inline-flex;
+      align-items: center;
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      color: var(--text);
       border-radius: 9px;
-      padding: 4px 8px;
+      overflow: hidden;
+    }
+    .sort-select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 4px 6px 4px 8px;
       font-size: calc(12px * var(--font-scale));
       cursor: pointer;
+    }
+    .sort-dir-btn {
+      background: transparent;
+      border: none;
+      border-left: 1px solid var(--border);
+      color: var(--accent);
+      font-weight: 700;
+      padding: 4px 7px;
+      font-size: calc(11px * var(--font-scale));
+      cursor: pointer;
+      line-height: 1.2;
+    }
+    .sort-dir-btn:disabled {
+      opacity: 0.35;
+      color: var(--sub);
+      cursor: default;
     }
     .view-switcher {
       display: inline-flex;
@@ -821,7 +796,7 @@
     .candidate-item.active { border-color: var(--accent); }
     .candidate-item img { width: 100%; height: 100%; object-fit: cover; }
 
-    .tag-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; max-height: 150px; overflow-y: auto; }
     .tag-chip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -992,7 +967,7 @@
       <div class="mobile-more-wrap">
         <button type="button" class="icon-btn" onclick="toggleMoreMenu(event)" id="moreMenuBtn" aria-label="更多">⋯</button>
         <div class="more-popover" id="morePopover">
-          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); pickRandomItem();" id="mRandomBtn">🎲 隨機抽一筆</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); pickRandomItem();" id="mRandomBtn">🎲 隨機</button>
           <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openStatsModal();" id="mStatsBtn">📊 統計</button>
           <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openShareModal();" id="mShareBtn">🏆 分享</button>
           <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openSettingsModal();" id="mSettingsBtn">⚙️ 設定</button>
@@ -1006,19 +981,18 @@
   </div>
   <div class="controls-row">
     <div class="media-bar" id="mediaFilterBar"></div>
-    <div class="dino-stage" id="dinoStage" onclick="triggerDinoHop()" title="點擊小恐龍跳一下">
-      <div class="dino-track"></div>
-      <div class="dino-runner" id="dinoRunner">
-        <span class="dino-bubble" id="dinoBubble">♡</span>
-        <span class="dino-sprite" id="dinoSprite">🦖</span>
-      </div>
+    <div class="dino-lane-wrap" id="dinoLaneWrap" onclick="cycleDinoWeather()" title="點擊切換天氣／時段">
+      <canvas id="dinoCanvas"></canvas>
+      <span class="weather-badge" id="weatherBadge">☀️</span>
     </div>
     <div class="right-controls">
-      <select class="sort-select" id="sortSelect" onchange="onSortChange()" aria-label="排序方式">
-        <option value="default">預設</option>
-        <option value="rating_desc">★ ↓</option>
-        <option value="rating_asc">★ ↑</option>
-      </select>
+      <div class="sort-group">
+        <select class="sort-select" id="sortFieldSelect" onchange="onSortChange()" aria-label="排序依據">
+          <option value="default">預設</option>
+          <option value="rating">評分</option>
+        </select>
+        <button type="button" class="sort-dir-btn" id="sortDirBtn" onclick="toggleSortDir()" title="切換遞增／遞減">▼</button>
+      </div>
       <div class="view-switcher" aria-label="切換版式">
         <button type="button" class="view-btn active" id="viewBtnLarge" onclick="setViewMode('large')" title="大圖">▦</button>
         <button type="button" class="view-btn" id="viewBtnSmall" onclick="setViewMode('small')" title="小圖">⊞</button>
@@ -1310,10 +1284,10 @@
     </div>
 
     <div class="form-row">
-      <label id="categoryFieldLabel">分類標籤</label>
+      <label id="categoryFieldLabel">分類標籤（編輯顯示完整預設庫，首頁僅顯示有收藏的分類）</label>
       <div class="tag-selector" id="categoryChipPicker"></div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="文學 / 推理懸疑 / 漫畫" style="flex:1;" />
+        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="冒險 / 文學 / 推理懸疑 / 漫畫" style="flex:1;" />
         <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋</button>
       </div>
       <datalist id="categorySuggestions"></datalist>
@@ -1507,7 +1481,7 @@
 </div>
 
 <script>
-  const APP_VERSION = '2.4';
+  const APP_VERSION = '2.5';
   const VERSION_SEEN_KEY = 'vaultLastSeenVersion';
   const DB_NAME = 'MyPhysicalBookshelfDB';
   const DB_VERSION = 1;
@@ -1515,45 +1489,65 @@
   const BUDGET_STORAGE_KEY = 'monthlyEntertainmentBudgetNT';
   const PREFS_STORAGE_KEY = 'vaultUserPreferencesV2';
   const VIEW_STORAGE_KEY = 'vaultPreferredViewMode';
-  const SORT_STORAGE_KEY = 'vaultPreferredSortMode';
+  const SORT_FIELD_KEY = 'vaultSortField';
+  const SORT_DIR_KEY = 'vaultSortDir';
   const LAST_BACKUP_KEY = 'vaultLastBackupIso';
 
   const CHANGELOG_MAP = {
-    '2.4': {
+    '2.5': {
       'zh-Hant': [
-        '電腦版留白區新增可愛跑步小恐龍小動畫（點一下會跳起，手機版自動隱藏）。',
-        '新增排序切換：支援「預設」、「評分：高 → 低」、「評分：低 → 高」。',
-        '新增德文（Deutsch）介面與預設分類標籤多語言切換，並強化字體 S/M/L/XL 縮放與防跑版。'
+        '擴充書店常見分類預設庫（含冒險、歷史、傳記、藝術設計、旅遊、美食、科普、商業、哲學等）與四語翻譯，編輯時全開、首頁有書才顯示。',
+        '排序改為「排序依據選單（預設／評分）」＋獨立的 ▲（遞增）／▼（遞減）方向切換鈕。',
+        '桌機寬螢幕跑道延伸至右側控制區，小恐龍持續向右奔跑循環、遇到障礙物會提前跳躍或蹲下，並支援天氣與早晚變化（點擊跑道可手動切換）。'
       ],
       'en': [
-        'Added a cute running dino animation on desktop screens (click to hop, hidden on mobile).',
-        'Added sorting options: Default, Rating High → Low, and Rating Low → High.',
-        'Added German (Deutsch) support, multilingual default category tags, and improved S/M/L/XL font scaling.'
+        'Expanded default bookstore category library (Adventure, History, Biography, Art, Travel, Science, etc.) with 4-language translations; all shown in editor, only non-empty shown on dashboard.',
+        'Simplified sorting into field selector (Default / Rating) plus independent ▲ (ascending) / ▼ (descending) toggle.',
+        'Full-width desktop running dino lane with trees, fences, birds, anticipatory jump/duck, cycling entry/exit, and day/dusk/night/rain/snow weather.'
       ],
       'ja': [
-        'PC表示の余白に走るミニ恐竜アニメーションを追加しました（クリックでジャンプ、スマホは非表示）。',
-        '並び替え機能（デフォルト／評価が高い順／評価が低い順）を追加しました。',
-        'ドイツ語対応、デフォルトカテゴリの多言語切替、S/M/L/XL文字サイズ調整を強化しました。'
+        '冒険・歴史・伝記・アート・旅行・科学などの標準カテゴリと4言語翻訳を拡充（編集時は全表示、ホームは登録ありのみ表示）。',
+        '並び替えを「基準（標準／評価）」と「▲昇順／▼降順」ボタンに分離しました。',
+        'PC表示で右端まで続く恐竜ランナーを追加（障害物での先読みジャンプ・しゃがみ、昼夕夜・雨雪の天気変化対応）。'
       ],
       'de': [
-        'Kleine laufende Dino-Animation auf dem Desktop hinzugefügt (Klick zum Hüpfen, auf Mobilgeräten ausgeblendet).',
-        'Sortierung nach Bewertung (absteigend / aufsteigend) und Standardreihenfolge ergänzt.',
-        'Deutsch als Sprache, mehrsprachige Standardkategorien sowie verbesserte S/M/L/XL-Schriftgrößen integriert.'
+        'Standardkategorien (Abenteuer, Geschichte, Biografie, Kunst, Reise, Wissenschaft usw.) viersprachig erweitert: im Editor alle sichtbar, auf der Startseite nur belegte.',
+        'Sortierung getrennt in Kriterium (Standard / Bewertung) und ▲ / ▼ Richtungs-Umschalter.',
+        'Breite Desktop-Dino-Laufbahn mit Hindernissen, vorausschauendem Springen/Ducken sowie Tag/Abend/Nacht/Regen/Schnee-Wetter.'
       ]
     }
   };
 
+  const DEFAULT_CATEGORIES = [
+    '冒險', '文學', '推理懸疑', '愛情', '耽美 (BL)', '百合 (GL)',
+    '漫畫', '輕小說', '心理成長', '科幻', '奇幻', '劇情',
+    '恐怖驚悚', '歷史', '傳記', '藝術設計', '旅遊', '美食',
+    '科學科普', '商業理財', '哲學', '音樂', '未分類'
+  ];
+
   const CAT_I18N = {
+    '冒險': { en: 'Adventure', ja: '冒険', de: 'Abenteuer' },
     '文學': { en: 'Literature', ja: '文学', de: 'Literatur' },
     '推理懸疑': { en: 'Mystery', ja: 'ミステリー', de: 'Krimi & Thriller' },
     '愛情': { en: 'Romance', ja: '恋愛', de: 'Romantik' },
     '耽美 (BL)': { en: 'BL', ja: 'BL', de: 'BL' },
     '百合 (GL)': { en: 'GL', ja: 'GL', de: 'GL' },
     '漫畫': { en: 'Manga / Comics', ja: '漫画', de: 'Manga & Comics' },
+    '輕小說': { en: 'Light Novel', ja: 'ライトノベル', de: 'Light Novel' },
     '心理成長': { en: 'Self-Growth', ja: '自己啓発', de: 'Persönlichkeit' },
     '科幻': { en: 'Sci-Fi', ja: 'SF', de: 'Sci-Fi' },
     '奇幻': { en: 'Fantasy', ja: 'ファンタジー', de: 'Fantasy' },
     '劇情': { en: 'Drama', ja: 'ドラマ', de: 'Drama' },
+    '恐怖驚悚': { en: 'Horror & Thriller', ja: 'ホラー', de: 'Horror & Thriller' },
+    '歷史': { en: 'History', ja: '歴史', de: 'Geschichte' },
+    '傳記': { en: 'Biography', ja: '伝記', de: 'Biografie' },
+    '藝術設計': { en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
+    '旅遊': { en: 'Travel', ja: '旅行', de: 'Reise' },
+    '美食': { en: 'Food & Cooking', ja: 'グルメ', de: 'Kulinarik' },
+    '科學科普': { en: 'Science', ja: '科学', de: 'Wissenschaft' },
+    '商業理財': { en: 'Business & Finance', ja: 'ビジネス', de: 'Wirtschaft' },
+    '哲學': { en: 'Philosophy', ja: '哲学', de: 'Philosophie' },
+    '音樂': { en: 'Music', ja: '音楽', de: 'Musik' },
     '未分類': { en: 'Uncategorized', ja: '未分類', de: 'Unkategorisiert' }
   };
 
@@ -1569,9 +1563,8 @@
       preorder: '📦 待進貨',
       buy: '🔥 待搶購',
       wishlist: '📌 待看/待讀',
-      sortDefault: '預設順序',
-      sortRatingDesc: '評分：高 → 低',
-      sortRatingAsc: '評分：低 → 高',
+      sortDefault: '預設',
+      sortRating: '評分',
       statsBtn: '📊 統計',
       shareBtn: '🏆 分享',
       scanFab: '📷 掃描條碼',
@@ -1606,9 +1599,8 @@
       preorder: '📦 Preorder',
       buy: '🔥 To Buy',
       wishlist: '📌 Wishlist',
-      sortDefault: 'Default Order',
-      sortRatingDesc: 'Rating: High → Low',
-      sortRatingAsc: 'Rating: Low → High',
+      sortDefault: 'Default',
+      sortRating: 'Rating',
       statsBtn: '📊 Stats',
       shareBtn: '🏆 Share',
       scanFab: '📷 Scan ISBN',
@@ -1643,9 +1635,8 @@
       preorder: '📦 入荷待ち',
       buy: '🔥 購入予定',
       wishlist: '📌 気になる',
-      sortDefault: '標準順',
-      sortRatingDesc: '評価：高い順',
-      sortRatingAsc: '評価：低い順',
+      sortDefault: '標準',
+      sortRating: '評価',
       statsBtn: '📊 統計',
       shareBtn: '🏆 共有',
       scanFab: '📷 ISBN読取',
@@ -1681,8 +1672,7 @@
       buy: '🔥 Kaufen',
       wishlist: '📌 Merkliste',
       sortDefault: 'Standard',
-      sortRatingDesc: 'Bewertung: Hoch → Niedrig',
-      sortRatingAsc: 'Bewertung: Niedrig → Hoch',
+      sortRating: 'Bewertung',
       statsBtn: '📊 Statistik',
       shareBtn: '🏆 Teilen',
       scanFab: '📷 ISBN Scan',
@@ -1711,7 +1701,8 @@
   let db = null, allBooks = [];
   let currentMediaFilter = 'ALL', currentTab = 'ALL', currentPageNum = 1;
   let currentViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'large';
-  let currentSortMode = localStorage.getItem(SORT_STORAGE_KEY) || 'default';
+  let currentSortField = localStorage.getItem(SORT_FIELD_KEY) || 'default';
+  let currentSortDir = localStorage.getItem(SORT_DIR_KEY) || 'desc';
   let currentRating = 5, currentCoverDataUrl = '', currentPerkPhotoDataUrl = '';
   let selectedCategories = [], candidateCovers = [], codeReader = null, imagePickMode = 'album_cover';
   let statsActiveTab = 'overview', selectedStatsMonth = new Date().toISOString().slice(0, 7), selectedPerkMedia = 'ALL';
@@ -1720,6 +1711,7 @@
   const SYNONYM_MAP = {
     'bl': '耽美 (BL)', '耽美': '耽美 (BL)', 'boys love': '耽美 (BL)',
     'gl': '百合 (GL)', '百合': '百合 (GL)',
+    'adventure': '冒險', 'abenteuer': '冒險', '冒険': '冒險',
     '推理': '推理懸疑', '懸疑': '推理懸疑', '偵探': '推理懸疑', 'mystery': '推理懸疑', 'krimi': '推理懸疑',
     'sci-fi': '科幻', '科幻小說': '科幻', 'sf': '科幻',
     '奇幻小說': '奇幻', 'fantasy': '奇幻',
@@ -1749,6 +1741,16 @@
   function getMediaLabel(mType) { return t(mType) || '📚 書籍'; }
   function getStatusLabel(status) { return t(status) || '✅'; }
 
+  function updateSortControlsUi() {
+    const fieldEl = document.getElementById('sortFieldSelect');
+    const dirBtn = document.getElementById('sortDirBtn');
+    fieldEl.options[0].textContent = t('sortDefault');
+    fieldEl.options[1].textContent = t('sortRating');
+    fieldEl.value = currentSortField;
+    dirBtn.textContent = currentSortDir === 'asc' ? '▲' : '▼';
+    dirBtn.disabled = currentSortField === 'default';
+  }
+
   function applyVisualState(prefsObj) {
     const p = prefsObj || getPrefs();
     document.documentElement.lang = p.lang || 'zh-Hant';
@@ -1766,7 +1768,6 @@
     document.getElementById('searchInput').placeholder = t('searchPlaceholder');
     document.getElementById('statsBtn').textContent = t('statsBtn');
     document.getElementById('shareBtn').textContent = t('shareBtn');
-    document.getElementById('mRandomBtn').textContent = `🎲 ${t('sortDefault').replace('順序', '').trim() || 'Random'}`;
     document.getElementById('mStatsBtn').textContent = t('statsBtn');
     document.getElementById('mShareBtn').textContent = t('shareBtn');
     document.getElementById('albumFabBtn').textContent = t('albumFab');
@@ -1788,11 +1789,7 @@
     document.getElementById('importJsonBtn').textContent = t('importJson');
     document.getElementById('fontSizePreviewBox').textContent = `Aa 123 · ${dispTitle}`;
 
-    const sortEl = document.getElementById('sortSelect');
-    sortEl.options[0].textContent = t('sortDefault');
-    sortEl.options[1].textContent = t('sortRatingDesc');
-    sortEl.options[2].textContent = t('sortRatingAsc');
-    sortEl.value = currentSortMode;
+    updateSortControlsUi();
   }
 
   function applyPreferences() { applyVisualState(getPrefs()); }
@@ -1812,29 +1809,225 @@
     renderShelf();
   }
 
-  function triggerDinoHop() {
-    const runner = document.getElementById('dinoRunner');
-    const bubble = document.getElementById('dinoBubble');
-    const moods = ['♡', '★', '♪', '✦'];
-    bubble.textContent = moods[Math.floor(Math.random() * moods.length)];
-    runner.classList.remove('hop');
-    void runner.offsetWidth;
-    runner.classList.add('hop');
-    setTimeout(() => runner.classList.remove('hop'), 600);
+  // ====== 桌機寬螢幕小恐龍跑道（Canvas） ======
+  const DINO_WEATHERS = [
+    { id: 'day', icon: '☀️', skyTop: '#cde8f6', skyBot: '#eef7fc', ground: '#8b9e7d', fg: '#2b3a30', obs: '#3c5a46', isDark: false },
+    { id: 'dusk', icon: '🌇', skyTop: '#e8a27c', skyBot: '#f7d5b2', ground: '#8b6f5c', fg: '#2e201b', obs: '#54352a', isDark: false },
+    { id: 'night', icon: '🌙', skyTop: '#162032', skyBot: '#24344d', ground: '#344257', fg: '#e6edf7', obs: '#8fb4e8', isDark: true },
+    { id: 'rain', icon: '🌧️', skyTop: '#6c7c8c', skyBot: '#98a6b5', ground: '#4e5d61', fg: '#1d272b', obs: '#2d3c42', isDark: false },
+    { id: 'snow', icon: '❄️', skyTop: '#9db7cf', skyBot: '#dce8f2', ground: '#cbd6df', fg: '#263440', obs: '#4b6478', isDark: false }
+  ];
+  const dinoState = {
+    weatherIdx: 0,
+    weatherTimer: 0,
+    dinoX: -24,
+    dinoY: 0,
+    legPhase: 0,
+    isDucking: false,
+    obstacles: [],
+    particles: [],
+    stars: Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random() * 0.6 })),
+    lastTs: 0,
+    width: 300,
+    height: 30
+  };
+
+  function cycleDinoWeather() {
+    dinoState.weatherIdx = (dinoState.weatherIdx + 1) % DINO_WEATHERS.length;
+    dinoState.weatherTimer = 0;
+    document.getElementById('weatherBadge').textContent = DINO_WEATHERS[dinoState.weatherIdx].icon;
   }
 
-  function toggleMoreMenu(e) {
-    e.stopPropagation();
-    document.getElementById('morePopover').classList.toggle('open');
+  function initDinoObstacles(w) {
+    const safeStart = Math.max(80, w * 0.22);
+    const safeEnd = Math.max(safeStart + 60, w * 0.78);
+    if (safeEnd - safeStart < 70) { dinoState.obstacles = []; return; }
+    const types = ['fence', 'tree', 'bird'];
+    const obs1 = { type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.25 };
+    dinoState.obstacles = [obs1];
+    if (w > 340) {
+      const obs2 = { type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.76 };
+      dinoState.obstacles.push(obs2);
+    }
   }
-  function closeMoreMenu() {
-    document.getElementById('morePopover').classList.remove('open');
+
+  function resizeDinoCanvas() {
+    const wrap = document.getElementById('dinoLaneWrap');
+    const canvas = document.getElementById('dinoCanvas');
+    if (!wrap || !canvas) return;
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dinoState.width = rect.width;
+    dinoState.height = rect.height;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (dinoState.obstacles.length === 0) initDinoObstacles(rect.width);
   }
+
+  function drawDinoFrame(ts) {
+    const wrap = document.getElementById('dinoLaneWrap');
+    const canvas = document.getElementById('dinoCanvas');
+    if (!wrap || !canvas) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!dinoState.lastTs) dinoState.lastTs = ts;
+    const dt = Math.min(0.05, (ts - dinoState.lastTs) / 1000);
+    dinoState.lastTs = ts;
+
+    if (wrap.offsetParent !== null) {
+      if (Math.abs(wrap.clientWidth - dinoState.width) > 4) resizeDinoCanvas();
+      const w = dinoState.width, h = dinoState.height, groundY = h - 5;
+      const weather = DINO_WEATHERS[dinoState.weatherIdx];
+      const ctx = canvas.getContext('2d');
+
+      // 天氣自動輪換（每 22 秒）
+      if (!reduceMotion) {
+        dinoState.weatherTimer += dt;
+        if (dinoState.weatherTimer > 22) cycleDinoWeather();
+      }
+
+      // 天空背景
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, weather.skyTop);
+      grad.addColorStop(1, weather.skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // 太陽 / 月亮 / 星星
+      if (weather.id === 'day') {
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath(); ctx.arc(22, 8, 4.2, 0, Math.PI * 2); ctx.fill();
+      } else if (weather.id === 'dusk') {
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(w * 0.28, groundY - 4, 6, Math.PI, 0); ctx.fill();
+      } else if (weather.id === 'night') {
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath(); ctx.arc(26, 9, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = weather.skyTop;
+        ctx.beginPath(); ctx.arc(28, 8, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        dinoState.stars.forEach(s => ctx.fillRect(s.x * w, s.y * (groundY - 4), 1.4, 1.4));
+      }
+
+      // 地面
+      ctx.fillStyle = weather.ground;
+      ctx.fillRect(0, groundY, w, h - groundY);
+
+      // 障礙物繪製
+      ctx.fillStyle = weather.obs;
+      ctx.strokeStyle = weather.obs;
+      dinoState.obstacles.forEach(obs => {
+        if (obs.type === 'fence') {
+          ctx.fillRect(obs.x - 4, groundY - 7, 2, 7);
+          ctx.fillRect(obs.x + 2, groundY - 7, 2, 7);
+          ctx.fillRect(obs.x - 5, groundY - 5, 10, 1.5);
+        } else if (obs.type === 'tree') {
+          ctx.fillRect(obs.x - 1, groundY - 6, 2, 6);
+          ctx.beginPath();
+          ctx.arc(obs.x, groundY - 8, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (obs.type === 'bird') {
+          const flap = Math.sin(ts * 0.015 + obs.x) * 2.2;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(obs.x - 5, groundY - 12 + flap);
+          ctx.lineTo(obs.x, groundY - 10);
+          ctx.lineTo(obs.x + 5, groundY - 12 + flap);
+          ctx.stroke();
+        }
+      });
+
+      // 更新小恐龍位置與提前跳躍 / 蹲下反應
+      if (!reduceMotion) {
+        dinoState.dinoX += 56 * dt;
+        dinoState.legPhase += dt * 16;
+        if (dinoState.dinoX > w + 24) {
+          dinoState.dinoX = -24;
+          initDinoObstacles(w);
+        }
+      } else {
+        dinoState.dinoX = Math.max(20, w * 0.35);
+      }
+
+      let jumpOffset = 0;
+      let ducking = false;
+      for (const obs of dinoState.obstacles) {
+        const dx = obs.x - dinoState.dinoX;
+        if (obs.type === 'bird') {
+          if (dx > -10 && dx < 28) ducking = true;
+        } else {
+          // 提前起跳緩衝區 (-16 ~ +32)
+          if (dx > -16 && dx < 32) {
+            const p = (dx + 16) / 48; // 0..1
+            const arc = Math.sin(p * Math.PI) * 12;
+            if (arc > jumpOffset) jumpOffset = arc;
+          }
+        }
+      }
+      dinoState.dinoY = jumpOffset;
+      dinoState.isDucking = ducking;
+
+      // 繪製小恐龍（簡單俐落的像素輪廓，夜晚/雨天對比清晰）
+      const x = dinoState.dinoX;
+      const y = groundY - dinoState.dinoY;
+      ctx.fillStyle = weather.fg;
+      if (ducking) {
+        // 蹲下低身通過飛鳥
+        ctx.fillRect(x - 6, y - 6, 12, 4.5);
+        ctx.fillRect(x + 4, y - 7, 5, 4);
+        ctx.fillRect(x - 8, y - 5, 3, 2);
+      } else {
+        // 奔跑 / 跳躍
+        ctx.fillRect(x - 4, y - 10, 7, 6);     // 身體
+        ctx.fillRect(x + 1, y - 14, 6, 5);     // 頭
+        ctx.fillRect(x - 7, y - 8, 3.5, 2.5);  // 尾巴
+        const legA = Math.sin(dinoState.legPhase) > 0 ? 0 : 1.5;
+        const legB = Math.sin(dinoState.legPhase) > 0 ? 1.5 : 0;
+        ctx.fillRect(x - 3, y - 4, 2, 4 - legA);
+        ctx.fillRect(x + 1, y - 4, 2, 4 - legB);
+      }
+      // 眼睛亮點
+      ctx.fillStyle = weather.isDark ? '#162032' : '#ffffff';
+      ctx.fillRect(x + (ducking ? 6 : 4.5), y - (ducking ? 5.8 : 12.6), 1.3, 1.3);
+
+      // 雨滴 / 雪花粒子
+      if ((weather.id === 'rain' || weather.id === 'snow') && !reduceMotion) {
+        if (dinoState.particles.length < 24) {
+          dinoState.particles.push({ x: Math.random() * w, y: Math.random() * h, v: weather.id === 'rain' ? 75 : 16 });
+        }
+        ctx.strokeStyle = 'rgba(230,242,255,0.55)';
+        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        dinoState.particles.forEach(p => {
+          p.y += p.v * dt;
+          if (weather.id === 'rain') {
+            p.x -= 14 * dt;
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 5); ctx.stroke();
+          } else {
+            p.x += Math.sin(ts * 0.003 + p.y) * 6 * dt;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2); ctx.fill();
+          }
+          if (p.y > h) { p.y = -4; p.x = Math.random() * w; }
+          if (p.x < 0) p.x = w;
+        });
+      }
+    }
+    requestAnimationFrame(drawDinoFrame);
+  }
+  window.addEventListener('resize', resizeDinoCanvas);
+
+  // ====== 手機內收選單 ======
+  function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('morePopover').classList.toggle('open'); }
+  function closeMoreMenu() { document.getElementById('morePopover').classList.remove('open'); }
   document.addEventListener('click', (e) => {
     const wrap = document.querySelector('.mobile-more-wrap');
     if (wrap && !wrap.contains(e.target)) closeMoreMenu();
   });
 
+  // ====== 版本更新首次彈窗 ======
   function checkFirstRunVersionModal() {
     if (localStorage.getItem(VERSION_SEEN_KEY) !== APP_VERSION) openChangelogModal(false);
   }
@@ -1858,9 +2051,19 @@
     document.getElementById('viewBtnList').classList.toggle('active', mode === 'list');
     renderShelf();
   }
+
   function onSortChange() {
-    currentSortMode = document.getElementById('sortSelect').value || 'default';
-    localStorage.setItem(SORT_STORAGE_KEY, currentSortMode);
+    currentSortField = document.getElementById('sortFieldSelect').value || 'default';
+    localStorage.setItem(SORT_FIELD_KEY, currentSortField);
+    updateSortControlsUi();
+    currentPageNum = 1;
+    renderShelf();
+  }
+  function toggleSortDir() {
+    if (currentSortField === 'default') return;
+    currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+    localStorage.setItem(SORT_DIR_KEY, currentSortDir);
+    updateSortControlsUi();
     currentPageNum = 1;
     renderShelf();
   }
@@ -1919,7 +2122,7 @@
     return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
   }
   function getAllNormalizedCategories() {
-    const set = new Set(['文學', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長', '科幻', '奇幻', '劇情']);
+    const set = new Set(DEFAULT_CATEGORIES);
     allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
     return [...set];
   }
@@ -1948,8 +2151,7 @@
   function pickRandomItem() {
     const pool = getFilteredItems();
     if (!pool.length) return;
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    openDetailModal(chosen.id);
+    openDetailModal(pool[Math.floor(Math.random() * pool.length)].id);
   }
 
   function openDashboardModal() {
@@ -1957,11 +2159,9 @@
     const nowMonth = new Date().toISOString().slice(0, 7);
     const monthSpent = allBooks.filter(b => getItemSpendDate(b).startsWith(nowMonth)).reduce((s, b) => s + getItemSpendAmount(b), 0);
     const budget = getMonthlyBudget();
-
     const reading = allBooks.filter(b => b.status === 'reading');
     const preorder = allBooks.filter(b => b.status === 'preorder');
     const toBuy = allBooks.filter(b => b.status === 'buy');
-
     const renderGroup = (title, list) => `
       <div class="dash-group">
         <div class="dash-group-title"><span>${escapeHtml(title)}</span><span style="color:var(--sub); font-size:12px;">${list.length}</span></div>
@@ -1975,7 +2175,6 @@
             <span style="color:var(--sub);">›</span>
           </div>`).join('')}
       </div>`;
-
     document.getElementById('dashboardContent').innerHTML = `
       <div class="budget-card" style="cursor:pointer;" onclick="closeModal('dashboardModal'); openStatsModal();">
         <div style="font-size:12px; color:var(--sub);">${nowMonth}</div>
@@ -2034,6 +2233,7 @@
     const preorderCount = scoped.filter(b => b.status === 'preorder').length;
     const buyCount = scoped.filter(b => b.status === 'buy').length;
     const wishCount = scoped.filter(b => b.status === 'wishlist').length;
+    // 首頁僅顯示「目前至少有 1 筆收藏」的分類
     const usedCats = [...new Set(scoped.flatMap(b => getBookCategories(b)))];
 
     const tabItems = [
@@ -2091,11 +2291,10 @@
       }
     });
 
-    if (currentSortMode === 'rating_desc' || currentSortMode === 'rating_asc') {
-      const dir = currentSortMode === 'rating_desc' ? -1 : 1;
+    if (currentSortField === 'rating') {
+      const dir = currentSortDir === 'asc' ? 1 : -1;
       displayUnits.sort((a, b) => {
-        const sa = getUnitSortScore(a);
-        const sb = getUnitSortScore(b);
+        const sa = getUnitSortScore(a), sb = getUnitSortScore(b);
         if (sa === null && sb === null) return (b.defaultDate || '').localeCompare(a.defaultDate || '');
         if (sa === null) return 1;
         if (sb === null) return -1;
@@ -2298,39 +2497,29 @@
   function renderStatsBody() {
     const container = document.getElementById('statsContent');
     if (statsActiveTab === 'perks') { renderPerksWall(container); return; }
-
     const months = new Set([new Date().toISOString().slice(0, 7)]);
     allBooks.forEach(b => { const d = getItemSpendDate(b); if (d && d.length >= 7) months.add(d.slice(0, 7)); });
     const sortedMonths = [...months].sort().reverse();
     const selectedYear = (selectedStatsMonth || '2026-12').slice(0, 4);
     const monthItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedStatsMonth));
     const yearItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedYear));
-
     const monthBookSpent = monthItems.filter(b => getMediaType(b) === 'book').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const monthMovieSpent = monthItems.filter(b => getMediaType(b) === 'movie').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const monthTotalSpent = monthBookSpent + monthMovieSpent;
     const yearBookSpent = yearItems.filter(b => getMediaType(b) === 'book').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const yearMovieSpent = yearItems.filter(b => getMediaType(b) === 'movie').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const yearTotalSpent = yearBookSpent + yearMovieSpent;
-
     const budget = getMonthlyBudget();
     const pct = budget > 0 ? Math.min(100, Math.round((monthTotalSpent / budget) * 100)) : 0;
     const rawPct = budget > 0 ? Math.round((monthTotalSpent / budget) * 100) : 0;
     let barClass = '', statusMsg = `NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()} (${rawPct}%)`;
     if (rawPct > 100) { barClass = 'over'; statusMsg = `⚠️ +NT$ ${(monthTotalSpent - budget).toLocaleString()} (${rawPct}%)`; }
     else if (rawPct >= 80) { barClass = 'near'; statusMsg = `🔔 ${rawPct}%`; }
-
     const recent6 = sortedMonths.slice(0, 6).reverse();
-    const mTotals = recent6.map(m => ({
-      m,
-      amt: allBooks.filter(b => getItemSpendDate(b).startsWith(m)).reduce((s, b) => s + getItemSpendAmount(b), 0)
-    }));
+    const mTotals = recent6.map(m => ({ m, amt: allBooks.filter(b => getItemSpendDate(b).startsWith(m)).reduce((s, b) => s + getItemSpendAmount(b), 0) }));
     const maxTrend = Math.max(budget, ...mTotals.map(x => x.amt), 1);
-
     container.innerHTML = `
-      <div class="form-row">
-        <select onchange="selectedStatsMonth = this.value; renderStatsBody();">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select>
-      </div>
+      <div class="form-row"><select onchange="selectedStatsMonth = this.value; renderStatsBody();">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
       <div class="budget-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
@@ -2442,7 +2631,6 @@
       if (total > 0) document.getElementById('bookCurrentPage').value = total;
     }
   }
-
   function checkSimilarTitle() {
     if (document.getElementById('bookId').value) return;
     const q = foldText(document.getElementById('bookTitle').value.trim());
@@ -2455,7 +2643,6 @@
       document.getElementById('openExistingBookBtn').onclick = () => { closeModal('editModal'); openDetailModal(match.id); };
     } else box.style.display = 'none';
   }
-
   function triggerPerkPhoto() { document.getElementById('perkPhotoInput').value = ''; document.getElementById('perkPhotoInput').click(); }
   function clearPerkPhoto() { currentPerkPhotoDataUrl = ''; updatePerkPhotoPreview(); }
   function handlePerkPhotoPicked(e) {
@@ -2777,6 +2964,8 @@
     renderMediaFilterBar();
     renderTabs();
     renderShelf();
+    resizeDinoCanvas();
+    requestAnimationFrame(drawDinoFrame);
     checkFirstRunVersionModal();
   })();
 </script>
