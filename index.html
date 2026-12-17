@@ -21,6 +21,7 @@
       --gold: #e5a93c;
       --border: #e2e0d8;
       --danger: #cf222e;
+      --warn: #d97706;
       --warn-bg: #fff8c5;
       --warn-border: #d4a72c;
       --safe-top: env(safe-area-inset-top, 16px);
@@ -177,7 +178,7 @@
       background: rgba(31, 35, 40, 0.82);
       color: #fff;
     }
-    .badge.reading { background: #d97706; }
+    .badge.reading { background: var(--warn); }
     .badge.wishlist { background: #4b5563; }
     .badge.series { left: auto; right: 6px; background: var(--accent); }
     .page-pill {
@@ -243,7 +244,7 @@
       overflow: hidden;
       margin-top: 6px;
     }
-    .progress-fill { height: 100%; background: #d97706; }
+    .progress-fill { height: 100%; background: var(--warn); }
 
     .fab-wrap {
       position: fixed;
@@ -332,7 +333,6 @@
       cursor: pointer;
     }
 
-    /* 閱覽詳情頁 */
     .detail-hero {
       display: flex;
       gap: 16px;
@@ -433,6 +433,14 @@
       color: var(--text);
       word-break: break-word;
     }
+    .perk-photo-preview {
+      margin-top: 8px;
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
 
     .dup-alert {
       background: var(--warn-bg);
@@ -486,7 +494,6 @@
       margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .btn {
       width: 100%;
       padding: 12px;
@@ -577,6 +584,19 @@
       font-weight: 600;
       cursor: pointer;
       text-align: center;
+    }
+    .perk-thumb-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .perk-thumb-box img {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
 
     #cropStage {
@@ -680,6 +700,53 @@
     }
     .stat-box .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
     .stat-box .num { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .budget-card {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .budget-bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .budget-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+    .budget-bar-fill.near { background: var(--warn); }
+    .budget-bar-fill.over { background: var(--danger); }
+    .perk-wall-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .perk-wall-card {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      cursor: pointer;
+    }
+    .perk-wall-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #eae7df;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
     .empty-state { text-align: center; padding: 60px 20px; color: var(--sub); }
     .status-note { font-size: 12px; color: var(--accent); margin-top: 4px; min-height: 16px; }
   </style>
@@ -691,13 +758,13 @@
     <div class="header-title">📚 閱讀與影音收藏庫</div>
     <div class="icon-btns">
       <button class="icon-btn" onclick="toggleSearch()" title="搜尋">🔍</button>
-      <button class="icon-btn" onclick="openStatsModal()" title="統計總覽">📊 統計</button>
+      <button class="icon-btn" onclick="openStatsModal()" title="統計與預算">📊 統計</button>
       <button class="icon-btn" onclick="openShareModal()" title="年度金選分享">🏆 分享</button>
       <button class="icon-btn" onclick="openBackupModal()" title="備份與搬家">⚙️</button>
     </div>
   </div>
   <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" placeholder="搜尋書名、片名、作者、出版社、影院、周邊或筆記..." oninput="renderShelf()" />
+    <input type="search" id="searchInput" placeholder="搜尋書名、片名、作者、出版社、影院、特典或筆記..." oninput="renderShelf()" />
   </div>
   <div class="media-bar" id="mediaFilterBar"></div>
   <div class="tabs" id="categoryTabs"></div>
@@ -713,6 +780,7 @@
 
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFileForMode(event)" />
 <input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
+<input type="file" id="perkPhotoInput" accept="image/*" style="display:none" onchange="handlePerkPhotoPicked(event)" />
 
 <!-- 0. 閱覽詳情頁 Modal -->
 <div class="modal" id="detailModal">
@@ -849,7 +917,7 @@
       </div>
     </div>
 
-    <!-- 書籍專屬：獲取方式、版本、初版與價格 -->
+    <!-- 書籍專屬：獲取方式、版本、初版、價格與購入日期 -->
     <div class="sub-panel" id="bookAcquisitionPanel">
       <div class="sub-panel-title">📘 書籍獲取與版本收藏</div>
       <div class="grid-2">
@@ -869,19 +937,12 @@
           <input type="number" id="bookPrice" placeholder="例如：380" min="0" />
         </div>
       </div>
-      <div class="grid-2" id="bookEditionRow">
-        <div class="form-row" style="margin-bottom:0;">
-          <label>版本形式</label>
-          <select id="bookEdition">
-            <option value="">未註明</option>
-            <option value="平裝版">平裝版</option>
-            <option value="精裝版">精裝版</option>
-            <option value="特裝版">特裝版</option>
-            <option value="首刷限定版">首刷限定版</option>
-            <option value="其他">其他</option>
-          </select>
+      <div class="grid-2" id="bookPurchaseDateRow">
+        <div class="form-row">
+          <label>購入日期（用於年月消費統計）</label>
+          <input type="date" id="bookPurchaseDate" />
         </div>
-        <div class="form-row" style="margin-bottom:0;">
+        <div class="form-row">
           <label>是否初版</label>
           <select id="bookFirstEdition">
             <option value="">未確認</option>
@@ -890,11 +951,22 @@
           </select>
         </div>
       </div>
+      <div class="form-row" id="bookEditionRow" style="margin-bottom:0;">
+        <label>版本形式</label>
+        <select id="bookEdition">
+          <option value="">未註明</option>
+          <option value="平裝版">平裝版</option>
+          <option value="精裝版">精裝版</option>
+          <option value="特裝版">特裝版</option>
+          <option value="首刷限定版">首刷限定版</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
     </div>
 
-    <!-- 電影專屬：影片長度、實體電影院、花費與周邊 -->
+    <!-- 電影專屬：影片長度、實體電影院、花費與購票日期 -->
     <div class="sub-panel" id="moviePanel" style="display:none;">
-      <div class="sub-panel-title">🎬 電影長度、影院與特典紀錄</div>
+      <div class="sub-panel-title">🎬 電影長度與影院紀錄</div>
       <div class="grid-2">
         <div class="form-row">
           <label>影片長度（分鐘）</label>
@@ -921,9 +993,26 @@
           </div>
         </div>
         <div class="form-row" style="margin-bottom:0;">
-          <label>獲得周邊／特典</label>
-          <input type="text" id="moviePerks" placeholder="例如：A3 特殊海報、角色明信片、立牌" />
+          <label>購票／消費日期（用於年月統計）</label>
+          <input type="date" id="moviePurchaseDate" />
         </div>
+      </div>
+    </div>
+
+    <!-- 跨媒體共用：特典／周邊與特典照片 -->
+    <div class="sub-panel" id="perkPanel">
+      <div class="sub-panel-title">🎁 特典／周邊小卡紀錄（書籍/漫畫/電影皆適用）</div>
+      <div class="form-row">
+        <label>獲得特典／周邊名稱</label>
+        <input type="text" id="itemPerks" placeholder="例如：A3 特殊海報、漫畫首刷卡、立牌" />
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <button type="button" class="mini-action-btn" style="padding:7px 10px;" onclick="triggerPerkPhoto()">📸 選擇／拍攝特典照片</button>
+        <button type="button" class="mini-action-btn" style="padding:7px 10px;" onclick="clearPerkPhoto()">清除特典照</button>
+      </div>
+      <div class="perk-thumb-box" id="perkPhotoPreviewBox" style="display:none;">
+        <img id="perkPhotoPreview" alt="特典照片預覽" />
+        <span style="font-size:12px; color:var(--sub);">已附特典照片</span>
       </div>
     </div>
 
@@ -940,10 +1029,10 @@
     </div>
 
     <div class="form-row">
-      <label>分類標籤（可複選；同義詞自動歸併）</label>
+      <label>分類標籤（可複選；同義詞自動歸併，如「文學小說」→「文學」）</label>
       <div class="tag-selector" id="categoryChipPicker"></div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="新增分類（如 bl / 耽美 / 推理 / 科幻）" style="flex:1;" />
+        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="新增分類（如 文學 / bl / 推理）" style="flex:1;" />
         <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋ 加入</button>
       </div>
       <datalist id="categorySuggestions"></datalist>
@@ -983,12 +1072,16 @@
   </div>
 </div>
 
-<!-- 3. 統計總覽 Modal -->
+<!-- 3. 統計、預算與特典小卡牆 Modal -->
 <div class="modal" id="statsModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">📊 收藏與花費統計</div>
+      <div class="modal-title">📊 統計、預算與特典牆</div>
       <button class="close-btn" onclick="closeModal('statsModal')">✕</button>
+    </div>
+    <div class="media-bar" style="margin-bottom:12px;">
+      <button type="button" class="media-pill active" id="statsTabOverview" onclick="switchStatsView('overview')">📈 消費與預算統計</button>
+      <button type="button" class="media-pill" id="statsTabPerks" onclick="switchStatsView('perks')">🎁 特典／周邊小卡牆</button>
     </div>
     <div id="statsContent"></div>
   </div>
@@ -1084,16 +1177,21 @@
   const DB_NAME = 'MyPhysicalBookshelfDB';
   const DB_VERSION = 1;
   const STORE_NAME = 'books';
+  const BUDGET_STORAGE_KEY = 'monthlyEntertainmentBudgetNT';
   let db = null;
   let allBooks = [];
   let currentMediaFilter = 'ALL';
   let currentTab = 'ALL';
   let currentRating = 5;
   let currentCoverDataUrl = '';
+  let currentPerkPhotoDataUrl = '';
   let selectedCategories = [];
   let candidateCovers = [];
   let codeReader = null;
   let imagePickMode = 'album_cover';
+  let statsActiveTab = 'overview';
+  let selectedStatsMonth = new Date().toISOString().slice(0, 7);
+  let selectedPerkMedia = 'ALL';
 
   const MEDIA_LABELS = {
     book: '📚 書籍',
@@ -1114,6 +1212,8 @@
     'sci-fi': '科幻',
     '科幻小說': '科幻',
     '奇幻小說': '奇幻',
+    '文學小說': '文學',
+    '文學電影': '文學',
     '自我成長': '心理成長',
     '個人成長': '心理成長',
     '心理學': '心理成長'
@@ -1134,6 +1234,43 @@
       ? book.categories
       : (book.category ? [book.category] : []);
     return [...new Set(list.map(normalizeCategory).filter(Boolean))];
+  }
+
+  function getItemPerksText(item) {
+    return (item.perks || item.moviePerks || '').trim();
+  }
+
+  function getItemPerkPhoto(item) {
+    return item.perkPhoto || item.moviePerkPhoto || '';
+  }
+
+  function getItemSpendAmount(item) {
+    const mType = getMediaType(item);
+    if (mType === 'book') {
+      if (item.acquisition === 'borrowed') return 0;
+      return Number(item.bookPrice) || 0;
+    }
+    if (mType === 'movie') {
+      if (item.movieVenueType === 'streaming') return 0;
+      return Number(item.movieCost) || 0;
+    }
+    return Number(item.price) || 0;
+  }
+
+  function getItemSpendDate(item) {
+    const mType = getMediaType(item);
+    if (mType === 'book') {
+      return item.bookPurchaseDate || item.purchaseDate || item.date || '';
+    }
+    if (mType === 'movie') {
+      return item.moviePurchaseDate || item.purchaseDate || item.date || '';
+    }
+    return item.purchaseDate || item.date || '';
+  }
+
+  function getMonthlyBudget() {
+    const saved = Number(localStorage.getItem(BUDGET_STORAGE_KEY));
+    return saved > 0 ? saved : 2000;
   }
 
   function initDB() {
@@ -1185,7 +1322,7 @@
   }
 
   function getAllNormalizedCategories() {
-    const set = new Set(['文學小說', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長', '科幻', '奇幻', '劇情']);
+    const set = new Set(['文學', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長', '科幻', '奇幻', '劇情']);
     allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
     return [...set];
   }
@@ -1217,15 +1354,10 @@
     `).join('');
 
     const primaryBtn = document.getElementById('primaryActionBtn');
-    if (currentMediaFilter === 'movie') {
-      primaryBtn.textContent = '🎬 加電影';
-    } else if (currentMediaFilter === 'anime') {
-      primaryBtn.textContent = '✨ 加動漫';
-    } else if (currentMediaFilter === 'series') {
-      primaryBtn.textContent = '📺 加影集';
-    } else {
-      primaryBtn.textContent = '📷 掃描條碼';
-    }
+    if (currentMediaFilter === 'movie') primaryBtn.textContent = '🎬 加電影';
+    else if (currentMediaFilter === 'anime') primaryBtn.textContent = '✨ 加動漫';
+    else if (currentMediaFilter === 'series') primaryBtn.textContent = '📺 加影集';
+    else primaryBtn.textContent = '📷 掃描條碼';
   }
 
   function handlePrimaryFab() {
@@ -1292,7 +1424,7 @@
       if (currentTab === 'WISHLIST' && b.status !== 'wishlist') return false;
       if (currentTab.startsWith('CAT:') && !cats.includes(currentTab.slice(4))) return false;
       if (keyword) {
-        const hay = `${b.title} ${b.author || ''} ${b.publisher || ''} ${b.series || ''} ${b.movieTheaterName || ''} ${b.moviePerks || ''} ${b.bookEdition || ''} ${cats.join(' ')} ${b.review || ''} ${b.isbn || ''}`.toLowerCase();
+        const hay = `${b.title} ${b.author || ''} ${b.publisher || ''} ${b.series || ''} ${b.movieTheaterName || ''} ${getItemPerksText(b)} ${b.bookEdition || ''} ${cats.join(' ')} ${b.review || ''} ${b.isbn || ''}`.toLowerCase();
         if (!hay.includes(keyword)) return false;
       }
       return true;
@@ -1337,6 +1469,7 @@
     const isWish = b.status === 'wishlist';
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
     const cats = getBookCategories(b).slice(0, 2);
+    const hasPerk = Boolean(getItemPerksText(b) || getItemPerkPhoto(b));
 
     let pct = 0;
     let cornerPill = '';
@@ -1377,7 +1510,7 @@
         <div class="book-author">${escapeHtml(subLine || '未填寫')}</div>
         <div class="mini-cats">
           ${cats.map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}
-          ${mType === 'movie' && b.moviePerks ? `<span class="mini-cat-pill perk">🎁 有特典</span>` : ''}
+          ${hasPerk ? `<span class="mini-cat-pill perk">🎁 有特典</span>` : ''}
         </div>
         <div class="book-meta">
           <span class="stars">${starsStr}</span>
@@ -1425,6 +1558,9 @@
     const mType = getMediaType(b);
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
     const cats = getBookCategories(b);
+    const perksText = getItemPerksText(b);
+    const perkPhoto = getItemPerkPhoto(b);
+    const spendDate = getItemSpendDate(b);
 
     let statusBadge = `<span class="status-pill">✅ 已完成</span>`;
     if (b.status === 'reading') statusBadge = `<span class="status-pill reading">📖 進行中</span>`;
@@ -1444,16 +1580,16 @@
             <div class="v">${escapeHtml(acqLabel)}</div>
           </div>
           <div class="detail-info-card">
+            <div class="k">購入日期</div>
+            <div class="v">${escapeHtml(spendDate || '未填寫')}</div>
+          </div>
+          <div class="detail-info-card">
             <div class="k">版本與初版</div>
             <div class="v">${escapeHtml(editionParts)}</div>
           </div>
           <div class="detail-info-card">
-            <div class="k">閱讀進度</div>
-            <div class="v">${escapeHtml(pageTxt)}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">ISBN / 閱讀日期</div>
-            <div class="v">${escapeHtml(b.date || '未填')}${b.isbn ? ` · ${escapeHtml(b.isbn)}` : ''}</div>
+            <div class="k">閱讀進度／日期</div>
+            <div class="v">${escapeHtml(pageTxt)}${b.date ? ` · ${escapeHtml(b.date)}` : ''}</div>
           </div>
         </div>
       `;
@@ -1477,12 +1613,8 @@
             <div class="v">${escapeHtml(venueTxt)}</div>
           </div>
           <div class="detail-info-card">
-            <div class="k">電影花費</div>
+            <div class="k">電影花費（${escapeHtml(spendDate || '日期未填')}）</div>
             <div class="v">${escapeHtml(costTxt)}</div>
-          </div>
-          <div class="detail-info-card full">
-            <div class="k">🎁 獲得周邊／特典</div>
-            <div class="v">${escapeHtml(b.moviePerks || '無紀錄')}</div>
           </div>
         </div>
       `;
@@ -1503,6 +1635,16 @@
         </div>
       `;
     }
+
+    const perkSectionHtml = (perksText || perkPhoto) ? `
+      <div class="detail-section">
+        <div class="detail-section-label">🎁 特典／周邊紀錄</div>
+        <div class="detail-info-card">
+          <div class="v">${escapeHtml(perksText || '已附特典照片')}</div>
+          ${perkPhoto ? `<img class="perk-photo-preview" src="${perkPhoto}" alt="特典照片" />` : ''}
+        </div>
+      </div>
+    ` : '';
 
     const q = encodeURIComponent(b.title || b.isbn || '');
     document.getElementById('detailEditBtn').onclick = () => {
@@ -1534,6 +1676,7 @@
       ` : ''}
 
       ${extraCardsHtml}
+      ${perkSectionHtml}
 
       <div class="detail-section">
         <div class="detail-section-label">📝 心得與推薦筆記</div>
@@ -1601,54 +1744,208 @@
     document.getElementById('seriesModal').classList.add('open');
   }
 
-  // ====== 統計總覽 ======
+  // ====== 統計、每月預算進度條與特典小卡牆 ======
   function openStatsModal() {
-    const books = allBooks.filter(b => getMediaType(b) === 'book');
-    const movies = allBooks.filter(b => getMediaType(b) === 'movie');
-    const anime = allBooks.filter(b => getMediaType(b) === 'anime');
-    const series = allBooks.filter(b => getMediaType(b) === 'series');
+    const months = new Set([new Date().toISOString().slice(0, 7)]);
+    allBooks.forEach(b => {
+      const d = getItemSpendDate(b);
+      if (d && d.length >= 7) months.add(d.slice(0, 7));
+    });
+    const sortedMonths = [...months].sort().reverse();
+    if (!sortedMonths.includes(selectedStatsMonth)) {
+      selectedStatsMonth = sortedMonths[0];
+    }
+    renderStatsBody();
+    document.getElementById('statsModal').classList.add('open');
+  }
 
-    const bookSpent = books
-      .filter(b => b.acquisition !== 'borrowed')
-      .reduce((sum, b) => sum + (Number(b.bookPrice) || 0), 0);
+  function switchStatsView(tab) {
+    statsActiveTab = tab;
+    document.getElementById('statsTabOverview').classList.toggle('active', tab === 'overview');
+    document.getElementById('statsTabPerks').classList.toggle('active', tab === 'perks');
+    renderStatsBody();
+  }
 
-    const theaterMovies = movies.filter(m => m.movieVenueType === 'theater');
-    const movieSpent = theaterMovies.reduce((sum, m) => sum + (Number(m.movieCost) || 0), 0);
-    const movieMinutes = movies.reduce((sum, m) => sum + (Number(m.movieDuration) || 0), 0);
-    const movieHours = (movieMinutes / 60).toFixed(1);
+  function renderStatsBody() {
+    const container = document.getElementById('statsContent');
+    if (statsActiveTab === 'perks') {
+      renderPerksWall(container);
+      return;
+    }
 
-    document.getElementById('statsContent').innerHTML = `
+    const months = new Set([new Date().toISOString().slice(0, 7)]);
+    allBooks.forEach(b => {
+      const d = getItemSpendDate(b);
+      if (d && d.length >= 7) months.add(d.slice(0, 7));
+    });
+    const sortedMonths = [...months].sort().reverse();
+    const selectedYear = (selectedStatsMonth || '2026-12').slice(0, 4);
+
+    const monthItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedStatsMonth));
+    const yearItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedYear));
+
+    const monthBookSpent = monthItems
+      .filter(b => getMediaType(b) === 'book')
+      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const monthMovieSpent = monthItems
+      .filter(b => getMediaType(b) === 'movie')
+      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const monthTotalSpent = monthBookSpent + monthMovieSpent;
+
+    const yearBookSpent = yearItems
+      .filter(b => getMediaType(b) === 'book')
+      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const yearMovieSpent = yearItems
+      .filter(b => getMediaType(b) === 'movie')
+      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const yearTotalSpent = yearBookSpent + yearMovieSpent;
+
+    const budget = getMonthlyBudget();
+    const pct = budget > 0 ? Math.min(100, Math.round((monthTotalSpent / budget) * 100)) : 0;
+    const rawPct = budget > 0 ? Math.round((monthTotalSpent / budget) * 100) : 0;
+    let barClass = '';
+    let statusMsg = `剩餘預算 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}（${rawPct}%）`;
+    if (rawPct > 100) {
+      barClass = 'over';
+      statusMsg = `⚠️ 已超出每月預算 NT$ ${(monthTotalSpent - budget).toLocaleString()}（${rawPct}%）`;
+    } else if (rawPct >= 80) {
+      barClass = 'near';
+      statusMsg = `🔔 已達預算 ${rawPct}%，剩餘 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}`;
+    }
+
+    const allMovies = allBooks.filter(b => getMediaType(b) === 'movie');
+    const movieHours = (allMovies.reduce((sum, m) => sum + (Number(m.movieDuration) || 0), 0) / 60).toFixed(1);
+
+    container.innerHTML = `
+      <div class="form-row">
+        <label>查看月份消費（依購入／購票日期統計）</label>
+        <select onchange="selectedStatsMonth = this.value; renderStatsBody();">
+          ${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="budget-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div style="font-size:12px; color:var(--sub);">💰 ${escapeHtml(selectedStatsMonth)} 娛樂消費 / 每月預算</div>
+            <div style="font-size:19px; font-weight:700; margin-top:2px;">
+              NT$ ${monthTotalSpent.toLocaleString()} <span style="font-size:13px; color:var(--sub); font-weight:500;">/ NT$ ${budget.toLocaleString()}</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" id="budgetGoalInput" value="${budget}" min="100" step="100" style="width:92px; padding:6px 8px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:#fff;" />
+            <button type="button" class="icon-btn" style="font-weight:600;" onclick="saveMonthlyBudget()">儲存預算</button>
+          </div>
+        </div>
+        <div class="budget-bar-track">
+          <div class="budget-bar-fill ${barClass}" style="width:${pct}%"></div>
+        </div>
+        <div style="font-size:12px; font-weight:600; color:${barClass === 'over' ? 'var(--danger)' : (barClass === 'near' ? 'var(--warn)' : 'var(--accent)')};">
+          ${escapeHtml(statusMsg)}
+        </div>
+        <div style="font-size:11px; color:var(--sub); margin-top:4px;">
+          本月細項：購書 NT$ ${monthBookSpent.toLocaleString()} · 電影 NT$ ${monthMovieSpent.toLocaleString()}
+        </div>
+      </div>
+
       <div class="stat-grid">
         <div class="stat-box">
-          <div class="label">購書累積花費</div>
-          <div class="num">NT$ ${bookSpent.toLocaleString()}</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">電影院累積花費</div>
-          <div class="num">NT$ ${movieSpent.toLocaleString()}</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">收藏總數（書/影/漫/劇）</div>
-          <div class="num">${books.length} / ${movies.length} / ${anime.length} / ${series.length}</div>
+          <div class="label">${escapeHtml(selectedYear)} 年累積消費</div>
+          <div class="num">NT$ ${yearTotalSpent.toLocaleString()}</div>
+          <div style="font-size:11px; color:var(--sub); margin-top:4px;">書 NT$ ${yearBookSpent.toLocaleString()} · 影 NT$ ${yearMovieSpent.toLocaleString()}</div>
         </div>
         <div class="stat-box">
           <div class="label">電影累積時長</div>
           <div class="num">${movieHours} 小時</div>
+          <div style="font-size:11px; color:var(--sub); margin-top:4px;">共收錄 ${allMovies.length} 部電影</div>
         </div>
       </div>
-      <div class="detail-section-label">🎟️ 實體電影院與特典紀錄（${theaterMovies.length} 次）</div>
-      ${theaterMovies.length === 0
-        ? `<div class="detail-review-empty">尚未記錄實體電影院觀影</div>`
-        : theaterMovies.slice(0, 8).map(m => `
-          <div class="series-item" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(m.id)}')">
-            <div style="flex:1;">
-              <div style="font-weight:700; font-size:14px;">${escapeHtml(m.title)}</div>
-              <div style="font-size:12px; color:var(--sub);">${escapeHtml(m.movieTheaterName || '電影院')} · NT$ ${Number(m.movieCost) || 0}${m.moviePerks ? ` · 🎁 ${escapeHtml(m.moviePerks)}` : ''}</div>
-            </div>
-          </div>
-        `).join('')}
     `;
-    document.getElementById('statsModal').classList.add('open');
+  }
+
+  function saveMonthlyBudget() {
+    const val = Number(document.getElementById('budgetGoalInput').value);
+    if (!val || val <= 0) return alert('請輸入大於 0 的預算金額');
+    localStorage.setItem(BUDGET_STORAGE_KEY, String(Math.round(val)));
+    renderStatsBody();
+  }
+
+  function renderPerksWall(container) {
+    const perkItems = allBooks.filter(b => Boolean(getItemPerksText(b) || getItemPerkPhoto(b)));
+    const filtered = selectedPerkMedia === 'ALL'
+      ? perkItems
+      : perkItems.filter(b => getMediaType(b) === selectedPerkMedia);
+
+    container.innerHTML = `
+      <div class="media-bar" style="margin-bottom:8px;">
+        <button type="button" class="media-pill ${selectedPerkMedia === 'ALL' ? 'active' : ''}" onclick="selectedPerkMedia = 'ALL'; renderStatsBody();">全部 (${perkItems.length})</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'book' ? 'active' : ''}" onclick="selectedPerkMedia = 'book'; renderStatsBody();">📚 書籍/漫畫</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'movie' ? 'active' : ''}" onclick="selectedPerkMedia = 'movie'; renderStatsBody();">🎬 電影</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'anime' ? 'active' : ''}" onclick="selectedPerkMedia = 'anime'; renderStatsBody();">✨ 動漫</button>
+      </div>
+      ${filtered.length === 0
+        ? `<div class="empty-state" style="padding:36px 12px;">尚無特典／周邊紀錄，在編輯書本、漫畫或電影時都能加上喔！</div>`
+        : `<div class="perk-wall-grid">
+            ${filtered.map(item => {
+              const photo = getItemPerkPhoto(item);
+              const text = getItemPerksText(item);
+              return `
+                <div class="perk-wall-card" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(item.id)}')">
+                  ${photo
+                    ? `<img class="perk-wall-img" src="${photo}" alt="${escapeHtml(text || item.title)}" />`
+                    : `<div class="perk-wall-img">🎁</div>`}
+                  <div style="font-size:12px; font-weight:700; line-height:1.3;">${escapeHtml(text || '特典周邊')}</div>
+                  <div style="font-size:11px; color:var(--sub); margin-top:2px;">${escapeHtml(MEDIA_LABELS[getMediaType(item)])} · ${escapeHtml(item.title)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>`}
+    `;
+  }
+
+  // ====== 特典照片選取 ======
+  function triggerPerkPhoto() {
+    document.getElementById('perkPhotoInput').value = '';
+    document.getElementById('perkPhotoInput').click();
+  }
+
+  function clearPerkPhoto() {
+    currentPerkPhotoDataUrl = '';
+    updatePerkPhotoPreview();
+  }
+
+  function handlePerkPhotoPicked(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 600;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        currentPerkPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        updatePerkPhotoPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updatePerkPhotoPreview() {
+    const box = document.getElementById('perkPhotoPreviewBox');
+    const img = document.getElementById('perkPhotoPreview');
+    if (currentPerkPhotoDataUrl) {
+      img.src = currentPerkPhotoDataUrl;
+      box.style.display = 'flex';
+    } else {
+      img.src = '';
+      box.style.display = 'none';
+    }
   }
 
   // ====== 相簿加 / 拍照裁切 / 掃封面 OCR ======
@@ -1926,7 +2223,8 @@
     const isBought = acq !== 'borrowed';
     document.getElementById('borrowSourceRow').style.display = isBought ? 'none' : 'block';
     document.getElementById('bookPriceRow').style.display = isBought ? 'block' : 'none';
-    document.getElementById('bookEditionRow').style.display = isBought ? 'grid' : 'none';
+    document.getElementById('bookPurchaseDateRow').style.display = isBought ? 'grid' : 'none';
+    document.getElementById('bookEditionRow').style.display = isBought ? 'block' : 'none';
   }
 
   function onMovieVenueChange() {
@@ -1940,6 +2238,7 @@
     const isEdit = Boolean(bookId);
     const book = isEdit ? allBooks.find(b => b.id === bookId) : prefill;
     const mType = getMediaType(book);
+    const today = new Date().toISOString().slice(0, 10);
 
     document.getElementById('editModalTitle').textContent = isEdit ? '編輯收藏紀錄' : '新增收藏紀錄';
     document.getElementById('bookId').value = book.id || '';
@@ -1950,7 +2249,7 @@
     document.getElementById('bookSeries').value = book.series || '';
     document.getElementById('bookVolume').value = book.volume || '';
     document.getElementById('bookStatus').value = book.status || 'finished';
-    document.getElementById('bookDate').value = book.date || new Date().toISOString().slice(0, 10);
+    document.getElementById('bookDate').value = book.date || today;
 
     // 書籍欄位
     document.getElementById('bookCurrentPage').value = book.currentPage || '';
@@ -1958,6 +2257,7 @@
     document.getElementById('bookAcquisition').value = book.acquisition || 'bought';
     document.getElementById('bookBorrowSource').value = book.bookBorrowSource || '';
     document.getElementById('bookPrice').value = book.bookPrice ?? '';
+    document.getElementById('bookPurchaseDate').value = book.bookPurchaseDate || book.purchaseDate || book.date || today;
     document.getElementById('bookEdition').value = book.bookEdition || '';
     document.getElementById('bookFirstEdition').value = book.bookFirstEdition || '';
     document.getElementById('bookIsbn').value = book.isbn || '';
@@ -1967,7 +2267,12 @@
     document.getElementById('movieVenueType').value = book.movieVenueType || 'theater';
     document.getElementById('movieTheaterName').value = book.movieTheaterName || '';
     document.getElementById('movieCost').value = book.movieCost ?? '';
-    document.getElementById('moviePerks').value = book.moviePerks || '';
+    document.getElementById('moviePurchaseDate').value = book.moviePurchaseDate || book.purchaseDate || book.date || today;
+
+    // 特典與照片（跨媒體）
+    document.getElementById('itemPerks').value = getItemPerksText(book);
+    currentPerkPhotoDataUrl = getItemPerkPhoto(book);
+    updatePerkPhotoPreview();
 
     // 動漫／影集欄位
     document.getElementById('currentEpisode').value = book.currentEpisode || '';
@@ -2253,6 +2558,10 @@
     let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0;
     if (mType === 'book' && status === 'finished' && totalPage > 0) currentPage = totalPage;
 
+    const bookPurchaseDate = document.getElementById('bookPurchaseDate').value;
+    const moviePurchaseDate = document.getElementById('moviePurchaseDate').value;
+    const resolvedPurchaseDate = mType === 'book' ? bookPurchaseDate : (mType === 'movie' ? moviePurchaseDate : '');
+
     const item = {
       id: document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       mediaType: mType,
@@ -2263,12 +2572,14 @@
       volume: Number(document.getElementById('bookVolume').value) || null,
       status,
       date: document.getElementById('bookDate').value,
+      purchaseDate: resolvedPurchaseDate,
       // 書籍
       currentPage,
       totalPage,
       acquisition: document.getElementById('bookAcquisition').value,
       bookBorrowSource: document.getElementById('bookBorrowSource').value.trim(),
       bookPrice: document.getElementById('bookPrice').value !== '' ? Number(document.getElementById('bookPrice').value) : null,
+      bookPurchaseDate,
       bookEdition: document.getElementById('bookEdition').value,
       bookFirstEdition: document.getElementById('bookFirstEdition').value,
       isbn: document.getElementById('bookIsbn').value.trim(),
@@ -2277,7 +2588,10 @@
       movieVenueType: document.getElementById('movieVenueType').value,
       movieTheaterName: document.getElementById('movieTheaterName').value.trim(),
       movieCost: document.getElementById('movieCost').value !== '' ? Number(document.getElementById('movieCost').value) : null,
-      moviePerks: document.getElementById('moviePerks').value.trim(),
+      moviePurchaseDate,
+      // 特典（跨媒體）
+      perks: document.getElementById('itemPerks').value.trim(),
+      perkPhoto: currentPerkPhotoDataUrl,
       // 動漫／影集
       currentEpisode: Number(document.getElementById('currentEpisode').value) || 0,
       totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
@@ -2378,7 +2692,7 @@
 
   function exportBackupJson() {
     const payload = {
-      schemaVersion: '2.0',
+      schemaVersion: '2.1',
       exportedAt: new Date().toISOString(),
       app: 'PersonalMediaAndBookVault',
       items: allBooks,
