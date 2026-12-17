@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="我的書庫" />
-  <title>我的實體書庫</title>
+  <title>我的閱讀與影音收藏庫</title>
   <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
   <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -33,13 +33,13 @@
       background: var(--bg);
       color: var(--text);
       padding-top: var(--safe-top);
-      padding-bottom: calc(84px + var(--safe-bottom));
+      padding-bottom: calc(88px + var(--safe-bottom));
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 245, 242, 0.92);
+      background: rgba(246, 245, 242, 0.94);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -49,16 +49,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .header-title { font-size: 20px; font-weight: 700; }
-    .icon-btns { display: flex; gap: 8px; }
+    .header-title { font-size: 19px; font-weight: 700; }
+    .icon-btns { display: flex; gap: 6px; }
     .icon-btn {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 14px;
+      padding: 6px 9px;
+      font-size: 13px;
       cursor: pointer;
       color: var(--text);
     }
@@ -72,6 +72,30 @@
       background: var(--card);
       font-size: 15px;
     }
+    .media-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .media-bar::-webkit-scrollbar { display: none; }
+    .media-pill {
+      white-space: nowrap;
+      padding: 5px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eae7df;
+      color: var(--sub);
+      border: none;
+      cursor: pointer;
+    }
+    .media-pill.active {
+      background: var(--text);
+      color: #fff;
+    }
     .tabs {
       display: flex;
       gap: 8px;
@@ -82,9 +106,9 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
       white-space: nowrap;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 99px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 500;
       background: var(--card);
       border: 1px solid var(--border);
@@ -148,12 +172,13 @@
       left: 6px;
       padding: 3px 7px;
       border-radius: 6px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       background: rgba(31, 35, 40, 0.82);
       color: #fff;
     }
     .badge.reading { background: #d97706; }
+    .badge.wishlist { background: #4b5563; }
     .badge.series { left: auto; right: 6px; background: var(--accent); }
     .page-pill {
       position: absolute;
@@ -161,7 +186,7 @@
       right: 6px;
       background: rgba(0,0,0,0.72);
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       padding: 2px 6px;
       border-radius: 6px;
     }
@@ -197,6 +222,10 @@
       color: var(--accent);
       font-weight: 600;
     }
+    .mini-cat-pill.perk {
+      background: #fef3c7;
+      color: #92400e;
+    }
     .book-meta {
       margin-top: auto;
       display: flex;
@@ -223,15 +252,15 @@
       transform: translateX(-50%);
       z-index: 30;
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
     .fab {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 99px;
-      padding: 13px 22px;
-      font-size: 15px;
+      padding: 13px 20px;
+      font-size: 14px;
       font-weight: 600;
       box-shadow: 0 6px 20px rgba(44, 94, 79, 0.35);
       display: flex;
@@ -245,7 +274,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-      padding: 13px 15px;
+      padding: 13px 14px;
     }
 
     .modal {
@@ -303,11 +332,11 @@
       cursor: pointer;
     }
 
-    /* 閱覽詳情頁樣式 */
+    /* 閱覽詳情頁 */
     .detail-hero {
       display: flex;
       gap: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       align-items: flex-start;
     }
     .detail-cover {
@@ -334,7 +363,7 @@
     .detail-meta-line {
       font-size: 13px;
       color: var(--sub);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       line-height: 1.4;
     }
     .detail-stars {
@@ -348,7 +377,7 @@
       flex-wrap: wrap;
       gap: 6px;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .status-pill {
       display: inline-block;
@@ -359,10 +388,8 @@
       background: var(--accent-light);
       color: var(--accent);
     }
-    .status-pill.reading {
-      background: #fef3c7;
-      color: #b45309;
-    }
+    .status-pill.reading { background: #fef3c7; color: #b45309; }
+    .status-pill.wishlist { background: #e5e7eb; color: #374151; }
     .detail-section {
       margin-top: 14px;
       padding-top: 14px;
@@ -373,7 +400,6 @@
       font-weight: 700;
       color: var(--sub);
       margin-bottom: 8px;
-      letter-spacing: 0.3px;
     }
     .detail-review-box {
       background: #faf9f6;
@@ -386,16 +412,12 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .detail-review-empty {
-      color: var(--sub);
-      font-size: 14px;
-      font-style: italic;
-    }
+    .detail-review-empty { color: var(--sub); font-size: 14px; font-style: italic; }
     .detail-info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
     .detail-info-card {
       background: #faf9f6;
@@ -403,16 +425,13 @@
       border-radius: 10px;
       padding: 10px 12px;
     }
-    .detail-info-card .k {
-      font-size: 11px;
-      color: var(--sub);
-      margin-bottom: 2px;
-    }
+    .detail-info-card.full { grid-column: 1 / -1; }
+    .detail-info-card .k { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
     .detail-info-card .v {
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      word-break: break-all;
+      word-break: break-word;
     }
 
     .dup-alert {
@@ -453,7 +472,21 @@
       font-family: inherit;
       background: #faf9f6;
     }
+    .sub-panel {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sub-panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .btn {
       width: 100%;
       padding: 12px;
@@ -633,6 +666,20 @@
       text-decoration: none;
       font-weight: 600;
     }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: #faf9f6;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-box .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+    .stat-box .num { font-size: 20px; font-weight: 700; color: var(--accent); }
     .empty-state { text-align: center; padding: 60px 20px; color: var(--sub); }
     .status-note { font-size: 12px; color: var(--accent); margin-top: 4px; min-height: 16px; }
   </style>
@@ -641,36 +688,37 @@
 
 <header>
   <div class="header-top">
-    <div class="header-title">📚 我的實體書庫</div>
+    <div class="header-title">📚 閱讀與影音收藏庫</div>
     <div class="icon-btns">
       <button class="icon-btn" onclick="toggleSearch()" title="搜尋">🔍</button>
+      <button class="icon-btn" onclick="openStatsModal()" title="統計總覽">📊 統計</button>
       <button class="icon-btn" onclick="openShareModal()" title="年度金選分享">🏆 分享</button>
       <button class="icon-btn" onclick="openBackupModal()" title="備份與搬家">⚙️</button>
     </div>
   </div>
   <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" placeholder="搜尋書名、作者、出版社、系列、分類或筆記..." oninput="renderShelf()" />
+    <input type="search" id="searchInput" placeholder="搜尋書名、片名、作者、出版社、影院、周邊或筆記..." oninput="renderShelf()" />
   </div>
+  <div class="media-bar" id="mediaFilterBar"></div>
   <div class="tabs" id="categoryTabs"></div>
 </header>
 
 <main id="shelfContainer" class="shelf-grid"></main>
 
 <div class="fab-wrap">
-  <button class="fab" onclick="openScanner()">📷 掃描條碼</button>
-  <button class="fab secondary" onclick="openAlbumAsBook()">🖼️ 相簿加書</button>
-  <button class="fab secondary" onclick="openEditModal()">＋ 手動</button>
+  <button class="fab" id="primaryActionBtn" onclick="handlePrimaryFab()">📷 掃描條碼</button>
+  <button class="fab secondary" onclick="openAlbumAsItem()">🖼️ 相簿加</button>
+  <button class="fab secondary" onclick="openEditModal(null, { mediaType: getDefaultNewMediaType() })">＋ 新增</button>
 </div>
 
-<!-- 隱藏檔案輸入：1. 拍照 2. 相簿選圖 -->
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFileForMode(event)" />
 <input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
 
-<!-- 0. 閱覽詳情頁 Modal（點書本卡片預設開啟） -->
+<!-- 0. 閱覽詳情頁 Modal -->
 <div class="modal" id="detailModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">📖 書籍詳情</div>
+      <div class="modal-title" id="detailModalTitle">📖 收藏詳情</div>
       <div class="modal-header-actions">
         <button type="button" class="edit-trigger-btn" id="detailEditBtn">✏️ 編輯</button>
         <button class="close-btn" onclick="closeModal('detailModal')">✕</button>
@@ -701,11 +749,11 @@
   </div>
 </div>
 
-<!-- 2. 新增 / 編輯書籍 Modal -->
+<!-- 2. 新增 / 編輯 Modal -->
 <div class="modal" id="editModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title" id="editModalTitle">編輯閱讀紀錄</div>
+      <div class="modal-title" id="editModalTitle">編輯收藏紀錄</div>
       <button class="close-btn" onclick="closeModal('editModal')">✕</button>
     </div>
 
@@ -717,30 +765,40 @@
 
     <input type="hidden" id="bookId" />
 
+    <div class="form-row">
+      <label>收藏類型</label>
+      <select id="itemMediaType" onchange="onMediaTypeChange()">
+        <option value="book">📚 書籍</option>
+        <option value="movie">🎬 電影</option>
+        <option value="anime">✨ 動漫</option>
+        <option value="series">📺 影集</option>
+      </select>
+    </div>
+
     <div class="edit-top">
       <div>
         <div class="edit-cover" onclick="triggerAlbumForCover()">
           <img id="editCoverPreview" style="display:none" />
-          <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center; padding:6px;">尚無封面</span>
+          <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center; padding:6px;">尚無封面/海報</span>
         </div>
         <div class="cover-actions">
           <button type="button" class="mini-action-btn" onclick="triggerAlbumForCover()">🖼️ 開啟相簿</button>
           <button type="button" class="mini-action-btn" onclick="triggerCameraForCover()">📷 拍照裁切</button>
-          <button type="button" class="mini-action-btn" onclick="scanCoverOcr()">🔍 掃封面帶入</button>
+          <button type="button" class="mini-action-btn" id="ocrBtn" onclick="scanCoverOcr()">🔍 掃封面帶入</button>
         </div>
       </div>
       <div style="flex:1;">
         <div class="form-row">
-          <label>書名 *</label>
-          <input type="text" id="bookTitle" placeholder="例如：原子習慣" />
+          <label id="titleFieldLabel">書名 *</label>
+          <input type="text" id="bookTitle" placeholder="輸入書名 / 片名 / 作品名" />
         </div>
         <div class="form-row">
-          <label>作者</label>
-          <input type="text" id="bookAuthor" placeholder="例如：詹姆斯·克利爾" />
+          <label id="creatorFieldLabel">作者</label>
+          <input type="text" id="bookAuthor" placeholder="作者 / 導演 / 製作團隊" />
         </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <label>出版社</label>
-          <input type="text" id="bookPublisher" list="publisherSuggestions" placeholder="例如：方智出版社" />
+        <div class="form-row" style="margin-bottom:0;" id="publisherRow">
+          <label id="publisherFieldLabel">出版社</label>
+          <input type="text" id="bookPublisher" list="publisherSuggestions" placeholder="出版社 / 發行商 / 平台" />
           <datalist id="publisherSuggestions"></datalist>
         </div>
       </div>
@@ -754,31 +812,33 @@
 
     <div class="grid-2">
       <div class="form-row">
-        <label>系列名稱（同系列自動折疊）</label>
-        <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="單行本可留空" />
+        <label>系列／季數名稱（同系列自動折疊）</label>
+        <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="單行本/單部可留空" />
         <datalist id="seriesSuggestions"></datalist>
       </div>
       <div class="form-row">
-        <label>集數（數字）</label>
+        <label id="volumeFieldLabel">集數／季號（數字）</label>
         <input type="number" id="bookVolume" placeholder="例如：1" min="1" />
       </div>
     </div>
 
     <div class="grid-2">
       <div class="form-row">
-        <label>閱讀狀態</label>
+        <label>狀態</label>
         <select id="bookStatus" onchange="togglePageFields()">
-          <option value="finished">✅ 已讀完</option>
-          <option value="reading">📖 閱讀中</option>
+          <option value="finished">✅ 已完成（已讀/已看）</option>
+          <option value="reading">📖 進行中（閱讀/追劇中）</option>
+          <option value="wishlist">📌 待看／待讀</option>
         </select>
       </div>
       <div class="form-row">
-        <label>閱讀日期</label>
+        <label id="dateFieldLabel">完成／觀看日期</label>
         <input type="date" id="bookDate" />
       </div>
     </div>
 
-    <div class="grid-2">
+    <!-- 書籍專屬：頁數進度 -->
+    <div class="grid-2" id="bookPagesRow">
       <div class="form-row">
         <label>目前已讀頁數</label>
         <input type="number" id="bookCurrentPage" placeholder="0" min="0" />
@@ -789,17 +849,107 @@
       </div>
     </div>
 
+    <!-- 書籍專屬：獲取方式、版本、初版與價格 -->
+    <div class="sub-panel" id="bookAcquisitionPanel">
+      <div class="sub-panel-title">📘 書籍獲取與版本收藏</div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>獲取方式</label>
+          <select id="bookAcquisition" onchange="onBookAcquisitionChange()">
+            <option value="bought">🛒 買的（購買）</option>
+            <option value="borrowed">🤝 借的（借閱）</option>
+          </select>
+        </div>
+        <div class="form-row" id="borrowSourceRow" style="display:none;">
+          <label>借閱來源</label>
+          <input type="text" id="bookBorrowSource" placeholder="例如：市立圖書館、朋友" />
+        </div>
+        <div class="form-row" id="bookPriceRow">
+          <label>入手價格（NT$）</label>
+          <input type="number" id="bookPrice" placeholder="例如：380" min="0" />
+        </div>
+      </div>
+      <div class="grid-2" id="bookEditionRow">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>版本形式</label>
+          <select id="bookEdition">
+            <option value="">未註明</option>
+            <option value="平裝版">平裝版</option>
+            <option value="精裝版">精裝版</option>
+            <option value="特裝版">特裝版</option>
+            <option value="首刷限定版">首刷限定版</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>是否初版</label>
+          <select id="bookFirstEdition">
+            <option value="">未確認</option>
+            <option value="初版">初版（首刷）</option>
+            <option value="非初版">非初版（再刷）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 電影專屬：影片長度、實體電影院、花費與周邊 -->
+    <div class="sub-panel" id="moviePanel" style="display:none;">
+      <div class="sub-panel-title">🎬 電影長度、影院與特典紀錄</div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>影片長度（分鐘）</label>
+          <input type="number" id="movieDuration" placeholder="例如：138" min="1" />
+        </div>
+        <div class="form-row">
+          <label>觀看場所</label>
+          <select id="movieVenueType" onchange="onMovieVenueChange()">
+            <option value="theater">🎟️ 實體電影院</option>
+            <option value="streaming">📺 串流 / 居家</option>
+          </select>
+        </div>
+      </div>
+      <div id="theaterDetailFields">
+        <div class="grid-2">
+          <div class="form-row">
+            <label>電影院名稱</label>
+            <input type="text" id="movieTheaterName" list="theaterSuggestions" placeholder="例如：威秀、秀泰、光點" />
+            <datalist id="theaterSuggestions"></datalist>
+          </div>
+          <div class="form-row">
+            <label>電影花費（NT$）</label>
+            <input type="number" id="movieCost" placeholder="例如：320" min="0" />
+          </div>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>獲得周邊／特典</label>
+          <input type="text" id="moviePerks" placeholder="例如：A3 特殊海報、角色明信片、立牌" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 動漫／影集專屬：集數進度 -->
+    <div class="grid-2" id="episodeProgressRow" style="display:none;">
+      <div class="form-row">
+        <label>目前看到第幾集</label>
+        <input type="number" id="currentEpisode" placeholder="0" min="0" />
+      </div>
+      <div class="form-row">
+        <label>總集數</label>
+        <input type="number" id="totalEpisode" placeholder="例如：12" min="1" />
+      </div>
+    </div>
+
     <div class="form-row">
       <label>分類標籤（可複選；同義詞自動歸併）</label>
       <div class="tag-selector" id="categoryChipPicker"></div>
       <div style="display:flex; gap:8px;">
-        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="新增分類（如 bl / 耽美 / 推理）" style="flex:1;" />
+        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="新增分類（如 bl / 耽美 / 推理 / 科幻）" style="flex:1;" />
         <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋ 加入</button>
       </div>
       <datalist id="categorySuggestions"></datalist>
     </div>
 
-    <div class="form-row">
+    <div class="form-row" id="isbnFieldRow">
       <label>ISBN</label>
       <div style="display:flex; gap:8px;">
         <input type="text" id="bookIsbn" placeholder="978..." style="flex:1;" />
@@ -819,8 +969,8 @@
     </div>
 
     <div class="form-row">
-      <label>閱讀心得與一句話推薦</label>
-      <textarea id="bookReview" rows="5" placeholder="寫下你的想法或金句..."></textarea>
+      <label>心得與一句話推薦</label>
+      <textarea id="bookReview" rows="5" placeholder="寫下你的想法、金句或觀影感受..."></textarea>
     </div>
 
     <div id="platformQuickLinks" class="form-row" style="display:none;">
@@ -829,19 +979,30 @@
     </div>
 
     <button class="btn btn-primary" onclick="saveBook()">💾 儲存紀錄</button>
-    <button class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除此書</button>
+    <button class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除此筆紀錄</button>
   </div>
 </div>
 
-<!-- 3. 書封裁切 Modal -->
+<!-- 3. 統計總覽 Modal -->
+<div class="modal" id="statsModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">📊 收藏與花費統計</div>
+      <button class="close-btn" onclick="closeModal('statsModal')">✕</button>
+    </div>
+    <div id="statsContent"></div>
+  </div>
+</div>
+
+<!-- 4. 書封裁切 Modal -->
 <div class="modal" id="cropModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">✂️ 裁切書封畫面</div>
+      <div class="modal-title">✂️ 裁切封面 / 海報畫面</div>
       <button class="close-btn" onclick="closeModal('cropModal')">✕</button>
     </div>
     <p style="font-size:12px; color:var(--sub); margin-top:0;">
-      拖曳綠色框框調整書封範圍，完成後按「確認裁切」。
+      拖曳綠色框框調整範圍，完成後按「確認裁切」。
     </p>
     <div id="cropStage">
       <canvas id="cropCanvas"></canvas>
@@ -853,7 +1014,7 @@
   </div>
 </div>
 
-<!-- 4. 系列展開 Modal -->
+<!-- 5. 系列展開 Modal -->
 <div class="modal" id="seriesModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -863,16 +1024,16 @@
       </div>
       <button class="close-btn" onclick="closeModal('seriesModal')">✕</button>
     </div>
-    <button class="btn btn-outline" style="margin-bottom:12px;" id="addNextVolumeBtn">＋ 新增此系列下一集</button>
+    <button class="btn btn-outline" style="margin-bottom:12px;" id="addNextVolumeBtn">＋ 新增此系列下一集/下一季</button>
     <div id="seriesListContainer"></div>
   </div>
 </div>
 
-<!-- 5. 年度金選分享卡 Modal -->
+<!-- 6. 年度金選分享卡 Modal -->
 <div class="modal" id="shareModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">🏆 年度金選與書單分享</div>
+      <div class="modal-title">🏆 年度金選與清單分享</div>
       <button class="close-btn" onclick="closeModal('shareModal')">✕</button>
     </div>
     <div class="grid-2" style="margin-bottom:12px;">
@@ -881,23 +1042,29 @@
         <select id="shareYearFilter" onchange="renderSharePreview()"></select>
       </div>
       <div class="form-row" style="margin:0;">
-        <label>篩選分類</label>
-        <select id="shareCatFilter" onchange="renderSharePreview()"></select>
+        <label>篩選類型</label>
+        <select id="shareMediaFilter" onchange="renderSharePreview()">
+          <option value="ALL">全部類型</option>
+          <option value="book">📚 書籍</option>
+          <option value="movie">🎬 電影</option>
+          <option value="anime">✨ 動漫</option>
+          <option value="series">📺 影集</option>
+        </select>
       </div>
     </div>
     <div id="shareCardCapture" class="share-card">
-      <h3 id="shareCardHeading">🏆 2026 我的年度金選書單</h3>
-      <p class="sub" id="shareCardSub">精選高分實體閱讀紀錄</p>
+      <h3 id="shareCardHeading">🏆 2026 我的年度金選清單</h3>
+      <p class="sub" id="shareCardSub">精選高分閱讀與影音紀錄</p>
       <div id="shareBooksList"></div>
       <div style="font-size:11px; opacity:0.75; margin-top:10px; text-align:right;">
-        Generated by 我的私人實體書庫
+        Generated by 我的閱讀與影音收藏庫
       </div>
     </div>
-    <button class="btn btn-primary" onclick="exportShareImage()">📸 儲存 / 分享書單圖片</button>
+    <button class="btn btn-primary" onclick="exportShareImage()">📸 儲存 / 分享清單圖片</button>
   </div>
 </div>
 
-<!-- 6. 備份與無痛搬家 Modal -->
+<!-- 7. 備份與無痛搬家 Modal -->
 <div class="modal" id="backupModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -905,9 +1072,9 @@
       <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
     </div>
     <p style="font-size:13px; color:var(--sub); line-height:1.6;">
-      🔒 <strong>資安說明</strong>：所有書單、封面與筆記皆 100% 儲存在本機 iPhone 瀏覽器中，不會上傳至任何伺服器。
+      🔒 <strong>資安說明</strong>：所有書單、影音紀錄、封面與心得皆 100% 儲存在本機瀏覽器中，不會上傳至任何伺服器。
     </p>
-    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整書庫備份 (.json)</button>
+    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整收藏庫備份 (.json)</button>
     <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
     <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">⬆️ 匯入備份檔還原資料</button>
   </div>
@@ -919,6 +1086,7 @@
   const STORE_NAME = 'books';
   let db = null;
   let allBooks = [];
+  let currentMediaFilter = 'ALL';
   let currentTab = 'ALL';
   let currentRating = 5;
   let currentCoverDataUrl = '';
@@ -926,6 +1094,13 @@
   let candidateCovers = [];
   let codeReader = null;
   let imagePickMode = 'album_cover';
+
+  const MEDIA_LABELS = {
+    book: '📚 書籍',
+    movie: '🎬 電影',
+    anime: '✨ 動漫',
+    series: '📺 影集'
+  };
 
   const SYNONYM_MAP = {
     'bl': '耽美 (BL)',
@@ -943,6 +1118,10 @@
     '個人成長': '心理成長',
     '心理學': '心理成長'
   };
+
+  function getMediaType(item) {
+    return item && item.mediaType ? item.mediaType : 'book';
+  }
 
   function normalizeCategory(raw) {
     const cleaned = (raw || '').trim();
@@ -1006,19 +1185,79 @@
   }
 
   function getAllNormalizedCategories() {
-    const set = new Set(['文學小說', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長']);
+    const set = new Set(['文學小說', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長', '科幻', '奇幻', '劇情']);
     allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
     return [...set];
   }
 
+  function getDefaultNewMediaType() {
+    return currentMediaFilter === 'ALL' ? 'book' : currentMediaFilter;
+  }
+
+  function renderMediaFilterBar() {
+    const bar = document.getElementById('mediaFilterBar');
+    const counts = {
+      ALL: allBooks.length,
+      book: allBooks.filter(b => getMediaType(b) === 'book').length,
+      movie: allBooks.filter(b => getMediaType(b) === 'movie').length,
+      anime: allBooks.filter(b => getMediaType(b) === 'anime').length,
+      series: allBooks.filter(b => getMediaType(b) === 'series').length
+    };
+    const items = [
+      { id: 'ALL', label: `全部 (${counts.ALL})` },
+      { id: 'book', label: `${MEDIA_LABELS.book} (${counts.book})` },
+      { id: 'movie', label: `${MEDIA_LABELS.movie} (${counts.movie})` },
+      { id: 'anime', label: `${MEDIA_LABELS.anime} (${counts.anime})` },
+      { id: 'series', label: `${MEDIA_LABELS.series} (${counts.series})` }
+    ];
+    bar.innerHTML = items.map(it => `
+      <button type="button" class="media-pill ${currentMediaFilter === it.id ? 'active' : ''}" onclick="selectMediaFilter('${it.id}')">
+        ${escapeHtml(it.label)}
+      </button>
+    `).join('');
+
+    const primaryBtn = document.getElementById('primaryActionBtn');
+    if (currentMediaFilter === 'movie') {
+      primaryBtn.textContent = '🎬 加電影';
+    } else if (currentMediaFilter === 'anime') {
+      primaryBtn.textContent = '✨ 加動漫';
+    } else if (currentMediaFilter === 'series') {
+      primaryBtn.textContent = '📺 加影集';
+    } else {
+      primaryBtn.textContent = '📷 掃描條碼';
+    }
+  }
+
+  function handlePrimaryFab() {
+    if (currentMediaFilter === 'movie' || currentMediaFilter === 'anime' || currentMediaFilter === 'series') {
+      openEditModal(null, { mediaType: currentMediaFilter });
+    } else {
+      openScanner();
+    }
+  }
+
+  function selectMediaFilter(type) {
+    currentMediaFilter = type;
+    currentTab = 'ALL';
+    renderMediaFilterBar();
+    renderTabs();
+    renderShelf();
+  }
+
   function renderTabs() {
     const tabsEl = document.getElementById('categoryTabs');
-    const readingCount = allBooks.filter(b => b.status === 'reading').length;
-    const usedCats = [...new Set(allBooks.flatMap(b => getBookCategories(b)))];
+    const scoped = currentMediaFilter === 'ALL'
+      ? allBooks
+      : allBooks.filter(b => getMediaType(b) === currentMediaFilter);
+
+    const activeCount = scoped.filter(b => b.status === 'reading').length;
+    const wishCount = scoped.filter(b => b.status === 'wishlist').length;
+    const usedCats = [...new Set(scoped.flatMap(b => getBookCategories(b)))];
 
     const tabItems = [
-      { id: 'ALL', label: `全部 (${allBooks.length})` },
-      { id: 'READING', label: `📖 閱讀中 (${readingCount})` },
+      { id: 'ALL', label: `全部 (${scoped.length})` },
+      { id: 'READING', label: `📖 進行中 (${activeCount})` },
+      ...(wishCount > 0 ? [{ id: 'WISHLIST', label: `📌 待看/待讀 (${wishCount})` }] : []),
       ...usedCats.map(c => ({ id: `CAT:${c}`, label: c }))
     ];
 
@@ -1046,11 +1285,14 @@
     const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
     const filtered = allBooks.filter(b => {
+      const mType = getMediaType(b);
+      if (currentMediaFilter !== 'ALL' && mType !== currentMediaFilter) return false;
       const cats = getBookCategories(b);
       if (currentTab === 'READING' && b.status !== 'reading') return false;
+      if (currentTab === 'WISHLIST' && b.status !== 'wishlist') return false;
       if (currentTab.startsWith('CAT:') && !cats.includes(currentTab.slice(4))) return false;
       if (keyword) {
-        const hay = `${b.title} ${b.author} ${b.publisher || ''} ${b.series} ${cats.join(' ')} ${b.review} ${b.isbn || ''}`.toLowerCase();
+        const hay = `${b.title} ${b.author || ''} ${b.publisher || ''} ${b.series || ''} ${b.movieTheaterName || ''} ${b.moviePerks || ''} ${b.bookEdition || ''} ${cats.join(' ')} ${b.review || ''} ${b.isbn || ''}`.toLowerCase();
         if (!hay.includes(keyword)) return false;
       }
       return true;
@@ -1060,8 +1302,8 @@
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
           <div style="font-size:42px; margin-bottom:10px;">📚</div>
-          <div style="font-weight:600; margin-bottom:6px;">沒有符合的書籍</div>
-          <div style="font-size:13px;">點擊下方「📷 掃描條碼」、「🖼️ 相簿加書」或「＋ 手動」新增書籍吧！</div>
+          <div style="font-weight:600; margin-bottom:6px;">目前沒有符合的收藏紀錄</div>
+          <div style="font-size:13px;">點擊下方按鈕新增書籍、電影、動漫或影集吧！</div>
         </div>`;
       return;
     }
@@ -1074,27 +1316,50 @@
       if (!sName) {
         displayUnits.push({ type: 'single', book });
       } else {
-        if (!seriesMap.has(sName)) {
-          const group = { type: 'series', seriesName: sName, books: [] };
-          seriesMap.set(sName, group);
+        const key = `${getMediaType(book)}::${sName}`;
+        if (!seriesMap.has(key)) {
+          const group = { type: 'series', seriesName: sName, mediaType: getMediaType(book), books: [] };
+          seriesMap.set(key, group);
           displayUnits.push(group);
         }
-        seriesMap.get(sName).books.push(book);
+        seriesMap.get(key).books.push(book);
       }
     });
 
     container.innerHTML = displayUnits.map(unit =>
-      unit.type === 'single' ? renderSingleBookCard(unit.book) : renderSeriesCard(unit.seriesName, unit.books)
+      unit.type === 'single' ? renderSingleItemCard(unit.book) : renderSeriesCard(unit.seriesName, unit.books)
     ).join('');
   }
 
-  function renderSingleBookCard(b) {
+  function renderSingleItemCard(b) {
+    const mType = getMediaType(b);
     const isReading = b.status === 'reading';
-    const pct = (b.totalPage > 0 && b.currentPage > 0)
-      ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100))
-      : 0;
+    const isWish = b.status === 'wishlist';
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
     const cats = getBookCategories(b).slice(0, 2);
+
+    let pct = 0;
+    let cornerPill = '';
+    let subLine = b.author || '';
+
+    if (mType === 'book') {
+      pct = (b.totalPage > 0 && b.currentPage > 0) ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100)) : 0;
+      if (b.totalPage > 0) cornerPill = `${b.currentPage || 0}/${b.totalPage}p`;
+      const extraBook = [];
+      if (b.acquisition === 'borrowed') extraBook.push('借閱');
+      else if (b.bookEdition) extraBook.push(b.bookEdition);
+      if (b.bookFirstEdition === '初版') extraBook.push('初版');
+      if (subLine && extraBook.length) subLine = `${subLine} · ${extraBook.join('/')}`;
+      else if (!subLine && extraBook.length) subLine = extraBook.join('/');
+    } else if (mType === 'movie') {
+      if (b.movieDuration) cornerPill = `${b.movieDuration}分`;
+      if (b.movieVenueType === 'theater' && b.movieTheaterName) {
+        subLine = `🎟️ ${b.movieTheaterName}${b.movieCost ? ` $${b.movieCost}` : ''}`;
+      }
+    } else {
+      pct = (b.totalEpisode > 0 && b.currentEpisode > 0) ? Math.min(100, Math.round((b.currentEpisode / b.totalEpisode) * 100)) : 0;
+      if (b.totalEpisode > 0 || b.currentEpisode > 0) cornerPill = `Ep.${b.currentEpisode || 0}/${b.totalEpisode || '?'}`;
+    }
 
     return `
       <div class="book-card" onclick="openDetailModal('${escapeHtml(b.id)}')">
@@ -1102,17 +1367,23 @@
           ${b.cover
             ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" loading="lazy" />`
             : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
-          ${isReading ? `<span class="badge reading">閱讀中</span>` : ''}
-          ${(b.totalPage > 0) ? `<span class="page-pill">${b.currentPage || 0}/${b.totalPage}p</span>` : ''}
+          ${isReading ? `<span class="badge reading">進行中</span>` : ''}
+          ${isWish ? `<span class="badge wishlist">待看/待讀</span>` : ''}
+          ${currentMediaFilter === 'ALL' && !isReading && !isWish
+            ? `<span class="badge">${escapeHtml(MEDIA_LABELS[mType].split(' ')[0])}</span>` : ''}
+          ${cornerPill ? `<span class="page-pill">${escapeHtml(cornerPill)}</span>` : ''}
         </div>
         <div class="book-title">${escapeHtml(b.title)}</div>
-        <div class="book-author">${escapeHtml(b.author || '未知作者')}${b.publisher ? ` · ${escapeHtml(b.publisher)}` : ''}</div>
-        ${cats.length ? `<div class="mini-cats">${cats.map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
+        <div class="book-author">${escapeHtml(subLine || '未填寫')}</div>
+        <div class="mini-cats">
+          ${cats.map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}
+          ${mType === 'movie' && b.moviePerks ? `<span class="mini-cat-pill perk">🎁 有特典</span>` : ''}
+        </div>
         <div class="book-meta">
           <span class="stars">${starsStr}</span>
           <span class="date-txt">${escapeHtml(b.date || '')}</span>
         </div>
-        ${isReading && b.totalPage > 0
+        ${isReading && pct > 0
           ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`
           : ''}
       </div>
@@ -1126,19 +1397,19 @@
     const readingBook = books.find(b => b.status === 'reading');
     const avgRating = Math.round(books.reduce((s, b) => s + (b.rating || 0), 0) / books.length);
     const starsStr = '★'.repeat(avgRating) + '☆'.repeat(5 - avgRating);
-    const author = latest.author || books.find(b => b.author)?.author || '未知作者';
+    const author = latest.author || books.find(b => b.author)?.author || '';
 
     return `
-      <div class="book-card is-series" onclick="openSeriesModal('${escapeHtml(seriesName)}')">
+      <div class="book-card is-series" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">
         <div class="cover-wrap">
           ${coverBook.cover
             ? `<img src="${coverBook.cover}" alt="${escapeHtml(seriesName)}" loading="lazy" />`
             : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}
-          ${readingBook ? `<span class="badge reading">閱讀中 Vol.${readingBook.volume || '?'}</span>` : ''}
-          <span class="badge series">全 ${books.length} 冊</span>
+          ${readingBook ? `<span class="badge reading">進行中 #${readingBook.volume || '?'}</span>` : ''}
+          <span class="badge series">共 ${books.length} 筆</span>
         </div>
         <div class="book-title">${escapeHtml(seriesName)}</div>
-        <div class="book-author">${escapeHtml(author)}</div>
+        <div class="book-author">${escapeHtml(author || MEDIA_LABELS[getMediaType(latest)])}</div>
         <div class="book-meta">
           <span class="stars">${starsStr}</span>
           <span class="date-txt">系列合集</span>
@@ -1147,19 +1418,93 @@
     `;
   }
 
-  // ====== 閱覽詳情頁 Modal（完整顯示心得，右上角放編輯按鈕） ======
+  // ====== 閱覽詳情頁 ======
   function openDetailModal(bookId) {
     const b = allBooks.find(x => x.id === bookId);
     if (!b) return;
-
-    const isReading = b.status === 'reading';
-    const pct = (b.totalPage > 0 && b.currentPage > 0)
-      ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100))
-      : 0;
+    const mType = getMediaType(b);
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
     const cats = getBookCategories(b);
-    const q = encodeURIComponent(b.title || b.isbn || '');
 
+    let statusBadge = `<span class="status-pill">✅ 已完成</span>`;
+    if (b.status === 'reading') statusBadge = `<span class="status-pill reading">📖 進行中</span>`;
+    if (b.status === 'wishlist') statusBadge = `<span class="status-pill wishlist">📌 待看/待讀</span>`;
+
+    let extraCardsHtml = '';
+    if (mType === 'book') {
+      const acqLabel = b.acquisition === 'borrowed'
+        ? `借閱${b.bookBorrowSource ? `（${b.bookBorrowSource}）` : ''}`
+        : `購買${b.bookPrice ? ` · NT$ ${b.bookPrice}` : ''}`;
+      const editionParts = [b.bookEdition, b.bookFirstEdition].filter(Boolean).join(' / ') || '未註明';
+      const pageTxt = b.totalPage > 0 ? `${b.currentPage || 0} / ${b.totalPage} 頁` : '未填寫';
+      extraCardsHtml = `
+        <div class="detail-info-grid">
+          <div class="detail-info-card">
+            <div class="k">獲取方式與價格</div>
+            <div class="v">${escapeHtml(acqLabel)}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">版本與初版</div>
+            <div class="v">${escapeHtml(editionParts)}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">閱讀進度</div>
+            <div class="v">${escapeHtml(pageTxt)}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">ISBN / 閱讀日期</div>
+            <div class="v">${escapeHtml(b.date || '未填')}${b.isbn ? ` · ${escapeHtml(b.isbn)}` : ''}</div>
+          </div>
+        </div>
+      `;
+    } else if (mType === 'movie') {
+      const venueTxt = b.movieVenueType === 'theater'
+        ? `實體電影院${b.movieTheaterName ? `（${b.movieTheaterName}）` : ''}`
+        : '串流 / 居家';
+      const costTxt = b.movieCost ? `NT$ ${b.movieCost}` : '未填寫';
+      extraCardsHtml = `
+        <div class="detail-info-grid">
+          <div class="detail-info-card">
+            <div class="k">影片長度</div>
+            <div class="v">${b.movieDuration ? `${b.movieDuration} 分鐘` : '未填寫'}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">觀看日期</div>
+            <div class="v">${escapeHtml(b.date || '未填寫')}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">觀看場所</div>
+            <div class="v">${escapeHtml(venueTxt)}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">電影花費</div>
+            <div class="v">${escapeHtml(costTxt)}</div>
+          </div>
+          <div class="detail-info-card full">
+            <div class="k">🎁 獲得周邊／特典</div>
+            <div class="v">${escapeHtml(b.moviePerks || '無紀錄')}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      const epTxt = (b.totalEpisode > 0 || b.currentEpisode > 0)
+        ? `第 ${b.currentEpisode || 0} / ${b.totalEpisode || '?'} 集`
+        : '未填寫';
+      extraCardsHtml = `
+        <div class="detail-info-grid">
+          <div class="detail-info-card">
+            <div class="k">集數進度</div>
+            <div class="v">${escapeHtml(epTxt)}</div>
+          </div>
+          <div class="detail-info-card">
+            <div class="k">完成／更新日期</div>
+            <div class="v">${escapeHtml(b.date || '未填寫')}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    const q = encodeURIComponent(b.title || b.isbn || '');
     document.getElementById('detailEditBtn').onclick = () => {
       closeModal('detailModal');
       openEditModal(b.id);
@@ -1174,17 +1519,11 @@
         </div>
         <div class="detail-info">
           <div class="detail-book-title">${escapeHtml(b.title)}</div>
-          <div class="detail-meta-line">作者：${escapeHtml(b.author || '未填寫')}</div>
-          ${b.publisher ? `<div class="detail-meta-line">出版社：${escapeHtml(b.publisher)}</div>` : ''}
-          ${b.series ? `<div class="detail-meta-line">系列：${escapeHtml(b.series)}${b.volume ? ` · 第 ${b.volume} 集` : ''}</div>` : ''}
+          <div class="detail-meta-line">${escapeHtml(MEDIA_LABELS[mType])}${b.author ? ` · ${escapeHtml(b.author)}` : ''}</div>
+          ${b.publisher ? `<div class="detail-meta-line">${mType === 'book' ? '出版社' : '發行／平台'}：${escapeHtml(b.publisher)}</div>` : ''}
+          ${b.series ? `<div class="detail-meta-line">系列：${escapeHtml(b.series)}${b.volume ? ` · 第 ${b.volume} 集/季` : ''}</div>` : ''}
           <div class="detail-stars">${starsStr}</div>
-          <div class="detail-status-row">
-            <span class="status-pill ${isReading ? 'reading' : ''}">${isReading ? '📖 閱讀中' : '✅ 已讀完'}</span>
-            ${b.totalPage > 0 ? `<span class="date-txt">${b.currentPage || 0} / ${b.totalPage} 頁（${pct}%）</span>` : ''}
-          </div>
-          ${isReading && b.totalPage > 0
-            ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`
-            : ''}
+          <div class="detail-status-row">${statusBadge}</div>
         </div>
       </div>
 
@@ -1194,23 +1533,14 @@
         </div>
       ` : ''}
 
-      <div class="detail-info-grid">
-        <div class="detail-info-card">
-          <div class="k">閱讀日期</div>
-          <div class="v">${escapeHtml(b.date || '未填寫')}</div>
-        </div>
-        <div class="detail-info-card">
-          <div class="k">ISBN</div>
-          <div class="v">${escapeHtml(b.isbn || '未填寫')}</div>
-        </div>
-      </div>
+      ${extraCardsHtml}
 
       <div class="detail-section">
-        <div class="detail-section-label">📝 閱讀心得與一句話推薦</div>
+        <div class="detail-section-label">📝 心得與推薦筆記</div>
         <div class="detail-review-box">${b.review ? escapeHtml(b.review) : `<span class="detail-review-empty">尚未撰寫心得，點右上角「✏️ 編輯」即可新增。</span>`}</div>
       </div>
 
-      ${q ? `
+      ${mType === 'book' && q ? `
         <div class="detail-section">
           <div class="detail-section-label">🔗 前往電子書 / 網路書店查看此書</div>
           <div class="platform-links">
@@ -1225,43 +1555,42 @@
     document.getElementById('detailModal').classList.add('open');
   }
 
-  function openSeriesModal(seriesName) {
+  function openSeriesModal(seriesName, mType) {
     const books = allBooks
-      .filter(b => (b.series || '').trim() === seriesName)
+      .filter(b => getMediaType(b) === mType && (b.series || '').trim() === seriesName)
       .sort((a, b) => (a.volume || 0) - (b.volume || 0));
 
-    document.getElementById('seriesModalTitle').textContent = `${seriesName}（共 ${books.length} 冊）`;
+    document.getElementById('seriesModalTitle').textContent = `${seriesName}（共 ${books.length} 筆）`;
     const author = books.find(b => b.author)?.author || '';
-    document.getElementById('seriesModalAuthor').textContent = author ? `作者：${author}` : '';
+    document.getElementById('seriesModalAuthor').textContent = author ? `${author}` : '';
 
     const nextVol = books.reduce((max, b) => Math.max(max, Number(b.volume) || 0), 0) + 1;
     const sample = books[books.length - 1] || {};
     document.getElementById('addNextVolumeBtn').onclick = () => {
       closeModal('seriesModal');
       openEditModal(null, {
+        mediaType: mType,
         title: `${seriesName} ${nextVol}`,
         author: sample.author || '',
         publisher: sample.publisher || '',
         series: seriesName,
         volume: nextVol,
         categories: getBookCategories(sample),
-        totalPage: sample.totalPage || ''
+        acquisition: sample.acquisition || 'bought',
+        bookEdition: sample.bookEdition || ''
       });
     };
 
     document.getElementById('seriesListContainer').innerHTML = books.map(b => {
       const stars = '★'.repeat(b.rating || 0);
-      const statusTxt = b.status === 'reading'
-        ? `📖 閱讀中 (${b.currentPage || 0}/${b.totalPage || '?'}p)`
-        : `✅ ${b.date || '已讀完'}`;
       return `
         <div class="series-item" onclick="closeModal('seriesModal'); openDetailModal('${escapeHtml(b.id)}')">
           ${b.cover
             ? `<img class="series-thumb" src="${b.cover}" />`
-            : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;">Vol.${b.volume || '-'}</div>`}
+            : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;">#${b.volume || '-'}</div>`}
           <div style="flex:1;">
             <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
-            <div style="font-size:12px; color:var(--sub); margin-top:2px;">${statusTxt}</div>
+            <div style="font-size:12px; color:var(--sub); margin-top:2px;">${escapeHtml(b.date || '')}</div>
             <div style="font-size:12px; color:var(--gold); margin-top:2px;">${stars}</div>
           </div>
           <div style="color:var(--sub);">›</div>
@@ -1272,9 +1601,59 @@
     document.getElementById('seriesModal').classList.add('open');
   }
 
-  // ====== 相簿加書 / 相簿換封面 / 拍照裁切 / 掃書封 OCR ======
-  function openAlbumAsBook() {
-    imagePickMode = 'new_book_album';
+  // ====== 統計總覽 ======
+  function openStatsModal() {
+    const books = allBooks.filter(b => getMediaType(b) === 'book');
+    const movies = allBooks.filter(b => getMediaType(b) === 'movie');
+    const anime = allBooks.filter(b => getMediaType(b) === 'anime');
+    const series = allBooks.filter(b => getMediaType(b) === 'series');
+
+    const bookSpent = books
+      .filter(b => b.acquisition !== 'borrowed')
+      .reduce((sum, b) => sum + (Number(b.bookPrice) || 0), 0);
+
+    const theaterMovies = movies.filter(m => m.movieVenueType === 'theater');
+    const movieSpent = theaterMovies.reduce((sum, m) => sum + (Number(m.movieCost) || 0), 0);
+    const movieMinutes = movies.reduce((sum, m) => sum + (Number(m.movieDuration) || 0), 0);
+    const movieHours = (movieMinutes / 60).toFixed(1);
+
+    document.getElementById('statsContent').innerHTML = `
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="label">購書累積花費</div>
+          <div class="num">NT$ ${bookSpent.toLocaleString()}</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">電影院累積花費</div>
+          <div class="num">NT$ ${movieSpent.toLocaleString()}</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">收藏總數（書/影/漫/劇）</div>
+          <div class="num">${books.length} / ${movies.length} / ${anime.length} / ${series.length}</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">電影累積時長</div>
+          <div class="num">${movieHours} 小時</div>
+        </div>
+      </div>
+      <div class="detail-section-label">🎟️ 實體電影院與特典紀錄（${theaterMovies.length} 次）</div>
+      ${theaterMovies.length === 0
+        ? `<div class="detail-review-empty">尚未記錄實體電影院觀影</div>`
+        : theaterMovies.slice(0, 8).map(m => `
+          <div class="series-item" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(m.id)}')">
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:14px;">${escapeHtml(m.title)}</div>
+              <div style="font-size:12px; color:var(--sub);">${escapeHtml(m.movieTheaterName || '電影院')} · NT$ ${Number(m.movieCost) || 0}${m.moviePerks ? ` · 🎁 ${escapeHtml(m.moviePerks)}` : ''}</div>
+            </div>
+          </div>
+        `).join('')}
+    `;
+    document.getElementById('statsModal').classList.add('open');
+  }
+
+  // ====== 相簿加 / 拍照裁切 / 掃封面 OCR ======
+  function openAlbumAsItem() {
+    imagePickMode = 'new_item_album';
     document.getElementById('albumInput').value = '';
     document.getElementById('albumInput').click();
   }
@@ -1303,8 +1682,8 @@
     const reader = new FileReader();
     reader.onload = async (ev) => {
       const dataUrl = ev.target.result;
-      if (imagePickMode === 'new_book_album') {
-        openEditModal(null, { cover: dataUrl });
+      if (imagePickMode === 'new_item_album') {
+        openEditModal(null, { mediaType: getDefaultNewMediaType(), cover: dataUrl });
         await runCoverOcrAndFill(dataUrl);
       } else if (imagePickMode === 'album_cover') {
         currentCoverDataUrl = dataUrl;
@@ -1325,44 +1704,37 @@
   async function runCoverOcrAndFill(dataUrl) {
     const statusEl = document.getElementById('lookupStatusText');
     if (!window.Tesseract) {
-      statusEl.textContent = '已加入封面圖片，請手動填寫書名與作者。';
+      statusEl.textContent = '已加入圖片，請手動填寫名稱。';
       return;
     }
-    statusEl.textContent = '正在辨識書封文字（首次載入中文辨識模型可能需要幾秒）...';
+    statusEl.textContent = '正在辨識封面／海報文字...';
     try {
       const worker = await Tesseract.createWorker('chi_tra+eng');
       const { data } = await worker.recognize(dataUrl);
       await worker.terminate();
-
-      const lines = (data.text || '')
-        .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(l => l.length >= 2);
-
+      const lines = (data.text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
       if (lines.length === 0) {
-        statusEl.textContent = '書封文字較不明顯，已保留封面圖，請手動輸入書名與作者。';
+        statusEl.textContent = '文字較不明顯，已保留圖片，請手動輸入名稱。';
         return;
       }
-
       const titleInput = document.getElementById('bookTitle');
       const authorInput = document.getElementById('bookAuthor');
       const pubInput = document.getElementById('bookPublisher');
-
       if (!titleInput.value.trim()) titleInput.value = lines[0];
       for (const line of lines) {
-        if (!pubInput.value.trim() && /出版社|出版|文化|事業|書局/.test(line)) {
+        if (!pubInput.value.trim() && /出版社|出版|文化|影業|發行/.test(line)) {
           pubInput.value = line;
-        } else if (!authorInput.value.trim() && /著|譯|編/.test(line) && line !== titleInput.value.trim()) {
+        } else if (!authorInput.value.trim() && /著|譯|編|導演/.test(line) && line !== titleInput.value.trim()) {
           authorInput.value = line.replace(/(著|譯|編)$/, '').trim();
         }
       }
-      statusEl.textContent = '已完成書封辨識並填入欄位，請確認或手動調整。';
+      statusEl.textContent = '已完成文字辨識並帶入欄位，可隨時修改。';
     } catch (err) {
-      statusEl.textContent = '書封辨識未完成，已保留封面圖，請手動輸入書名與作者。';
+      statusEl.textContent = '辨識未完成，已保留圖片，請手動輸入名稱。';
     }
   }
 
-  // ====== 條碼掃描與多來源 ISBN 查詢 ======
+  // ====== 條碼掃描與 ISBN 查詢 ======
   async function openScanner() {
     document.getElementById('scannerModal').classList.add('open');
     document.getElementById('scanStatus').textContent = '正在啟動相機，請允許相機權限...';
@@ -1407,8 +1779,9 @@
   }
 
   async function handleScannedIsbn(isbn) {
-    const existing = allBooks.find(b => (b.isbn || '').replace(/[^0-9X]/gi, '') === isbn);
+    const existing = allBooks.find(b => getMediaType(b) === 'book' && (b.isbn || '').replace(/[^0-9X]/gi, '') === isbn);
     const prefill = {
+      mediaType: 'book',
       isbn,
       title: existing ? existing.title : '',
       author: existing ? existing.author : '',
@@ -1419,7 +1792,6 @@
       candidateCovers: existing && existing.cover ? [existing.cover] : [],
       duplicateBook: existing || null
     };
-
     openEditModal(null, prefill);
     await queryIsbnMetadata(isbn, !existing);
   }
@@ -1494,22 +1866,11 @@
     });
     renderCategoryChipPicker();
 
-    const currentTitle = titleEl.value.trim();
-    const match = currentTitle.match(/^(.+?)\s*[\(（第]?\s*(\d+)\s*[\)）集卷]?$/);
-    if (match && !document.getElementById('bookSeries').value.trim()) {
-      document.getElementById('bookSeries').value = match[1].trim();
-      document.getElementById('bookVolume').value = Number(match[2]);
-    }
-
     const list = [...new Set([...candidateCovers, ...coverUrls])];
     const verified = [];
     for (const url of list) {
-      if (url.startsWith('data:image')) {
-        verified.push(url);
-      } else {
-        const ok = await checkImg(url);
-        if (ok) verified.push(url);
-      }
+      if (url.startsWith('data:image')) verified.push(url);
+      else if (await checkImg(url)) verified.push(url);
     }
     candidateCovers = verified;
     if (!currentCoverDataUrl && candidateCovers.length > 0) {
@@ -1518,34 +1879,71 @@
     }
     renderCandidateCovers();
 
-    if (foundTitle || foundAuthor || foundPublisher) {
-      statusEl.textContent = '已從 ISBN 帶入書目資料，你仍可隨時手動修改。';
-    } else {
-      statusEl.textContent = '線上書目查無此 ISBN，可點「📷 掃封面帶入」或「🖼️ 開啟相簿」自行加入。';
-    }
+    statusEl.textContent = (foundTitle || foundAuthor || foundPublisher)
+      ? '已帶入書目資料，你仍可隨時手動修改。'
+      : '查無此 ISBN，可點「📷 掃封面帶入」或「🖼️ 開啟相簿」自行加入。';
   }
 
   function checkImg(url) {
     return new Promise((resolve) => {
       const img = new Image();
       const timer = setTimeout(() => resolve(false), 2500);
-      img.onload = () => {
-        clearTimeout(timer);
-        resolve(img.naturalWidth > 10 && img.naturalHeight > 10);
-      };
+      img.onload = () => { clearTimeout(timer); resolve(img.naturalWidth > 10 && img.naturalHeight > 10); };
       img.onerror = () => { clearTimeout(timer); resolve(false); };
       img.src = url;
     });
   }
 
-  // ====== 編輯視窗、多分類標籤與候選封面 ======
+  // ====== 編輯表單欄位連動 ======
+  function onMediaTypeChange() {
+    const mType = document.getElementById('itemMediaType').value;
+    const isBook = mType === 'book';
+    const isMovie = mType === 'movie';
+    const isEpMedia = mType === 'anime' || mType === 'series';
+
+    document.getElementById('titleFieldLabel').textContent =
+      isBook ? '書名 *' : (isMovie ? '電影名稱 *' : '作品名稱 *');
+    document.getElementById('creatorFieldLabel').textContent =
+      isBook ? '作者' : (isMovie ? '導演' : '作者／製作團隊');
+    document.getElementById('publisherFieldLabel').textContent =
+      isBook ? '出版社' : (isMovie ? '發行商' : '製作／串流平台');
+
+    document.getElementById('bookPagesRow').style.display = isBook ? 'grid' : 'none';
+    document.getElementById('bookAcquisitionPanel').style.display = isBook ? 'block' : 'none';
+    document.getElementById('isbnFieldRow').style.display = isBook ? 'block' : 'none';
+    document.getElementById('platformQuickLinks').style.display =
+      (isBook && document.getElementById('bookTitle').value.trim()) ? 'block' : 'none';
+
+    document.getElementById('moviePanel').style.display = isMovie ? 'block' : 'none';
+    document.getElementById('episodeProgressRow').style.display = isEpMedia ? 'grid' : 'none';
+
+    onBookAcquisitionChange();
+    onMovieVenueChange();
+  }
+
+  function onBookAcquisitionChange() {
+    const acq = document.getElementById('bookAcquisition').value;
+    const isBought = acq !== 'borrowed';
+    document.getElementById('borrowSourceRow').style.display = isBought ? 'none' : 'block';
+    document.getElementById('bookPriceRow').style.display = isBought ? 'block' : 'none';
+    document.getElementById('bookEditionRow').style.display = isBought ? 'grid' : 'none';
+  }
+
+  function onMovieVenueChange() {
+    const venue = document.getElementById('movieVenueType').value;
+    document.getElementById('theaterDetailFields').style.display =
+      venue === 'theater' ? 'block' : 'none';
+  }
+
   function openEditModal(bookId = null, prefill = {}) {
     updateDatalists();
     const isEdit = Boolean(bookId);
     const book = isEdit ? allBooks.find(b => b.id === bookId) : prefill;
+    const mType = getMediaType(book);
 
-    document.getElementById('editModalTitle').textContent = isEdit ? '編輯閱讀紀錄' : '新增 / 確認書籍紀錄';
+    document.getElementById('editModalTitle').textContent = isEdit ? '編輯收藏紀錄' : '新增收藏紀錄';
     document.getElementById('bookId').value = book.id || '';
+    document.getElementById('itemMediaType').value = mType;
     document.getElementById('bookTitle').value = book.title || '';
     document.getElementById('bookAuthor').value = book.author || '';
     document.getElementById('bookPublisher').value = book.publisher || '';
@@ -1553,9 +1951,28 @@
     document.getElementById('bookVolume').value = book.volume || '';
     document.getElementById('bookStatus').value = book.status || 'finished';
     document.getElementById('bookDate').value = book.date || new Date().toISOString().slice(0, 10);
+
+    // 書籍欄位
     document.getElementById('bookCurrentPage').value = book.currentPage || '';
     document.getElementById('bookTotalPage').value = book.totalPage || '';
+    document.getElementById('bookAcquisition').value = book.acquisition || 'bought';
+    document.getElementById('bookBorrowSource').value = book.bookBorrowSource || '';
+    document.getElementById('bookPrice').value = book.bookPrice ?? '';
+    document.getElementById('bookEdition').value = book.bookEdition || '';
+    document.getElementById('bookFirstEdition').value = book.bookFirstEdition || '';
     document.getElementById('bookIsbn').value = book.isbn || '';
+
+    // 電影欄位
+    document.getElementById('movieDuration').value = book.movieDuration || '';
+    document.getElementById('movieVenueType').value = book.movieVenueType || 'theater';
+    document.getElementById('movieTheaterName').value = book.movieTheaterName || '';
+    document.getElementById('movieCost').value = book.movieCost ?? '';
+    document.getElementById('moviePerks').value = book.moviePerks || '';
+
+    // 動漫／影集欄位
+    document.getElementById('currentEpisode').value = book.currentEpisode || '';
+    document.getElementById('totalEpisode').value = book.totalEpisode || '';
+
     document.getElementById('bookReview').value = book.review || '';
     document.getElementById('newCategoryInput').value = '';
     document.getElementById('lookupStatusText').textContent = '';
@@ -1579,7 +1996,6 @@
 
     currentCoverDataUrl = book.cover || '';
     updateCoverPreview();
-
     candidateCovers = prefill.candidateCovers || [];
     renderCandidateCovers();
 
@@ -1587,18 +2003,15 @@
     document.getElementById('deleteBookBtn').style.display = isEdit ? 'block' : 'none';
 
     const q = encodeURIComponent(book.title || book.isbn || '');
-    const linkWrap = document.getElementById('platformQuickLinks');
     if (q) {
-      linkWrap.style.display = 'block';
       document.getElementById('editPlatformBtns').innerHTML = `
         <a class="platform-chip" target="_blank" rel="noopener" href="https://search.books.com.tw/search/query/key/${q}">博客來</a>
         <a class="platform-chip" target="_blank" rel="noopener" href="https://readmoo.com/search/keyword?q=${q}">Readmoo 讀墨</a>
         <a class="platform-chip" target="_blank" rel="noopener" href="https://www.kobo.com/tw/zh/search?query=${q}">樂天 Kobo</a>
       `;
-    } else {
-      linkWrap.style.display = 'none';
     }
 
+    onMediaTypeChange();
     document.getElementById('editModal').classList.add('open');
   }
 
@@ -1613,11 +2026,8 @@
 
   function toggleCategoryChip(cat) {
     const norm = normalizeCategory(cat);
-    if (selectedCategories.includes(norm)) {
-      selectedCategories = selectedCategories.filter(c => c !== norm);
-    } else {
-      selectedCategories.push(norm);
-    }
+    if (selectedCategories.includes(norm)) selectedCategories = selectedCategories.filter(c => c !== norm);
+    else selectedCategories.push(norm);
     renderCategoryChipPicker();
   }
 
@@ -1651,7 +2061,7 @@
     renderCandidateCovers();
   }
 
-  // ====== 書封裁切器 ======
+  // ====== 裁切器 ======
   let cropImg = new Image();
   let cropBox = { x: 40, y: 30, w: 140, h: 210 };
   let draggingMode = null;
@@ -1762,7 +2172,6 @@
     const canvas = document.getElementById('cropCanvas');
     const ratioX = cropImg.width / canvas.width;
     const ratioY = cropImg.height / canvas.height;
-
     const sx = cropBox.x * ratioX;
     const sy = cropBox.y * ratioY;
     const sw = cropBox.w * ratioX;
@@ -1776,7 +2185,6 @@
 
     const ctx = outCanvas.getContext('2d');
     ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, targetW, targetH);
-
     currentCoverDataUrl = outCanvas.toDataURL('image/jpeg', 0.82);
     updateCoverPreview();
     closeModal('cropModal');
@@ -1791,6 +2199,9 @@
     const pubSet = [...new Set(allBooks.map(b => b.publisher).filter(Boolean))];
     document.getElementById('publisherSuggestions').innerHTML =
       pubSet.map(p => `<option value="${escapeHtml(p)}">`).join('');
+    const theaterSet = [...new Set(allBooks.map(b => b.movieTheaterName).filter(Boolean))];
+    document.getElementById('theaterSuggestions').innerHTML =
+      theaterSet.map(t => `<option value="${escapeHtml(t)}">`).join('');
   }
 
   function updateCoverPreview() {
@@ -1818,32 +2229,33 @@
   }
 
   function togglePageFields() {
+    const mType = document.getElementById('itemMediaType').value;
     const status = document.getElementById('bookStatus').value;
-    const total = Number(document.getElementById('bookTotalPage').value);
-    if (status === 'finished' && total > 0) {
-      document.getElementById('bookCurrentPage').value = total;
+    if (mType === 'book' && status === 'finished') {
+      const total = Number(document.getElementById('bookTotalPage').value);
+      if (total > 0) document.getElementById('bookCurrentPage').value = total;
     }
   }
 
   async function saveBook() {
     const title = document.getElementById('bookTitle').value.trim();
-    if (!title) return alert('請輸入書名');
+    if (!title) return alert('請輸入名稱');
 
     const pendingCat = normalizeCategory(document.getElementById('newCategoryInput').value);
-    if (pendingCat && !selectedCategories.includes(pendingCat)) {
-      selectedCategories.push(pendingCat);
-    }
+    if (pendingCat && !selectedCategories.includes(pendingCat)) selectedCategories.push(pendingCat);
 
     const finalCats = [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))];
     if (finalCats.length === 0) finalCats.push('未分類');
 
+    const mType = document.getElementById('itemMediaType').value;
     const status = document.getElementById('bookStatus').value;
     const totalPage = Number(document.getElementById('bookTotalPage').value) || 0;
     let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0;
-    if (status === 'finished' && totalPage > 0) currentPage = totalPage;
+    if (mType === 'book' && status === 'finished' && totalPage > 0) currentPage = totalPage;
 
-    const book = {
-      id: document.getElementById('bookId').value || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    const item = {
+      id: document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      mediaType: mType,
       title,
       author: document.getElementById('bookAuthor').value.trim(),
       publisher: document.getElementById('bookPublisher').value.trim(),
@@ -1851,20 +2263,37 @@
       volume: Number(document.getElementById('bookVolume').value) || null,
       status,
       date: document.getElementById('bookDate').value,
+      // 書籍
       currentPage,
       totalPage,
+      acquisition: document.getElementById('bookAcquisition').value,
+      bookBorrowSource: document.getElementById('bookBorrowSource').value.trim(),
+      bookPrice: document.getElementById('bookPrice').value !== '' ? Number(document.getElementById('bookPrice').value) : null,
+      bookEdition: document.getElementById('bookEdition').value,
+      bookFirstEdition: document.getElementById('bookFirstEdition').value,
+      isbn: document.getElementById('bookIsbn').value.trim(),
+      // 電影
+      movieDuration: Number(document.getElementById('movieDuration').value) || null,
+      movieVenueType: document.getElementById('movieVenueType').value,
+      movieTheaterName: document.getElementById('movieTheaterName').value.trim(),
+      movieCost: document.getElementById('movieCost').value !== '' ? Number(document.getElementById('movieCost').value) : null,
+      moviePerks: document.getElementById('moviePerks').value.trim(),
+      // 動漫／影集
+      currentEpisode: Number(document.getElementById('currentEpisode').value) || 0,
+      totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
+      // 共用
       categories: finalCats,
       category: finalCats[0],
-      isbn: document.getElementById('bookIsbn').value.trim(),
       rating: currentRating,
       review: document.getElementById('bookReview').value.trim(),
       cover: currentCoverDataUrl,
       updatedAt: new Date().toISOString()
     };
 
-    await putBook(book);
+    await putBook(item);
     await loadAllBooks();
     closeModal('editModal');
+    renderMediaFilterBar();
     renderTabs();
     renderShelf();
   }
@@ -1872,10 +2301,11 @@
   async function deleteCurrentBook() {
     const id = document.getElementById('bookId').value;
     if (!id) return;
-    if (!confirm('確定要刪除這本書的紀錄嗎？')) return;
+    if (!confirm('確定要刪除這筆紀錄嗎？')) return;
     await removeBook(id);
     await loadAllBooks();
     closeModal('editModal');
+    renderMediaFilterBar();
     renderTabs();
     renderShelf();
   }
@@ -1886,33 +2316,29 @@
     if (!years.includes('2026')) years.unshift('2026');
     document.getElementById('shareYearFilter').innerHTML =
       `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
-
-    const cats = [...new Set(allBooks.flatMap(b => getBookCategories(b)))];
-    document.getElementById('shareCatFilter').innerHTML =
-      `<option value="ALL">全部分類</option>` + cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-
+    document.getElementById('shareMediaFilter').value = 'ALL';
     renderSharePreview();
     document.getElementById('shareModal').classList.add('open');
   }
 
   function renderSharePreview() {
     const y = document.getElementById('shareYearFilter').value;
-    const c = document.getElementById('shareCatFilter').value;
+    const m = document.getElementById('shareMediaFilter').value;
 
     document.getElementById('shareCardHeading').textContent =
-      `🏆 ${y === 'ALL' ? '我的精選書單' : `${y} 我的年度金選書單`}`;
+      `🏆 ${y === 'ALL' ? '我的精選清單' : `${y} 我的年度金選清單`}`;
     document.getElementById('shareCardSub').textContent =
-      c === 'ALL' ? '私人實體書庫推薦' : `分類精選：${c}`;
+      m === 'ALL' ? '私人閱讀與影音收藏精選' : `${MEDIA_LABELS[m]}精選`;
 
     const picks = allBooks
       .filter(b => (y === 'ALL' || (b.date || '').startsWith(y)))
-      .filter(b => (c === 'ALL' || getBookCategories(b).includes(c)))
+      .filter(b => (m === 'ALL' || getMediaType(b) === m))
       .sort((a, b) => (b.rating || 0) - (a.rating || 0))
       .slice(0, 6);
 
     const listEl = document.getElementById('shareBooksList');
     if (picks.length === 0) {
-      listEl.innerHTML = `<div style="font-size:13px; opacity:0.8; padding:12px 0;">此篩選條件下尚無書籍紀錄</div>`;
+      listEl.innerHTML = `<div style="font-size:13px; opacity:0.8; padding:12px 0;">此篩選條件下尚無紀錄</div>`;
       return;
     }
 
@@ -1921,7 +2347,7 @@
         ${b.cover ? `<img src="${b.cover}" />` : ''}
         <div style="flex:1;">
           <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
-          <div style="font-size:11px; opacity:0.85;">${escapeHtml(b.author || '')}${b.publisher ? ` · ${escapeHtml(b.publisher)}` : ''} ・ ${'★'.repeat(b.rating || 0)}</div>
+          <div style="font-size:11px; opacity:0.85;">${escapeHtml(MEDIA_LABELS[getMediaType(b)])}${b.author ? ` · ${escapeHtml(b.author)}` : ''} ・ ${'★'.repeat(b.rating || 0)}</div>
           ${b.review ? `<div style="font-size:12px; margin-top:4px; opacity:0.95;">「${escapeHtml(b.review)}」</div>` : ''}
         </div>
       </div>
@@ -1932,14 +2358,14 @@
     const target = document.getElementById('shareCardCapture');
     const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#162e27' });
     canvas.toBlob(async (blob) => {
-      const file = new File([blob], 'my-book-list.png', { type: 'image/png' });
+      const file = new File([blob], 'my-collection-list.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '我的年度金選書單' });
+        await navigator.share({ files: [file], title: '我的年度金選清單' });
       } else {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'my-book-list.png';
+        a.download = 'my-collection-list.png';
         a.click();
       }
     });
@@ -1952,16 +2378,17 @@
 
   function exportBackupJson() {
     const payload = {
-      schemaVersion: '1.3',
+      schemaVersion: '2.0',
       exportedAt: new Date().toISOString(),
-      app: 'PersonalPhysicalBookshelf',
+      app: 'PersonalMediaAndBookVault',
+      items: allBooks,
       books: allBooks
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
   }
 
@@ -1972,19 +2399,21 @@
     reader.onload = async (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
-        const list = Array.isArray(data) ? data : data.books;
+        const list = Array.isArray(data) ? data : (data.items || data.books);
         if (!Array.isArray(list)) throw new Error('格式不符');
         for (const item of list) {
           if (item && item.title) {
-            item.id = item.id || `book_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            item.id = item.id || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            item.mediaType = getMediaType(item);
             await putBook(item);
           }
         }
         await loadAllBooks();
+        renderMediaFilterBar();
         renderTabs();
         renderShelf();
         closeModal('backupModal');
-        alert(`成功匯入 ${list.length} 本書籍紀錄！`);
+        alert(`成功匯入 ${list.length} 筆紀錄！`);
       } catch (err) {
         alert('備份檔格式錯誤，請確認選擇的是正確的 .json 備份檔。');
       }
@@ -1999,6 +2428,7 @@
   (async function start() {
     await initDB();
     await loadAllBooks();
+    renderMediaFilterBar();
     renderTabs();
     renderShelf();
   })();
