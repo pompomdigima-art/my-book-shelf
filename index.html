@@ -13,7 +13,10 @@
   <style>
     :root {
       --bg: #f6f5f2;
+      --header-bg: rgba(246, 245, 242, 0.94);
       --card: #ffffff;
+      --surface: #faf9f6;
+      --pill-bg: #eae7df;
       --text: #1f2328;
       --sub: #656d76;
       --accent: #2c5e4f;
@@ -24,42 +27,96 @@
       --warn: #d97706;
       --warn-bg: #fff8c5;
       --warn-border: #d4a72c;
+      --font-scale: 1;
       --safe-top: env(safe-area-inset-top, 16px);
       --safe-bottom: env(safe-area-inset-bottom, 20px);
     }
+    body.theme-white {
+      --bg: #ffffff;
+      --header-bg: rgba(255, 255, 255, 0.94);
+      --card: #f8f9fa;
+      --surface: #f1f3f5;
+      --pill-bg: #e9ecef;
+      --border: #dee2e6;
+    }
+    body.theme-warm {
+      --bg: #fbf6e8;
+      --header-bg: rgba(251, 246, 232, 0.94);
+      --card: #fffdf7;
+      --surface: #f5eedb;
+      --pill-bg: #ebe2cb;
+      --border: #e3d7b9;
+    }
+    body.theme-dark {
+      --bg: #14171a;
+      --header-bg: rgba(20, 23, 26, 0.94);
+      --card: #1e2329;
+      --surface: #252b33;
+      --pill-bg: #2c333d;
+      --text: #eef1f4;
+      --sub: #9aa5b1;
+      --accent: #3ea381;
+      --accent-light: rgba(62, 163, 129, 0.18);
+      --border: #303740;
+      --warn-bg: #3b2f0e;
+      --warn-border: #8a6d1c;
+    }
+    body.font-sm { --font-scale: 0.9; }
+    body.font-md { --font-scale: 1; }
+    body.font-lg { --font-scale: 1.12; }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-size: calc(14px * var(--font-scale));
       background: var(--bg);
       color: var(--text);
       padding-top: var(--safe-top);
       padding-bottom: calc(88px + var(--safe-bottom));
+      transition: background-color 0.2s, color 0.2s;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(246, 245, 242, 0.94);
+      background: var(--header-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px 8px;
+      padding: 10px 16px 8px;
     }
     .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 8px;
     }
-    .header-title { font-size: 19px; font-weight: 700; }
-    .icon-btns { display: flex; gap: 6px; }
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 4px 6px;
+      margin-left: -6px;
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brand-btn:hover {
+      background: var(--pill-bg);
+    }
+    .icon-btns { display: flex; gap: 6px; flex-shrink: 0; }
     .icon-btn {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 6px 9px;
-      font-size: 13px;
+      font-size: calc(12px * var(--font-scale));
       cursor: pointer;
       color: var(--text);
     }
@@ -71,37 +128,68 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--card);
-      font-size: 15px;
+      color: var(--text);
+      font-size: calc(14px * var(--font-scale));
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
     }
     .media-bar {
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 4px;
       scrollbar-width: none;
+      flex: 1;
+      min-width: 0;
     }
     .media-bar::-webkit-scrollbar { display: none; }
     .media-pill {
       white-space: nowrap;
-      padding: 5px 11px;
+      padding: 5px 10px;
       border-radius: 10px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 600;
-      background: #eae7df;
+      background: var(--pill-bg);
       color: var(--sub);
       border: none;
       cursor: pointer;
     }
     .media-pill.active {
       background: var(--text);
-      color: #fff;
+      color: var(--bg);
+    }
+    .view-switcher {
+      display: flex;
+      gap: 2px;
+      background: var(--pill-bg);
+      padding: 2px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .view-btn.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
     .tabs {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 2px;
       scrollbar-width: none;
     }
     .tabs::-webkit-scrollbar { display: none; }
@@ -109,7 +197,7 @@
       white-space: nowrap;
       padding: 5px 11px;
       border-radius: 99px;
-      font-size: 12px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 500;
       background: var(--card);
       border: 1px solid var(--border);
@@ -122,29 +210,69 @@
       border-color: var(--accent);
     }
 
-    .shelf-grid {
+    /* ====== 三種視圖與多欄響應式 ====== */
+    #shelfContainer {
+      padding: 14px 16px;
+    }
+    /* 1. 大圖模式（預設） */
+    .shelf-grid.view-large {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      padding: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
     }
     @media (min-width: 600px) {
-      .shelf-grid { grid-template-columns: repeat(3, 1fr); }
+      .shelf-grid.view-large { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
     }
+    @media (min-width: 900px) {
+      .shelf-grid.view-large { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1200px) {
+      .shelf-grid.view-large { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1480px) {
+      .shelf-grid.view-large { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+
+    /* 2. 小圖模式 */
+    .shelf-grid.view-small {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+    @media (min-width: 600px) {
+      .shelf-grid.view-small { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (min-width: 960px) {
+      .shelf-grid.view-small { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1280px) {
+      .shelf-grid.view-small { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+    }
+
+    /* 3. 條列式 */
+    .shelf-grid.view-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* 等高卡片樣式（大圖） */
     .book-card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 8px;
       border: 1px solid var(--border);
       box-shadow: 0 2px 6px rgba(0,0,0,0.03);
       display: flex;
       flex-direction: column;
+      height: 100%;
       position: relative;
       cursor: pointer;
     }
     .book-card.is-series {
-      box-shadow: 4px 4px 0 #e6e3da, 8px 8px 0 #d5d1c5, 0 4px 10px rgba(0,0,0,0.05);
-      margin-right: 4px;
+      box-shadow: 3px 3px 0 var(--pill-bg), 6px 6px 0 var(--border), 0 4px 10px rgba(0,0,0,0.04);
     }
     .cover-wrap {
       position: relative;
@@ -152,68 +280,76 @@
       aspect-ratio: 2 / 3;
       border-radius: 8px;
       overflow: hidden;
-      background: #eae7df;
+      background: var(--pill-bg);
       margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .cover-placeholder {
-      padding: 12px;
+      padding: 8px;
       text-align: center;
-      font-size: 13px;
+      font-size: calc(12px * var(--font-scale));
       font-weight: 600;
       color: var(--sub);
-      line-height: 1.4;
+      line-height: 1.35;
     }
     .badge {
       position: absolute;
-      top: 6px;
-      left: 6px;
-      padding: 3px 7px;
+      top: 5px;
+      left: 5px;
+      padding: 2px 6px;
       border-radius: 6px;
       font-size: 10px;
       font-weight: 600;
-      background: rgba(31, 35, 40, 0.82);
+      background: rgba(31, 35, 40, 0.84);
       color: #fff;
     }
     .badge.reading { background: var(--warn); }
+    .badge.preorder { background: #7c3aed; }
+    .badge.buy { background: #dc2626; }
     .badge.wishlist { background: #4b5563; }
-    .badge.series { left: auto; right: 6px; background: var(--accent); }
+    .badge.series { left: auto; right: 5px; background: var(--accent); }
     .page-pill {
       position: absolute;
-      bottom: 6px;
-      right: 6px;
+      bottom: 5px;
+      right: 5px;
       background: rgba(0,0,0,0.72);
       color: #fff;
       font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 6px;
+      padding: 2px 5px;
+      border-radius: 5px;
     }
     .book-title {
-      font-size: 14px;
+      font-size: calc(13px * var(--font-scale));
       font-weight: 700;
       line-height: 1.3;
+      height: calc(1.3em * 2);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
     .book-author {
-      font-size: 12px;
+      font-size: calc(11px * var(--font-scale));
       color: var(--sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      height: 1.35em;
       margin-bottom: 4px;
     }
     .mini-cats {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
+      overflow: hidden;
       gap: 4px;
+      height: 20px;
       margin-bottom: 6px;
+      align-items: center;
     }
     .mini-cat-pill {
       font-size: 10px;
@@ -222,6 +358,8 @@
       background: var(--accent-light);
       color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .mini-cat-pill.perk {
       background: #fef3c7;
@@ -232,19 +370,129 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
+      font-size: calc(11px * var(--font-scale));
+      padding-top: 2px;
     }
     .stars { color: var(--gold); letter-spacing: -1px; }
-    .date-txt { color: var(--sub); font-size: 11px; }
-    .progress-bar {
-      width: 100%;
+    .date-txt { color: var(--sub); font-size: 10px; }
+    .progress-slot {
       height: 4px;
-      background: #eee;
+      margin-top: 5px;
       border-radius: 99px;
       overflow: hidden;
-      margin-top: 6px;
+      background: transparent;
+    }
+    .progress-slot.has-bar {
+      background: var(--pill-bg);
     }
     .progress-fill { height: 100%; background: var(--warn); }
+
+    /* 小圖卡片 */
+    .small-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+    .small-card .cover-wrap {
+      margin-bottom: 5px;
+      border-radius: 6px;
+    }
+    .small-card-title {
+      font-size: calc(11px * var(--font-scale));
+      font-weight: 600;
+      line-height: 1.25;
+      height: calc(1.25em * 2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 條列式卡片 */
+    .list-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+    }
+    .list-thumb {
+      width: 48px;
+      height: 72px;
+      border-radius: 6px;
+      background: var(--pill-bg);
+      object-fit: cover;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--sub);
+      overflow: hidden;
+    }
+    .list-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .list-title {
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+    .list-sub {
+      font-size: calc(12px * var(--font-scale));
+      color: var(--sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+    .list-right {
+      text-align: right;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    /* 分頁列 */
+    .pagination-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px 18px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .page-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
 
     .fab-wrap {
       position: fixed;
@@ -290,8 +538,9 @@
     .modal.open { display: flex; }
     .modal-sheet {
       background: var(--card);
+      color: var(--text);
       width: 100%;
-      max-width: 620px;
+      max-width: 640px;
       max-height: 93vh;
       border-radius: 20px 20px 0 0;
       overflow-y: auto;
@@ -312,7 +561,7 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .modal-title { font-size: 17px; font-weight: 700; }
+    .modal-title { font-size: calc(17px * var(--font-scale)); font-weight: 700; }
     .edit-trigger-btn {
       background: var(--accent);
       color: #fff;
@@ -324,7 +573,8 @@
       cursor: pointer;
     }
     .close-btn {
-      background: #f0efeb;
+      background: var(--pill-bg);
+      color: var(--text);
       border: none;
       border-radius: 99px;
       width: 30px;
@@ -343,19 +593,18 @@
       width: 112px;
       height: 168px;
       border-radius: 10px;
-      background: #eae7df;
+      background: var(--pill-bg);
       overflow: hidden;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--border);
-      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     }
     .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
     .detail-info { flex: 1; min-width: 0; }
     .detail-book-title {
-      font-size: 19px;
+      font-size: calc(18px * var(--font-scale));
       font-weight: 700;
       line-height: 1.35;
       margin-bottom: 6px;
@@ -366,19 +615,7 @@
       margin-bottom: 4px;
       line-height: 1.4;
     }
-    .detail-stars {
-      font-size: 18px;
-      color: var(--gold);
-      margin: 6px 0 8px;
-      letter-spacing: 1px;
-    }
-    .detail-status-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-      margin-bottom: 6px;
-    }
+    .detail-stars { font-size: 18px; color: var(--gold); margin: 6px 0 8px; }
     .status-pill {
       display: inline-block;
       font-size: 12px;
@@ -389,7 +626,10 @@
       color: var(--accent);
     }
     .status-pill.reading { background: #fef3c7; color: #b45309; }
-    .status-pill.wishlist { background: #e5e7eb; color: #374151; }
+    .status-pill.preorder { background: #ede9fe; color: #6d28d9; }
+    .status-pill.buy { background: #fee2e2; color: #b91c1c; }
+    .status-pill.wishlist { background: var(--pill-bg); color: var(--sub); }
+
     .detail-section {
       margin-top: 14px;
       padding-top: 14px;
@@ -402,17 +642,16 @@
       margin-bottom: 8px;
     }
     .detail-review-box {
-      background: #faf9f6;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px 16px;
-      font-size: 15px;
+      font-size: calc(14px * var(--font-scale));
       line-height: 1.8;
-      color: var(--text);
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .detail-review-empty { color: var(--sub); font-size: 14px; font-style: italic; }
+    .detail-review-empty { color: var(--sub); font-style: italic; }
     .detail-info-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -420,19 +659,13 @@
       margin-top: 10px;
     }
     .detail-info-card {
-      background: #faf9f6;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
     }
-    .detail-info-card.full { grid-column: 1 / -1; }
     .detail-info-card .k { font-size: 11px; color: var(--sub); margin-bottom: 2px; }
-    .detail-info-card .v {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-    }
+    .detail-info-card .v { font-size: 14px; font-weight: 600; word-break: break-word; }
     .perk-photo-preview {
       margin-top: 8px;
       width: 100%;
@@ -450,7 +683,7 @@
       margin-bottom: 14px;
       font-size: 13px;
     }
-    .dup-alert-title { font-weight: 700; margin-bottom: 4px; color: #7d4e00; }
+    .dup-alert-title { font-weight: 700; margin-bottom: 4px; color: #b45309; }
     .dup-btn {
       margin-top: 8px;
       background: #7d4e00;
@@ -476,12 +709,13 @@
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
-      font-size: 15px;
+      font-size: calc(14px * var(--font-scale));
       font-family: inherit;
-      background: #faf9f6;
+      background: var(--surface);
+      color: var(--text);
     }
     .sub-panel {
-      background: #faf9f6;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
@@ -507,18 +741,13 @@
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
     .btn-danger { background: #fee2e2; color: var(--danger); margin-top: 8px; }
 
-    .tag-selector {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+    .tag-selector { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .tag-chip {
       padding: 5px 10px;
       border-radius: 99px;
       font-size: 12px;
       border: 1px solid var(--border);
-      background: #faf9f6;
+      background: var(--surface);
       color: var(--sub);
       cursor: pointer;
       user-select: none;
@@ -529,12 +758,7 @@
       border-color: var(--accent);
     }
 
-    .candidate-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 6px 0 10px;
-    }
+    .candidate-strip { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; }
     .candidate-item {
       width: 56px;
       height: 84px;
@@ -543,7 +767,7 @@
       border: 2px solid transparent;
       flex-shrink: 0;
       cursor: pointer;
-      background: #eae7df;
+      background: var(--pill-bg);
     }
     .candidate-item.active { border-color: var(--accent); }
     .candidate-item img { width: 100%; height: 100%; object-fit: cover; }
@@ -557,47 +781,29 @@
       width: 96px;
       height: 144px;
       border-radius: 8px;
-      background: #eae7df;
+      background: var(--pill-bg);
       overflow: hidden;
       flex-shrink: 0;
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid var(--border);
     }
     .edit-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .cover-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 6px;
-      width: 96px;
-    }
+    .cover-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; width: 96px; }
     .mini-action-btn {
       font-size: 11px;
-      padding: 6px 6px;
+      padding: 6px;
       border-radius: 8px;
       border: 1px solid var(--border);
-      background: #faf9f6;
+      background: var(--surface);
       color: var(--text);
       font-weight: 600;
       cursor: pointer;
       text-align: center;
     }
-    .perk-thumb-box {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .perk-thumb-box img {
-      width: 64px;
-      height: 64px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-    }
+    .perk-thumb-box { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    .perk-thumb-box img { width: 64px; height: 64px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
 
     #cropStage {
       position: relative;
@@ -641,13 +847,45 @@
       margin-bottom: 10px;
       align-items: center;
       cursor: pointer;
+      background: var(--surface);
     }
     .series-thumb {
       width: 48px;
       height: 72px;
       border-radius: 6px;
-      background: #eae7df;
+      background: var(--pill-bg);
       object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .dash-group {
+      margin-bottom: 14px;
+    }
+    .dash-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dash-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .dash-item-thumb {
+      width: 34px;
+      height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--pill-bg);
       flex-shrink: 0;
     }
 
@@ -669,13 +907,7 @@
       margin-bottom: 8px;
       align-items: center;
     }
-    .share-book-row img {
-      width: 42px;
-      height: 62px;
-      border-radius: 4px;
-      object-fit: cover;
-      background: #333;
-    }
+    .share-book-row img { width: 42px; height: 62px; border-radius: 4px; object-fit: cover; background: #333; }
     .platform-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
     .platform-chip {
       font-size: 12px;
@@ -686,61 +918,23 @@
       text-decoration: none;
       font-weight: 600;
     }
-    .stat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .stat-box {
-      background: #faf9f6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .stat-box .label { font-size: 12px; color: var(--sub); margin-bottom: 4px; }
     .stat-box .num { font-size: 20px; font-weight: 700; color: var(--accent); }
-    .budget-card {
-      background: #faf9f6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .budget-bar-track {
-      width: 100%;
-      height: 10px;
-      background: #e5e7eb;
-      border-radius: 99px;
-      overflow: hidden;
-      margin: 8px 0 6px;
-    }
-    .budget-bar-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.25s ease, background-color 0.25s ease;
-    }
+    .budget-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    .budget-bar-track { width: 100%; height: 10px; background: var(--pill-bg); border-radius: 99px; overflow: hidden; margin: 8px 0 6px; }
+    .budget-bar-fill { height: 100%; background: var(--accent); transition: width 0.25s ease, background-color 0.25s ease; }
     .budget-bar-fill.near { background: var(--warn); }
     .budget-bar-fill.over { background: var(--danger); }
-    .perk-wall-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .perk-wall-card {
-      background: #faf9f6;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      cursor: pointer;
-    }
+    .perk-wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    .perk-wall-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: pointer; }
     .perk-wall-img {
       width: 100%;
       aspect-ratio: 4 / 3;
       border-radius: 8px;
       object-fit: cover;
-      background: #eae7df;
+      background: var(--pill-bg);
       margin-bottom: 6px;
       display: flex;
       align-items: center;
@@ -755,22 +949,33 @@
 
 <header>
   <div class="header-top">
-    <div class="header-title">📚 閱讀與影音收藏庫</div>
+    <button type="button" class="brand-btn" onclick="openDashboardModal()" title="回首頁與個人總覽">
+      <span id="headerIcon">📚</span>
+      <span id="headerTitleText">閱讀與影音收藏庫</span>
+    </button>
     <div class="icon-btns">
       <button class="icon-btn" onclick="toggleSearch()" title="搜尋">🔍</button>
       <button class="icon-btn" onclick="openStatsModal()" title="統計與預算">📊 統計</button>
       <button class="icon-btn" onclick="openShareModal()" title="年度金選分享">🏆 分享</button>
-      <button class="icon-btn" onclick="openBackupModal()" title="備份與搬家">⚙️</button>
+      <button class="icon-btn" onclick="openSettingsModal()" title="個人化設定與備份">⚙️</button>
     </div>
   </div>
   <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" placeholder="搜尋書名、片名、作者、出版社、影院、特典或筆記..." oninput="renderShelf()" />
+    <input type="search" id="searchInput" placeholder="搜尋書名、片名、作者、出版社、影院、特典或筆記..." oninput="currentPageNum = 1; renderShelf();" />
   </div>
-  <div class="media-bar" id="mediaFilterBar"></div>
+  <div class="controls-row">
+    <div class="media-bar" id="mediaFilterBar"></div>
+    <div class="view-switcher" aria-label="切換版式">
+      <button type="button" class="view-btn active" id="viewBtnLarge" onclick="setViewMode('large')" title="大圖模式">▦</button>
+      <button type="button" class="view-btn" id="viewBtnSmall" onclick="setViewMode('small')" title="小圖模式">⊞</button>
+      <button type="button" class="view-btn" id="viewBtnList" onclick="setViewMode('list')" title="條列式">☰</button>
+    </div>
+  </div>
   <div class="tabs" id="categoryTabs"></div>
 </header>
 
-<main id="shelfContainer" class="shelf-grid"></main>
+<main id="shelfContainer" class="shelf-grid view-large"></main>
+<div id="paginationContainer" class="pagination-bar"></div>
 
 <div class="fab-wrap">
   <button class="fab" id="primaryActionBtn" onclick="handlePrimaryFab()">📷 掃描條碼</button>
@@ -781,6 +986,20 @@
 <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFileForMode(event)" />
 <input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
 <input type="file" id="perkPhotoInput" accept="image/*" style="display:none" onchange="handlePerkPhotoPicked(event)" />
+
+<!-- 個人儀表板 Modal（左上角按鈕） -->
+<div class="modal" id="dashboardModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="dashHeaderTitle">🏠 個人儀表板總覽</div>
+      <div class="modal-header-actions">
+        <button type="button" class="edit-trigger-btn" onclick="goHomeReset()">回首頁</button>
+        <button class="close-btn" onclick="closeModal('dashboardModal')">✕</button>
+      </div>
+    </div>
+    <div id="dashboardContent"></div>
+  </div>
+</div>
 
 <!-- 0. 閱覽詳情頁 Modal -->
 <div class="modal" id="detailModal">
@@ -811,7 +1030,7 @@
       請將書背條碼對準綠色框框...
     </p>
     <div class="grid-2" style="margin-top:12px;">
-      <input type="text" id="manualIsbnInput" placeholder="或輸入 ISBN 查詢" style="padding:10px; border:1px solid var(--border); border-radius:10px;" />
+      <input type="text" id="manualIsbnInput" placeholder="或輸入 ISBN 查詢" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text);" />
       <button class="btn btn-primary" onclick="lookupManualIsbn()">查詢 ISBN</button>
     </div>
   </div>
@@ -896,6 +1115,8 @@
         <select id="bookStatus" onchange="togglePageFields()">
           <option value="finished">✅ 已完成（已讀/已看）</option>
           <option value="reading">📖 進行中（閱讀/追劇中）</option>
+          <option value="preorder">📦 待進貨／預購中</option>
+          <option value="buy">🔥 待搶購／想買</option>
           <option value="wishlist">📌 待看／待讀</option>
         </select>
       </div>
@@ -964,7 +1185,7 @@
       </div>
     </div>
 
-    <!-- 電影專屬：影片長度、實體電影院、花費與購票日期 -->
+    <!-- 電影專屬 -->
     <div class="sub-panel" id="moviePanel" style="display:none;">
       <div class="sub-panel-title">🎬 電影長度與影院紀錄</div>
       <div class="grid-2">
@@ -1016,7 +1237,7 @@
       </div>
     </div>
 
-    <!-- 動漫／影集專屬：集數進度 -->
+    <!-- 動漫／影集專屬 -->
     <div class="grid-2" id="episodeProgressRow" style="display:none;">
       <div class="form-row">
         <label>目前看到第幾集</label>
@@ -1094,12 +1315,8 @@
       <div class="modal-title">✂️ 裁切封面 / 海報畫面</div>
       <button class="close-btn" onclick="closeModal('cropModal')">✕</button>
     </div>
-    <p style="font-size:12px; color:var(--sub); margin-top:0;">
-      拖曳綠色框框調整範圍，完成後按「確認裁切」。
-    </p>
-    <div id="cropStage">
-      <canvas id="cropCanvas"></canvas>
-    </div>
+    <p style="font-size:12px; color:var(--sub); margin-top:0;">拖曳綠色框框調整範圍，完成後按「確認裁切」。</p>
+    <div id="cropStage"><canvas id="cropCanvas"></canvas></div>
     <div class="grid-2">
       <button class="btn btn-outline" onclick="closeModal('cropModal')">取消</button>
       <button class="btn btn-primary" onclick="applyCrop()">確認裁切</button>
@@ -1149,27 +1366,81 @@
       <h3 id="shareCardHeading">🏆 2026 我的年度金選清單</h3>
       <p class="sub" id="shareCardSub">精選高分閱讀與影音紀錄</p>
       <div id="shareBooksList"></div>
-      <div style="font-size:11px; opacity:0.75; margin-top:10px; text-align:right;">
-        Generated by 我的閱讀與影音收藏庫
-      </div>
+      <div style="font-size:11px; opacity:0.75; margin-top:10px; text-align:right;">Generated by 我的閱讀與影音收藏庫</div>
     </div>
     <button class="btn btn-primary" onclick="exportShareImage()">📸 儲存 / 分享清單圖片</button>
   </div>
 </div>
 
-<!-- 7. 備份與無痛搬家 Modal -->
-<div class="modal" id="backupModal">
+<!-- 7. 個人化設定與備份 Modal -->
+<div class="modal" id="settingsModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">⚙️ 資料備份與無痛搬家</div>
-      <button class="close-btn" onclick="closeModal('backupModal')">✕</button>
+      <div class="modal-title">⚙️ 設定與備份</div>
+      <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
     </div>
-    <p style="font-size:13px; color:var(--sub); line-height:1.6;">
-      🔒 <strong>資安說明</strong>：所有書單、影音紀錄、封面與心得皆 100% 儲存在本機瀏覽器中，不會上傳至任何伺服器。
-    </p>
-    <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整收藏庫備份 (.json)</button>
-    <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
-    <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">⬆️ 匯入備份檔還原資料</button>
+    <div class="media-bar" style="margin-bottom:14px;">
+      <button type="button" class="media-pill active" id="settingsTabPrefs" onclick="switchSettingsTab('prefs')">🎨 外觀與個人化</button>
+      <button type="button" class="media-pill" id="settingsTabBackup" onclick="switchSettingsTab('backup')">💾 備份與搬家</button>
+    </div>
+
+    <div id="settingsPrefsPane">
+      <div class="grid-2">
+        <div class="form-row">
+          <label>左上角 Icon</label>
+          <select id="prefIcon">
+            <option value="📚">📚 書本</option>
+            <option value="🎬">🎬 場記板</option>
+            <option value="✨">✨ 星光</option>
+            <option value="🧸">🧸 收藏熊</option>
+            <option value="🌙">🌙 月亮</option>
+            <option value="🏠">🏠 秘密基地</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>自訂標題名稱</label>
+          <input type="text" id="prefTitle" placeholder="閱讀與影音收藏庫" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>字型大小</label>
+          <select id="prefFontSize">
+            <option value="sm">小（精巧資訊密度高）</option>
+            <option value="md">標準</option>
+            <option value="lg">大（舒適閱讀）</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>背景主題</label>
+          <select id="prefTheme">
+            <option value="default">米白紙感（預設）</option>
+            <option value="white">純白簡約</option>
+            <option value="warm">暖黃護眼</option>
+            <option value="dark">深色夜間模式</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>每頁顯示筆數</label>
+        <select id="prefPageSize">
+          <option value="12">每頁 12 筆</option>
+          <option value="24">每頁 24 筆</option>
+          <option value="36">每頁 36 筆</option>
+          <option value="48">每頁 48 筆</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="savePreferences()">✅ 儲存並套用外觀設定</button>
+    </div>
+
+    <div id="settingsBackupPane" style="display:none;">
+      <p style="font-size:13px; color:var(--sub); line-height:1.6;">
+        🔒 <strong>資安說明</strong>：所有書單、影音紀錄、封面與心得皆 100% 儲存在本機瀏覽器中，不會上傳至任何伺服器。
+      </p>
+      <button class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()">⬇️ 匯出完整收藏庫備份 (.json)</button>
+      <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
+      <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">⬆️ 匯入備份檔還原資料</button>
+    </div>
   </div>
 </div>
 
@@ -1178,10 +1449,15 @@
   const DB_VERSION = 1;
   const STORE_NAME = 'books';
   const BUDGET_STORAGE_KEY = 'monthlyEntertainmentBudgetNT';
+  const PREFS_STORAGE_KEY = 'vaultUserPreferencesV1';
+  const VIEW_STORAGE_KEY = 'vaultPreferredViewMode';
+
   let db = null;
   let allBooks = [];
   let currentMediaFilter = 'ALL';
   let currentTab = 'ALL';
+  let currentPageNum = 1;
+  let currentViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'large';
   let currentRating = 5;
   let currentCoverDataUrl = '';
   let currentPerkPhotoDataUrl = '';
@@ -1193,6 +1469,14 @@
   let selectedStatsMonth = new Date().toISOString().slice(0, 7);
   let selectedPerkMedia = 'ALL';
 
+  const DEFAULT_PREFS = {
+    icon: '📚',
+    title: '閱讀與影音收藏庫',
+    fontSize: 'md',
+    theme: 'default',
+    pageSize: 24
+  };
+
   const MEDIA_LABELS = {
     book: '📚 書籍',
     movie: '🎬 電影',
@@ -1200,74 +1484,78 @@
     series: '📺 影集'
   };
 
-  const SYNONYM_MAP = {
-    'bl': '耽美 (BL)',
-    '耽美': '耽美 (BL)',
-    'boys love': '耽美 (BL)',
-    'gl': '百合 (GL)',
-    '百合': '百合 (GL)',
-    '推理': '推理懸疑',
-    '懸疑': '推理懸疑',
-    '偵探': '推理懸疑',
-    'sci-fi': '科幻',
-    '科幻小說': '科幻',
-    '奇幻小說': '奇幻',
-    '文學小說': '文學',
-    '文學電影': '文學',
-    '自我成長': '心理成長',
-    '個人成長': '心理成長',
-    '心理學': '心理成長'
+  const STATUS_LABELS = {
+    finished: '✅ 已完成',
+    reading: '📖 進行中',
+    preorder: '📦 待進貨',
+    buy: '🔥 待搶購',
+    wishlist: '📌 待看/待讀'
   };
 
-  function getMediaType(item) {
-    return item && item.mediaType ? item.mediaType : 'book';
+  const SYNONYM_MAP = {
+    'bl': '耽美 (BL)', '耽美': '耽美 (BL)', 'boys love': '耽美 (BL)',
+    'gl': '百合 (GL)', '百合': '百合 (GL)',
+    '推理': '推理懸疑', '懸疑': '推理懸疑', '偵探': '推理懸疑',
+    'sci-fi': '科幻', '科幻小說': '科幻', '奇幻小說': '奇幻',
+    '文學小說': '文學', '文學電影': '文學',
+    '自我成長': '心理成長', '個人成長': '心理成長', '心理學': '心理成長'
+  };
+
+  function getPrefs() {
+    try {
+      return { ...DEFAULT_PREFS, ...(JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)) || {}) };
+    } catch {
+      return { ...DEFAULT_PREFS };
+    }
   }
 
+  function applyPreferences() {
+    const p = getPrefs();
+    document.getElementById('headerIcon').textContent = p.icon;
+    document.getElementById('headerTitleText').textContent = p.title;
+    document.title = p.title;
+    document.body.classList.remove('theme-white', 'theme-warm', 'theme-dark', 'font-sm', 'font-md', 'font-lg');
+    if (p.theme === 'white') document.body.classList.add('theme-white');
+    if (p.theme === 'warm') document.body.classList.add('theme-warm');
+    if (p.theme === 'dark') document.body.classList.add('theme-dark');
+    document.body.classList.add(`font-${p.fontSize || 'md'}`);
+  }
+
+  function setViewMode(mode) {
+    currentViewMode = mode;
+    localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    document.getElementById('viewBtnLarge').classList.toggle('active', mode === 'large');
+    document.getElementById('viewBtnSmall').classList.toggle('active', mode === 'small');
+    document.getElementById('viewBtnList').classList.toggle('active', mode === 'list');
+    renderShelf();
+  }
+
+  function getMediaType(item) { return item && item.mediaType ? item.mediaType : 'book'; }
   function normalizeCategory(raw) {
     const cleaned = (raw || '').trim();
     if (!cleaned) return '';
     return SYNONYM_MAP[cleaned.toLowerCase()] || SYNONYM_MAP[cleaned] || cleaned;
   }
-
   function getBookCategories(book) {
     const list = Array.isArray(book.categories) && book.categories.length > 0
       ? book.categories
       : (book.category ? [book.category] : []);
     return [...new Set(list.map(normalizeCategory).filter(Boolean))];
   }
-
-  function getItemPerksText(item) {
-    return (item.perks || item.moviePerks || '').trim();
-  }
-
-  function getItemPerkPhoto(item) {
-    return item.perkPhoto || item.moviePerkPhoto || '';
-  }
-
+  function getItemPerksText(item) { return (item.perks || item.moviePerks || '').trim(); }
+  function getItemPerkPhoto(item) { return item.perkPhoto || item.moviePerkPhoto || ''; }
   function getItemSpendAmount(item) {
     const mType = getMediaType(item);
-    if (mType === 'book') {
-      if (item.acquisition === 'borrowed') return 0;
-      return Number(item.bookPrice) || 0;
-    }
-    if (mType === 'movie') {
-      if (item.movieVenueType === 'streaming') return 0;
-      return Number(item.movieCost) || 0;
-    }
+    if (mType === 'book') return item.acquisition === 'borrowed' ? 0 : (Number(item.bookPrice) || 0);
+    if (mType === 'movie') return item.movieVenueType === 'streaming' ? 0 : (Number(item.movieCost) || 0);
     return Number(item.price) || 0;
   }
-
   function getItemSpendDate(item) {
     const mType = getMediaType(item);
-    if (mType === 'book') {
-      return item.bookPurchaseDate || item.purchaseDate || item.date || '';
-    }
-    if (mType === 'movie') {
-      return item.moviePurchaseDate || item.purchaseDate || item.date || '';
-    }
+    if (mType === 'book') return item.bookPurchaseDate || item.purchaseDate || item.date || '';
+    if (mType === 'movie') return item.moviePurchaseDate || item.purchaseDate || item.date || '';
     return item.purchaseDate || item.date || '';
   }
-
   function getMonthlyBudget() {
     const saved = Number(localStorage.getItem(BUDGET_STORAGE_KEY));
     return saved > 0 ? saved : 2000;
@@ -1278,15 +1566,12 @@
       const req = indexedDB.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = (e) => {
         const database = e.target.result;
-        if (!database.objectStoreNames.contains(STORE_NAME)) {
-          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
-        }
+        if (!database.objectStoreNames.contains(STORE_NAME)) database.createObjectStore(STORE_NAME, { keyPath: 'id' });
       };
       req.onsuccess = (e) => { db = e.target.result; resolve(db); };
       req.onerror = (e) => reject(e.target.error);
     });
   }
-
   function loadAllBooks() {
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
@@ -1294,7 +1579,6 @@
       req.onsuccess = () => { allBooks = req.result || []; resolve(allBooks); };
     });
   }
-
   function putBook(book) {
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -1302,7 +1586,6 @@
       tx.oncomplete = () => resolve();
     });
   }
-
   function removeBook(id) {
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -1310,27 +1593,77 @@
       tx.oncomplete = () => resolve();
     });
   }
-
   function escapeHtml(str) {
     if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
-
   function getAllNormalizedCategories() {
     const set = new Set(['文學', '推理懸疑', '愛情', '耽美 (BL)', '漫畫', '心理成長', '科幻', '奇幻', '劇情']);
     allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
     return [...set];
   }
+  function getDefaultNewMediaType() { return currentMediaFilter === 'ALL' ? 'book' : currentMediaFilter; }
 
-  function getDefaultNewMediaType() {
-    return currentMediaFilter === 'ALL' ? 'book' : currentMediaFilter;
+  // ====== 左上角個人儀表板 ======
+  function openDashboardModal() {
+    const p = getPrefs();
+    document.getElementById('dashHeaderTitle').textContent = `${p.icon} ${p.title}・總覽`;
+    const nowMonth = new Date().toISOString().slice(0, 7);
+    const monthSpent = allBooks.filter(b => getItemSpendDate(b).startsWith(nowMonth)).reduce((s, b) => s + getItemSpendAmount(b), 0);
+    const budget = getMonthlyBudget();
+
+    const reading = allBooks.filter(b => b.status === 'reading');
+    const preorder = allBooks.filter(b => b.status === 'preorder');
+    const toBuy = allBooks.filter(b => b.status === 'buy');
+
+    const renderGroup = (title, list, emptyMsg) => `
+      <div class="dash-group">
+        <div class="dash-group-title"><span>${title}</span><span style="color:var(--sub); font-size:12px;">${list.length} 筆</span></div>
+        ${list.length === 0
+          ? `<div style="font-size:12px; color:var(--sub); padding:4px 0;">${emptyMsg}</div>`
+          : list.slice(0, 8).map(item => `
+              <div class="dash-item" onclick="closeModal('dashboardModal'); openDetailModal('${escapeHtml(item.id)}')">
+                ${item.cover ? `<img class="dash-item-thumb" src="${item.cover}" />` : `<div class="dash-item-thumb"></div>`}
+                <div style="flex:1; min-width:0;">
+                  <div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div>
+                  <div style="font-size:11px; color:var(--sub);">${escapeHtml(MEDIA_LABELS[getMediaType(item)])}${item.author ? ` · ${escapeHtml(item.author)}` : ''}</div>
+                </div>
+                <span style="color:var(--sub);">›</span>
+              </div>
+            `).join('')}
+      </div>
+    `;
+
+    document.getElementById('dashboardContent').innerHTML = `
+      <div class="budget-card" style="cursor:pointer;" onclick="closeModal('dashboardModal'); openStatsModal();">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:12px; color:var(--sub);">本月 (${nowMonth}) 消費 / 預算</div>
+            <div style="font-size:17px; font-weight:700;">NT$ ${monthSpent.toLocaleString()} / NT$ ${budget.toLocaleString()}</div>
+          </div>
+          <span style="font-size:12px; color:var(--accent); font-weight:600;">查看統計 ›</span>
+        </div>
+      </div>
+      ${renderGroup('📖 進行中（閱讀 / 追劇中）', reading, '目前沒有進行中的項目')}
+      ${renderGroup('📦 待進貨／預購中', preorder, '目前沒有待進貨的商品')}
+      ${renderGroup('🔥 待搶購／想買清單', toBuy, '目前沒有標記待搶購的書籍')}
+    `;
+    document.getElementById('dashboardModal').classList.add('open');
   }
 
+  function goHomeReset() {
+    currentMediaFilter = 'ALL';
+    currentTab = 'ALL';
+    currentPageNum = 1;
+    document.getElementById('searchInput').value = '';
+    closeModal('dashboardModal');
+    renderMediaFilterBar();
+    renderTabs();
+    renderShelf();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ====== 頂部篩選列 ======
   function renderMediaFilterBar() {
     const bar = document.getElementById('mediaFilterBar');
     const counts = {
@@ -1348,9 +1681,7 @@
       { id: 'series', label: `${MEDIA_LABELS.series} (${counts.series})` }
     ];
     bar.innerHTML = items.map(it => `
-      <button type="button" class="media-pill ${currentMediaFilter === it.id ? 'active' : ''}" onclick="selectMediaFilter('${it.id}')">
-        ${escapeHtml(it.label)}
-      </button>
+      <button type="button" class="media-pill ${currentMediaFilter === it.id ? 'active' : ''}" onclick="selectMediaFilter('${it.id}')">${escapeHtml(it.label)}</button>
     `).join('');
 
     const primaryBtn = document.getElementById('primaryActionBtn');
@@ -1371,6 +1702,7 @@
   function selectMediaFilter(type) {
     currentMediaFilter = type;
     currentTab = 'ALL';
+    currentPageNum = 1;
     renderMediaFilterBar();
     renderTabs();
     renderShelf();
@@ -1378,30 +1710,30 @@
 
   function renderTabs() {
     const tabsEl = document.getElementById('categoryTabs');
-    const scoped = currentMediaFilter === 'ALL'
-      ? allBooks
-      : allBooks.filter(b => getMediaType(b) === currentMediaFilter);
-
+    const scoped = currentMediaFilter === 'ALL' ? allBooks : allBooks.filter(b => getMediaType(b) === currentMediaFilter);
     const activeCount = scoped.filter(b => b.status === 'reading').length;
+    const preorderCount = scoped.filter(b => b.status === 'preorder').length;
+    const buyCount = scoped.filter(b => b.status === 'buy').length;
     const wishCount = scoped.filter(b => b.status === 'wishlist').length;
     const usedCats = [...new Set(scoped.flatMap(b => getBookCategories(b)))];
 
     const tabItems = [
       { id: 'ALL', label: `全部 (${scoped.length})` },
       { id: 'READING', label: `📖 進行中 (${activeCount})` },
+      ...(preorderCount > 0 ? [{ id: 'PREORDER', label: `📦 待進貨 (${preorderCount})` }] : []),
+      ...(buyCount > 0 ? [{ id: 'BUY', label: `🔥 待搶購 (${buyCount})` }] : []),
       ...(wishCount > 0 ? [{ id: 'WISHLIST', label: `📌 待看/待讀 (${wishCount})` }] : []),
       ...usedCats.map(c => ({ id: `CAT:${c}`, label: c }))
     ];
 
     tabsEl.innerHTML = tabItems.map(t => `
-      <div class="tab ${currentTab === t.id ? 'active' : ''}" onclick="selectTab('${escapeHtml(t.id)}')">
-        ${escapeHtml(t.label)}
-      </div>
+      <div class="tab ${currentTab === t.id ? 'active' : ''}" onclick="selectTab('${escapeHtml(t.id)}')">${escapeHtml(t.label)}</div>
     `).join('');
   }
 
   function selectTab(tabId) {
     currentTab = tabId;
+    currentPageNum = 1;
     renderTabs();
     renderShelf();
   }
@@ -1412,15 +1744,20 @@
     if (bar.classList.contains('open')) document.getElementById('searchInput').focus();
   }
 
+  // ====== 書架渲染與分頁 ======
   function renderShelf() {
     const container = document.getElementById('shelfContainer');
-    const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const paginationEl = document.getElementById('paginationContainer');
+    container.className = `shelf-grid view-${currentViewMode}`;
 
+    const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
     const filtered = allBooks.filter(b => {
       const mType = getMediaType(b);
       if (currentMediaFilter !== 'ALL' && mType !== currentMediaFilter) return false;
       const cats = getBookCategories(b);
       if (currentTab === 'READING' && b.status !== 'reading') return false;
+      if (currentTab === 'PREORDER' && b.status !== 'preorder') return false;
+      if (currentTab === 'BUY' && b.status !== 'buy') return false;
       if (currentTab === 'WISHLIST' && b.status !== 'wishlist') return false;
       if (currentTab.startsWith('CAT:') && !cats.includes(currentTab.slice(4))) return false;
       if (keyword) {
@@ -1431,18 +1768,13 @@
     });
 
     if (filtered.length === 0) {
-      container.innerHTML = `
-        <div class="empty-state" style="grid-column: 1 / -1;">
-          <div style="font-size:42px; margin-bottom:10px;">📚</div>
-          <div style="font-weight:600; margin-bottom:6px;">目前沒有符合的收藏紀錄</div>
-          <div style="font-size:13px;">點擊下方按鈕新增書籍、電影、動漫或影集吧！</div>
-        </div>`;
+      container.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1;"><div style="font-size:42px; margin-bottom:10px;">📚</div><div style="font-weight:600;">目前沒有符合的收藏紀錄</div></div>`;
+      paginationEl.innerHTML = '';
       return;
     }
 
     const displayUnits = [];
     const seriesMap = new Map();
-
     filtered.sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(book => {
       const sName = (book.series || '').trim();
       if (!sName) {
@@ -1458,37 +1790,70 @@
       }
     });
 
-    container.innerHTML = displayUnits.map(unit =>
-      unit.type === 'single' ? renderSingleItemCard(unit.book) : renderSeriesCard(unit.seriesName, unit.books)
-    ).join('');
+    const pageSize = Number(getPrefs().pageSize) || 24;
+    const totalPages = Math.max(1, Math.ceil(displayUnits.length / pageSize));
+    if (currentPageNum > totalPages) currentPageNum = totalPages;
+    const startIdx = (currentPageNum - 1) * pageSize;
+    const pageUnits = displayUnits.slice(startIdx, startIdx + pageSize);
+
+    container.innerHTML = pageUnits.map(unit => {
+      if (currentViewMode === 'small') {
+        return unit.type === 'single' ? renderSmallSingleCard(unit.book) : renderSmallSeriesCard(unit.seriesName, unit.books);
+      }
+      if (currentViewMode === 'list') {
+        return unit.type === 'single' ? renderListSingleRow(unit.book) : renderListSeriesRow(unit.seriesName, unit.books);
+      }
+      return unit.type === 'single' ? renderSingleItemCard(unit.book) : renderSeriesCard(unit.seriesName, unit.books);
+    }).join('');
+
+    if (totalPages <= 1) {
+      paginationEl.innerHTML = '';
+    } else {
+      const btns = [];
+      btns.push(`<button class="page-btn" ${currentPageNum <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPageNum - 1})">‹</button>`);
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - currentPageNum) <= 1) {
+          btns.push(`<button class="page-btn ${i === currentPageNum ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`);
+        } else if (Math.abs(i - currentPageNum) === 2) {
+          btns.push(`<span style="color:var(--sub); font-size:12px;">…</span>`);
+        }
+      }
+      btns.push(`<button class="page-btn" ${currentPageNum >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPageNum + 1})">›</button>`);
+      paginationEl.innerHTML = btns.join('');
+    }
+  }
+
+  function goToPage(page) {
+    currentPageNum = page;
+    renderShelf();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function getStatusBadgeHtml(status, mType) {
+    if (status === 'reading') return `<span class="badge reading">進行中</span>`;
+    if (status === 'preorder') return `<span class="badge preorder">待進貨</span>`;
+    if (status === 'buy') return `<span class="badge buy">待搶購</span>`;
+    if (status === 'wishlist') return `<span class="badge wishlist">待看/待讀</span>`;
+    if (currentMediaFilter === 'ALL') return `<span class="badge">${escapeHtml(MEDIA_LABELS[mType].split(' ')[0])}</span>`;
+    return '';
   }
 
   function renderSingleItemCard(b) {
     const mType = getMediaType(b);
     const isReading = b.status === 'reading';
-    const isWish = b.status === 'wishlist';
     const starsStr = '★'.repeat(b.rating || 0) + '☆'.repeat(5 - (b.rating || 0));
-    const cats = getBookCategories(b).slice(0, 2);
+    const cats = getBookCategories(b).slice(0, 1);
     const hasPerk = Boolean(getItemPerksText(b) || getItemPerkPhoto(b));
-
-    let pct = 0;
-    let cornerPill = '';
-    let subLine = b.author || '';
+    let pct = 0, cornerPill = '', subLine = b.author || '';
 
     if (mType === 'book') {
       pct = (b.totalPage > 0 && b.currentPage > 0) ? Math.min(100, Math.round((b.currentPage / b.totalPage) * 100)) : 0;
       if (b.totalPage > 0) cornerPill = `${b.currentPage || 0}/${b.totalPage}p`;
-      const extraBook = [];
-      if (b.acquisition === 'borrowed') extraBook.push('借閱');
-      else if (b.bookEdition) extraBook.push(b.bookEdition);
-      if (b.bookFirstEdition === '初版') extraBook.push('初版');
-      if (subLine && extraBook.length) subLine = `${subLine} · ${extraBook.join('/')}`;
-      else if (!subLine && extraBook.length) subLine = extraBook.join('/');
+      if (b.acquisition === 'borrowed') subLine = subLine ? `${subLine} · 借閱` : '借閱';
+      else if (b.bookEdition) subLine = subLine ? `${subLine} · ${b.bookEdition}` : b.bookEdition;
     } else if (mType === 'movie') {
       if (b.movieDuration) cornerPill = `${b.movieDuration}分`;
-      if (b.movieVenueType === 'theater' && b.movieTheaterName) {
-        subLine = `🎟️ ${b.movieTheaterName}${b.movieCost ? ` $${b.movieCost}` : ''}`;
-      }
+      if (b.movieVenueType === 'theater' && b.movieTheaterName) subLine = `🎟️ ${b.movieTheaterName}`;
     } else {
       pct = (b.totalEpisode > 0 && b.currentEpisode > 0) ? Math.min(100, Math.round((b.currentEpisode / b.totalEpisode) * 100)) : 0;
       if (b.totalEpisode > 0 || b.currentEpisode > 0) cornerPill = `Ep.${b.currentEpisode || 0}/${b.totalEpisode || '?'}`;
@@ -1497,28 +1862,23 @@
     return `
       <div class="book-card" onclick="openDetailModal('${escapeHtml(b.id)}')">
         <div class="cover-wrap">
-          ${b.cover
-            ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" loading="lazy" />`
-            : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
-          ${isReading ? `<span class="badge reading">進行中</span>` : ''}
-          ${isWish ? `<span class="badge wishlist">待看/待讀</span>` : ''}
-          ${currentMediaFilter === 'ALL' && !isReading && !isWish
-            ? `<span class="badge">${escapeHtml(MEDIA_LABELS[mType].split(' ')[0])}</span>` : ''}
+          ${b.cover ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
+          ${getStatusBadgeHtml(b.status, mType)}
           ${cornerPill ? `<span class="page-pill">${escapeHtml(cornerPill)}</span>` : ''}
         </div>
         <div class="book-title">${escapeHtml(b.title)}</div>
-        <div class="book-author">${escapeHtml(subLine || '未填寫')}</div>
+        <div class="book-author">${escapeHtml(subLine || ' ')}</div>
         <div class="mini-cats">
           ${cats.map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}
-          ${hasPerk ? `<span class="mini-cat-pill perk">🎁 有特典</span>` : ''}
+          ${hasPerk ? `<span class="mini-cat-pill perk">🎁 特典</span>` : ''}
         </div>
         <div class="book-meta">
           <span class="stars">${starsStr}</span>
-          <span class="date-txt">${escapeHtml(b.date || '')}</span>
+          <span class="date-txt">${escapeHtml((b.date || '').slice(5))}</span>
         </div>
-        ${isReading && pct > 0
-          ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`
-          : ''}
+        <div class="progress-slot ${isReading && pct > 0 ? 'has-bar' : ''}">
+          ${isReading && pct > 0 ? `<div class="progress-fill" style="width:${pct}%"></div>` : ''}
+        </div>
       </div>
     `;
   }
@@ -1527,31 +1887,89 @@
     books.sort((a, b) => (a.volume || 0) - (b.volume || 0));
     const latest = books[books.length - 1];
     const coverBook = books.find(b => b.cover) || latest;
-    const readingBook = books.find(b => b.status === 'reading');
     const avgRating = Math.round(books.reduce((s, b) => s + (b.rating || 0), 0) / books.length);
-    const starsStr = '★'.repeat(avgRating) + '☆'.repeat(5 - avgRating);
-    const author = latest.author || books.find(b => b.author)?.author || '';
-
     return `
       <div class="book-card is-series" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">
         <div class="cover-wrap">
-          ${coverBook.cover
-            ? `<img src="${coverBook.cover}" alt="${escapeHtml(seriesName)}" loading="lazy" />`
-            : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}
-          ${readingBook ? `<span class="badge reading">進行中 #${readingBook.volume || '?'}</span>` : ''}
+          ${coverBook.cover ? `<img src="${coverBook.cover}" alt="${escapeHtml(seriesName)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}
           <span class="badge series">共 ${books.length} 筆</span>
         </div>
         <div class="book-title">${escapeHtml(seriesName)}</div>
-        <div class="book-author">${escapeHtml(author || MEDIA_LABELS[getMediaType(latest)])}</div>
+        <div class="book-author">${escapeHtml(latest.author || MEDIA_LABELS[getMediaType(latest)])}</div>
+        <div class="mini-cats"><span class="mini-cat-pill">系列合集</span></div>
         <div class="book-meta">
-          <span class="stars">${starsStr}</span>
-          <span class="date-txt">系列合集</span>
+          <span class="stars">${'★'.repeat(avgRating) + '☆'.repeat(5 - avgRating)}</span>
+          <span class="date-txt">${books.length} 筆</span>
+        </div>
+        <div class="progress-slot"></div>
+      </div>
+    `;
+  }
+
+  function renderSmallSingleCard(b) {
+    const mType = getMediaType(b);
+    return `
+      <div class="small-card" onclick="openDetailModal('${escapeHtml(b.id)}')">
+        <div class="cover-wrap">
+          ${b.cover ? `<img src="${b.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
+          ${getStatusBadgeHtml(b.status, mType)}
+        </div>
+        <div class="small-card-title">${escapeHtml(b.title)}</div>
+      </div>
+    `;
+  }
+
+  function renderSmallSeriesCard(seriesName, books) {
+    const latest = books[books.length - 1];
+    const coverBook = books.find(b => b.cover) || latest;
+    return `
+      <div class="small-card" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">
+        <div class="cover-wrap">
+          ${coverBook.cover ? `<img src="${coverBook.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}
+          <span class="badge series">${books.length}</span>
+        </div>
+        <div class="small-card-title">${escapeHtml(seriesName)}</div>
+      </div>
+    `;
+  }
+
+  function renderListSingleRow(b) {
+    const mType = getMediaType(b);
+    const spend = getItemSpendAmount(b);
+    return `
+      <div class="list-row" onclick="openDetailModal('${escapeHtml(b.id)}')">
+        ${b.cover ? `<img class="list-thumb" src="${b.cover}" loading="lazy" />` : `<div class="list-thumb">${escapeHtml(MEDIA_LABELS[mType].split(' ')[0])}</div>`}
+        <div class="list-body">
+          <div class="list-title">${escapeHtml(b.title)}</div>
+          <div class="list-sub">${escapeHtml(b.author || '未知')}${b.bookEdition ? ` · ${escapeHtml(b.bookEdition)}` : ''} · ${escapeHtml(STATUS_LABELS[b.status] || '')}</div>
+          <div class="mini-cats" style="margin:0;">
+            ${getBookCategories(b).slice(0, 2).map(c => `<span class="mini-cat-pill">${escapeHtml(c)}</span>`).join('')}
+          </div>
+        </div>
+        <div class="list-right">
+          <div class="stars">${'★'.repeat(b.rating || 0)}</div>
+          ${spend > 0 ? `<div style="color:var(--sub); font-size:11px;">NT$ ${spend}</div>` : `<div style="color:var(--sub); font-size:11px;">${escapeHtml(b.date || '')}</div>`}
         </div>
       </div>
     `;
   }
 
-  // ====== 閱覽詳情頁 ======
+  function renderListSeriesRow(seriesName, books) {
+    const latest = books[books.length - 1];
+    const coverBook = books.find(b => b.cover) || latest;
+    return `
+      <div class="list-row" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">
+        ${coverBook.cover ? `<img class="list-thumb" src="${coverBook.cover}" loading="lazy" />` : `<div class="list-thumb">系列</div>`}
+        <div class="list-body">
+          <div class="list-title">${escapeHtml(seriesName)}（共 ${books.length} 筆）</div>
+          <div class="list-sub">${escapeHtml(latest.author || MEDIA_LABELS[getMediaType(latest)])}</div>
+        </div>
+        <div class="list-right" style="color:var(--sub);">›</div>
+      </div>
+    `;
+  }
+
+  // ====== 詳情頁 ======
   function openDetailModal(bookId) {
     const b = allBooks.find(x => x.id === bookId);
     if (!b) return;
@@ -1562,8 +1980,10 @@
     const perkPhoto = getItemPerkPhoto(b);
     const spendDate = getItemSpendDate(b);
 
-    let statusBadge = `<span class="status-pill">✅ 已完成</span>`;
+    let statusBadge = `<span class="status-pill">${STATUS_LABELS[b.status] || '✅ 已完成'}</span>`;
     if (b.status === 'reading') statusBadge = `<span class="status-pill reading">📖 進行中</span>`;
+    if (b.status === 'preorder') statusBadge = `<span class="status-pill preorder">📦 待進貨／預購中</span>`;
+    if (b.status === 'buy') statusBadge = `<span class="status-pill buy">🔥 待搶購／想買</span>`;
     if (b.status === 'wishlist') statusBadge = `<span class="status-pill wishlist">📌 待看/待讀</span>`;
 
     let extraCardsHtml = '';
@@ -1575,65 +1995,26 @@
       const pageTxt = b.totalPage > 0 ? `${b.currentPage || 0} / ${b.totalPage} 頁` : '未填寫';
       extraCardsHtml = `
         <div class="detail-info-grid">
-          <div class="detail-info-card">
-            <div class="k">獲取方式與價格</div>
-            <div class="v">${escapeHtml(acqLabel)}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">購入日期</div>
-            <div class="v">${escapeHtml(spendDate || '未填寫')}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">版本與初版</div>
-            <div class="v">${escapeHtml(editionParts)}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">閱讀進度／日期</div>
-            <div class="v">${escapeHtml(pageTxt)}${b.date ? ` · ${escapeHtml(b.date)}` : ''}</div>
-          </div>
-        </div>
-      `;
+          <div class="detail-info-card"><div class="k">獲取方式與價格</div><div class="v">${escapeHtml(acqLabel)}</div></div>
+          <div class="detail-info-card"><div class="k">購入日期</div><div class="v">${escapeHtml(spendDate || '未填寫')}</div></div>
+          <div class="detail-info-card"><div class="k">版本與初版</div><div class="v">${escapeHtml(editionParts)}</div></div>
+          <div class="detail-info-card"><div class="k">閱讀進度／日期</div><div class="v">${escapeHtml(pageTxt)}${b.date ? ` · ${escapeHtml(b.date)}` : ''}</div></div>
+        </div>`;
     } else if (mType === 'movie') {
-      const venueTxt = b.movieVenueType === 'theater'
-        ? `實體電影院${b.movieTheaterName ? `（${b.movieTheaterName}）` : ''}`
-        : '串流 / 居家';
-      const costTxt = b.movieCost ? `NT$ ${b.movieCost}` : '未填寫';
+      const venueTxt = b.movieVenueType === 'theater' ? `實體電影院${b.movieTheaterName ? `（${b.movieTheaterName}）` : ''}` : '串流 / 居家';
       extraCardsHtml = `
         <div class="detail-info-grid">
-          <div class="detail-info-card">
-            <div class="k">影片長度</div>
-            <div class="v">${b.movieDuration ? `${b.movieDuration} 分鐘` : '未填寫'}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">觀看日期</div>
-            <div class="v">${escapeHtml(b.date || '未填寫')}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">觀看場所</div>
-            <div class="v">${escapeHtml(venueTxt)}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">電影花費（${escapeHtml(spendDate || '日期未填')}）</div>
-            <div class="v">${escapeHtml(costTxt)}</div>
-          </div>
-        </div>
-      `;
+          <div class="detail-info-card"><div class="k">影片長度</div><div class="v">${b.movieDuration ? `${b.movieDuration} 分鐘` : '未填寫'}</div></div>
+          <div class="detail-info-card"><div class="k">觀看日期</div><div class="v">${escapeHtml(b.date || '未填寫')}</div></div>
+          <div class="detail-info-card"><div class="k">觀看場所</div><div class="v">${escapeHtml(venueTxt)}</div></div>
+          <div class="detail-info-card"><div class="k">電影花費（${escapeHtml(spendDate || '未填日期')}）</div><div class="v">${b.movieCost ? `NT$ ${b.movieCost}` : '未填寫'}</div></div>
+        </div>`;
     } else {
-      const epTxt = (b.totalEpisode > 0 || b.currentEpisode > 0)
-        ? `第 ${b.currentEpisode || 0} / ${b.totalEpisode || '?'} 集`
-        : '未填寫';
       extraCardsHtml = `
         <div class="detail-info-grid">
-          <div class="detail-info-card">
-            <div class="k">集數進度</div>
-            <div class="v">${escapeHtml(epTxt)}</div>
-          </div>
-          <div class="detail-info-card">
-            <div class="k">完成／更新日期</div>
-            <div class="v">${escapeHtml(b.date || '未填寫')}</div>
-          </div>
-        </div>
-      `;
+          <div class="detail-info-card"><div class="k">集數進度</div><div class="v">第 ${b.currentEpisode || 0} / ${b.totalEpisode || '?'} 集</div></div>
+          <div class="detail-info-card"><div class="k">更新日期</div><div class="v">${escapeHtml(b.date || '未填寫')}</div></div>
+        </div>`;
     }
 
     const perkSectionHtml = (perksText || perkPhoto) ? `
@@ -1643,175 +2024,93 @@
           <div class="v">${escapeHtml(perksText || '已附特典照片')}</div>
           ${perkPhoto ? `<img class="perk-photo-preview" src="${perkPhoto}" alt="特典照片" />` : ''}
         </div>
-      </div>
-    ` : '';
+      </div>` : '';
 
-    const q = encodeURIComponent(b.title || b.isbn || '');
-    document.getElementById('detailEditBtn').onclick = () => {
-      closeModal('detailModal');
-      openEditModal(b.id);
-    };
-
+    document.getElementById('detailEditBtn').onclick = () => { closeModal('detailModal'); openEditModal(b.id); };
     document.getElementById('detailContent').innerHTML = `
       <div class="detail-hero">
-        <div class="detail-cover">
-          ${b.cover
-            ? `<img src="${b.cover}" alt="${escapeHtml(b.title)}" />`
-            : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
-        </div>
+        <div class="detail-cover">${b.cover ? `<img src="${b.cover}" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}</div>
         <div class="detail-info">
           <div class="detail-book-title">${escapeHtml(b.title)}</div>
           <div class="detail-meta-line">${escapeHtml(MEDIA_LABELS[mType])}${b.author ? ` · ${escapeHtml(b.author)}` : ''}</div>
           ${b.publisher ? `<div class="detail-meta-line">${mType === 'book' ? '出版社' : '發行／平台'}：${escapeHtml(b.publisher)}</div>` : ''}
           ${b.series ? `<div class="detail-meta-line">系列：${escapeHtml(b.series)}${b.volume ? ` · 第 ${b.volume} 集/季` : ''}</div>` : ''}
           <div class="detail-stars">${starsStr}</div>
-          <div class="detail-status-row">${statusBadge}</div>
+          <div>${statusBadge}</div>
         </div>
       </div>
-
-      ${cats.length ? `
-        <div class="mini-cats" style="margin-bottom:8px;">
-          ${cats.map(c => `<span class="mini-cat-pill" style="font-size:12px; padding:4px 10px;">${escapeHtml(c)}</span>`).join('')}
-        </div>
-      ` : ''}
-
+      ${cats.length ? `<div class="mini-cats" style="height:auto; flex-wrap:wrap;">${cats.map(c => `<span class="mini-cat-pill" style="font-size:12px; padding:4px 10px;">${escapeHtml(c)}</span>`).join('')}</div>` : ''}
       ${extraCardsHtml}
       ${perkSectionHtml}
-
       <div class="detail-section">
         <div class="detail-section-label">📝 心得與推薦筆記</div>
         <div class="detail-review-box">${b.review ? escapeHtml(b.review) : `<span class="detail-review-empty">尚未撰寫心得，點右上角「✏️ 編輯」即可新增。</span>`}</div>
-      </div>
-
-      ${mType === 'book' && q ? `
-        <div class="detail-section">
-          <div class="detail-section-label">🔗 前往電子書 / 網路書店查看此書</div>
-          <div class="platform-links">
-            <a class="platform-chip" target="_blank" rel="noopener" href="https://search.books.com.tw/search/query/key/${q}">博客來</a>
-            <a class="platform-chip" target="_blank" rel="noopener" href="https://readmoo.com/search/keyword?q=${q}">Readmoo 讀墨</a>
-            <a class="platform-chip" target="_blank" rel="noopener" href="https://www.kobo.com/tw/zh/search?query=${q}">樂天 Kobo</a>
-          </div>
-        </div>
-      ` : ''}
-    `;
-
+      </div>`;
     document.getElementById('detailModal').classList.add('open');
   }
 
   function openSeriesModal(seriesName, mType) {
-    const books = allBooks
-      .filter(b => getMediaType(b) === mType && (b.series || '').trim() === seriesName)
-      .sort((a, b) => (a.volume || 0) - (b.volume || 0));
-
+    const books = allBooks.filter(b => getMediaType(b) === mType && (b.series || '').trim() === seriesName).sort((a, b) => (a.volume || 0) - (b.volume || 0));
     document.getElementById('seriesModalTitle').textContent = `${seriesName}（共 ${books.length} 筆）`;
-    const author = books.find(b => b.author)?.author || '';
-    document.getElementById('seriesModalAuthor').textContent = author ? `${author}` : '';
-
+    document.getElementById('seriesModalAuthor').textContent = books.find(b => b.author)?.author || '';
     const nextVol = books.reduce((max, b) => Math.max(max, Number(b.volume) || 0), 0) + 1;
     const sample = books[books.length - 1] || {};
     document.getElementById('addNextVolumeBtn').onclick = () => {
       closeModal('seriesModal');
-      openEditModal(null, {
-        mediaType: mType,
-        title: `${seriesName} ${nextVol}`,
-        author: sample.author || '',
-        publisher: sample.publisher || '',
-        series: seriesName,
-        volume: nextVol,
-        categories: getBookCategories(sample),
-        acquisition: sample.acquisition || 'bought',
-        bookEdition: sample.bookEdition || ''
-      });
+      openEditModal(null, { mediaType: mType, title: `${seriesName} ${nextVol}`, author: sample.author || '', publisher: sample.publisher || '', series: seriesName, volume: nextVol, categories: getBookCategories(sample), acquisition: sample.acquisition || 'bought', bookEdition: sample.bookEdition || '' });
     };
-
-    document.getElementById('seriesListContainer').innerHTML = books.map(b => {
-      const stars = '★'.repeat(b.rating || 0);
-      return `
-        <div class="series-item" onclick="closeModal('seriesModal'); openDetailModal('${escapeHtml(b.id)}')">
-          ${b.cover
-            ? `<img class="series-thumb" src="${b.cover}" />`
-            : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;">#${b.volume || '-'}</div>`}
-          <div style="flex:1;">
-            <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
-            <div style="font-size:12px; color:var(--sub); margin-top:2px;">${escapeHtml(b.date || '')}</div>
-            <div style="font-size:12px; color:var(--gold); margin-top:2px;">${stars}</div>
-          </div>
-          <div style="color:var(--sub);">›</div>
+    document.getElementById('seriesListContainer').innerHTML = books.map(b => `
+      <div class="series-item" onclick="closeModal('seriesModal'); openDetailModal('${escapeHtml(b.id)}')">
+        ${b.cover ? `<img class="series-thumb" src="${b.cover}" />` : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;">#${b.volume || '-'}</div>`}
+        <div style="flex:1;">
+          <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
+          <div style="font-size:12px; color:var(--sub);">${escapeHtml(STATUS_LABELS[b.status] || '')} · ${escapeHtml(b.date || '')}</div>
+          <div style="font-size:12px; color:var(--gold);">${'★'.repeat(b.rating || 0)}</div>
         </div>
-      `;
-    }).join('');
-
+        <div style="color:var(--sub);">›</div>
+      </div>`).join('');
     document.getElementById('seriesModal').classList.add('open');
   }
 
-  // ====== 統計、每月預算進度條與特典小卡牆 ======
+  // ====== 統計、預算與特典小卡牆 ======
   function openStatsModal() {
     const months = new Set([new Date().toISOString().slice(0, 7)]);
-    allBooks.forEach(b => {
-      const d = getItemSpendDate(b);
-      if (d && d.length >= 7) months.add(d.slice(0, 7));
-    });
+    allBooks.forEach(b => { const d = getItemSpendDate(b); if (d && d.length >= 7) months.add(d.slice(0, 7)); });
     const sortedMonths = [...months].sort().reverse();
-    if (!sortedMonths.includes(selectedStatsMonth)) {
-      selectedStatsMonth = sortedMonths[0];
-    }
+    if (!sortedMonths.includes(selectedStatsMonth)) selectedStatsMonth = sortedMonths[0];
     renderStatsBody();
     document.getElementById('statsModal').classList.add('open');
   }
-
   function switchStatsView(tab) {
     statsActiveTab = tab;
     document.getElementById('statsTabOverview').classList.toggle('active', tab === 'overview');
     document.getElementById('statsTabPerks').classList.toggle('active', tab === 'perks');
     renderStatsBody();
   }
-
   function renderStatsBody() {
     const container = document.getElementById('statsContent');
-    if (statsActiveTab === 'perks') {
-      renderPerksWall(container);
-      return;
-    }
+    if (statsActiveTab === 'perks') { renderPerksWall(container); return; }
 
     const months = new Set([new Date().toISOString().slice(0, 7)]);
-    allBooks.forEach(b => {
-      const d = getItemSpendDate(b);
-      if (d && d.length >= 7) months.add(d.slice(0, 7));
-    });
+    allBooks.forEach(b => { const d = getItemSpendDate(b); if (d && d.length >= 7) months.add(d.slice(0, 7)); });
     const sortedMonths = [...months].sort().reverse();
     const selectedYear = (selectedStatsMonth || '2026-12').slice(0, 4);
-
     const monthItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedStatsMonth));
     const yearItems = allBooks.filter(b => getItemSpendDate(b).startsWith(selectedYear));
 
-    const monthBookSpent = monthItems
-      .filter(b => getMediaType(b) === 'book')
-      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
-    const monthMovieSpent = monthItems
-      .filter(b => getMediaType(b) === 'movie')
-      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const monthBookSpent = monthItems.filter(b => getMediaType(b) === 'book').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const monthMovieSpent = monthItems.filter(b => getMediaType(b) === 'movie').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const monthTotalSpent = monthBookSpent + monthMovieSpent;
-
-    const yearBookSpent = yearItems
-      .filter(b => getMediaType(b) === 'book')
-      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
-    const yearMovieSpent = yearItems
-      .filter(b => getMediaType(b) === 'movie')
-      .reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const yearBookSpent = yearItems.filter(b => getMediaType(b) === 'book').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
+    const yearMovieSpent = yearItems.filter(b => getMediaType(b) === 'movie').reduce((sum, b) => sum + getItemSpendAmount(b), 0);
     const yearTotalSpent = yearBookSpent + yearMovieSpent;
 
     const budget = getMonthlyBudget();
     const pct = budget > 0 ? Math.min(100, Math.round((monthTotalSpent / budget) * 100)) : 0;
     const rawPct = budget > 0 ? Math.round((monthTotalSpent / budget) * 100) : 0;
-    let barClass = '';
-    let statusMsg = `剩餘預算 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}（${rawPct}%）`;
-    if (rawPct > 100) {
-      barClass = 'over';
-      statusMsg = `⚠️ 已超出每月預算 NT$ ${(monthTotalSpent - budget).toLocaleString()}（${rawPct}%）`;
-    } else if (rawPct >= 80) {
-      barClass = 'near';
-      statusMsg = `🔔 已達預算 ${rawPct}%，剩餘 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}`;
-    }
+    let barClass = '', statusMsg = `剩餘預算 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}（${rawPct}%）`;
+    if (rawPct > 100) { barClass = 'over'; statusMsg = `⚠️ 已超出每月預算 NT$ ${(monthTotalSpent - budget).toLocaleString()}（${rawPct}%）`; }
+    else if (rawPct >= 80) { barClass = 'near'; statusMsg = `🔔 已達預算 ${rawPct}%，剩餘 NT$ ${Math.max(0, budget - monthTotalSpent).toLocaleString()}`; }
 
     const allMovies = allBooks.filter(b => getMediaType(b) === 'movie');
     const movieHours = (allMovies.reduce((sum, m) => sum + (Number(m.movieDuration) || 0), 0) / 60).toFixed(1);
@@ -1819,63 +2118,37 @@
     container.innerHTML = `
       <div class="form-row">
         <label>查看月份消費（依購入／購票日期統計）</label>
-        <select onchange="selectedStatsMonth = this.value; renderStatsBody();">
-          ${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}
-        </select>
+        <select onchange="selectedStatsMonth = this.value; renderStatsBody();">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select>
       </div>
-
       <div class="budget-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
             <div style="font-size:12px; color:var(--sub);">💰 ${escapeHtml(selectedStatsMonth)} 娛樂消費 / 每月預算</div>
-            <div style="font-size:19px; font-weight:700; margin-top:2px;">
-              NT$ ${monthTotalSpent.toLocaleString()} <span style="font-size:13px; color:var(--sub); font-weight:500;">/ NT$ ${budget.toLocaleString()}</span>
-            </div>
+            <div style="font-size:19px; font-weight:700;">NT$ ${monthTotalSpent.toLocaleString()} <span style="font-size:13px; color:var(--sub);">/ NT$ ${budget.toLocaleString()}</span></div>
           </div>
           <div style="display:flex; gap:6px; align-items:center;">
-            <input type="number" id="budgetGoalInput" value="${budget}" min="100" step="100" style="width:92px; padding:6px 8px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:#fff;" />
-            <button type="button" class="icon-btn" style="font-weight:600;" onclick="saveMonthlyBudget()">儲存預算</button>
+            <input type="number" id="budgetGoalInput" value="${budget}" min="100" step="100" style="width:88px; padding:6px 8px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);" />
+            <button type="button" class="icon-btn" style="font-weight:600;" onclick="saveMonthlyBudget()">儲存</button>
           </div>
         </div>
-        <div class="budget-bar-track">
-          <div class="budget-bar-fill ${barClass}" style="width:${pct}%"></div>
-        </div>
-        <div style="font-size:12px; font-weight:600; color:${barClass === 'over' ? 'var(--danger)' : (barClass === 'near' ? 'var(--warn)' : 'var(--accent)')};">
-          ${escapeHtml(statusMsg)}
-        </div>
-        <div style="font-size:11px; color:var(--sub); margin-top:4px;">
-          本月細項：購書 NT$ ${monthBookSpent.toLocaleString()} · 電影 NT$ ${monthMovieSpent.toLocaleString()}
-        </div>
+        <div class="budget-bar-track"><div class="budget-bar-fill ${barClass}" style="width:${pct}%"></div></div>
+        <div style="font-size:12px; font-weight:600; color:${barClass === 'over' ? 'var(--danger)' : (barClass === 'near' ? 'var(--warn)' : 'var(--accent)')};">${escapeHtml(statusMsg)}</div>
+        <div style="font-size:11px; color:var(--sub); margin-top:4px;">本月細項：購書 NT$ ${monthBookSpent.toLocaleString()} · 電影 NT$ ${monthMovieSpent.toLocaleString()}</div>
       </div>
-
       <div class="stat-grid">
-        <div class="stat-box">
-          <div class="label">${escapeHtml(selectedYear)} 年累積消費</div>
-          <div class="num">NT$ ${yearTotalSpent.toLocaleString()}</div>
-          <div style="font-size:11px; color:var(--sub); margin-top:4px;">書 NT$ ${yearBookSpent.toLocaleString()} · 影 NT$ ${yearMovieSpent.toLocaleString()}</div>
-        </div>
-        <div class="stat-box">
-          <div class="label">電影累積時長</div>
-          <div class="num">${movieHours} 小時</div>
-          <div style="font-size:11px; color:var(--sub); margin-top:4px;">共收錄 ${allMovies.length} 部電影</div>
-        </div>
-      </div>
-    `;
+        <div class="stat-box"><div class="label">${escapeHtml(selectedYear)} 年累積消費</div><div class="num">NT$ ${yearTotalSpent.toLocaleString()}</div><div style="font-size:11px; color:var(--sub); margin-top:4px;">書 NT$ ${yearBookSpent.toLocaleString()} · 影 NT$ ${yearMovieSpent.toLocaleString()}</div></div>
+        <div class="stat-box"><div class="label">電影累積時長</div><div class="num">${movieHours} 小時</div><div style="font-size:11px; color:var(--sub); margin-top:4px;">共收錄 ${allMovies.length} 部電影</div></div>
+      </div>`;
   }
-
   function saveMonthlyBudget() {
     const val = Number(document.getElementById('budgetGoalInput').value);
     if (!val || val <= 0) return alert('請輸入大於 0 的預算金額');
     localStorage.setItem(BUDGET_STORAGE_KEY, String(Math.round(val)));
     renderStatsBody();
   }
-
   function renderPerksWall(container) {
     const perkItems = allBooks.filter(b => Boolean(getItemPerksText(b) || getItemPerkPhoto(b)));
-    const filtered = selectedPerkMedia === 'ALL'
-      ? perkItems
-      : perkItems.filter(b => getMediaType(b) === selectedPerkMedia);
-
+    const filtered = selectedPerkMedia === 'ALL' ? perkItems : perkItems.filter(b => getMediaType(b) === selectedPerkMedia);
     container.innerHTML = `
       <div class="media-bar" style="margin-bottom:8px;">
         <button type="button" class="media-pill ${selectedPerkMedia === 'ALL' ? 'active' : ''}" onclick="selectedPerkMedia = 'ALL'; renderStatsBody();">全部 (${perkItems.length})</button>
@@ -1883,51 +2156,60 @@
         <button type="button" class="media-pill ${selectedPerkMedia === 'movie' ? 'active' : ''}" onclick="selectedPerkMedia = 'movie'; renderStatsBody();">🎬 電影</button>
         <button type="button" class="media-pill ${selectedPerkMedia === 'anime' ? 'active' : ''}" onclick="selectedPerkMedia = 'anime'; renderStatsBody();">✨ 動漫</button>
       </div>
-      ${filtered.length === 0
-        ? `<div class="empty-state" style="padding:36px 12px;">尚無特典／周邊紀錄，在編輯書本、漫畫或電影時都能加上喔！</div>`
-        : `<div class="perk-wall-grid">
-            ${filtered.map(item => {
-              const photo = getItemPerkPhoto(item);
-              const text = getItemPerksText(item);
-              return `
-                <div class="perk-wall-card" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(item.id)}')">
-                  ${photo
-                    ? `<img class="perk-wall-img" src="${photo}" alt="${escapeHtml(text || item.title)}" />`
-                    : `<div class="perk-wall-img">🎁</div>`}
-                  <div style="font-size:12px; font-weight:700; line-height:1.3;">${escapeHtml(text || '特典周邊')}</div>
-                  <div style="font-size:11px; color:var(--sub); margin-top:2px;">${escapeHtml(MEDIA_LABELS[getMediaType(item)])} · ${escapeHtml(item.title)}</div>
-                </div>
-              `;
-            }).join('')}
-          </div>`}
-    `;
+      ${filtered.length === 0 ? `<div class="empty-state" style="padding:36px 12px;">尚無特典／周邊紀錄</div>` : `<div class="perk-wall-grid">${filtered.map(item => {
+        const photo = getItemPerkPhoto(item), text = getItemPerksText(item);
+        return `<div class="perk-wall-card" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(item.id)}')">
+          ${photo ? `<img class="perk-wall-img" src="${photo}" />` : `<div class="perk-wall-img">🎁</div>`}
+          <div style="font-size:12px; font-weight:700;">${escapeHtml(text || '特典周邊')}</div>
+          <div style="font-size:11px; color:var(--sub); margin-top:2px;">${escapeHtml(MEDIA_LABELS[getMediaType(item)])} · ${escapeHtml(item.title)}</div>
+        </div>`;
+      }).join('')}</div>`}`;
   }
 
-  // ====== 特典照片選取 ======
-  function triggerPerkPhoto() {
-    document.getElementById('perkPhotoInput').value = '';
-    document.getElementById('perkPhotoInput').click();
+  // ====== 個人化設定與備份 ======
+  function openSettingsModal() {
+    const p = getPrefs();
+    document.getElementById('prefIcon').value = p.icon;
+    document.getElementById('prefTitle').value = p.title;
+    document.getElementById('prefFontSize').value = p.fontSize;
+    document.getElementById('prefTheme').value = p.theme;
+    document.getElementById('prefPageSize').value = String(p.pageSize);
+    document.getElementById('settingsModal').classList.add('open');
+  }
+  function switchSettingsTab(tab) {
+    document.getElementById('settingsTabPrefs').classList.toggle('active', tab === 'prefs');
+    document.getElementById('settingsTabBackup').classList.toggle('active', tab === 'backup');
+    document.getElementById('settingsPrefsPane').style.display = tab === 'prefs' ? 'block' : 'none';
+    document.getElementById('settingsBackupPane').style.display = tab === 'backup' ? 'block' : 'none';
+  }
+  function savePreferences() {
+    const prefs = {
+      icon: document.getElementById('prefIcon').value || '📚',
+      title: document.getElementById('prefTitle').value.trim() || '閱讀與影音收藏庫',
+      fontSize: document.getElementById('prefFontSize').value || 'md',
+      theme: document.getElementById('prefTheme').value || 'default',
+      pageSize: Number(document.getElementById('prefPageSize').value) || 24
+    };
+    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(prefs));
+    applyPreferences();
+    currentPageNum = 1;
+    renderShelf();
+    closeModal('settingsModal');
   }
 
-  function clearPerkPhoto() {
-    currentPerkPhotoDataUrl = '';
-    updatePerkPhotoPreview();
-  }
-
+  // ====== 特典照片、相簿、OCR、ISBN ======
+  function triggerPerkPhoto() { document.getElementById('perkPhotoInput').value = ''; document.getElementById('perkPhotoInput').click(); }
+  function clearPerkPhoto() { currentPerkPhotoDataUrl = ''; updatePerkPhotoPreview(); }
   function handlePerkPhotoPicked(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = (ev) => {
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        const maxW = 600;
-        const scale = Math.min(1, maxW / img.width);
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const scale = Math.min(1, 600 / img.width);
+        canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
         currentPerkPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.8);
         updatePerkPhotoPreview();
       };
@@ -1935,314 +2217,132 @@
     };
     reader.readAsDataURL(file);
   }
-
   function updatePerkPhotoPreview() {
-    const box = document.getElementById('perkPhotoPreviewBox');
-    const img = document.getElementById('perkPhotoPreview');
-    if (currentPerkPhotoDataUrl) {
-      img.src = currentPerkPhotoDataUrl;
-      box.style.display = 'flex';
-    } else {
-      img.src = '';
-      box.style.display = 'none';
-    }
+    const box = document.getElementById('perkPhotoPreviewBox'), img = document.getElementById('perkPhotoPreview');
+    if (currentPerkPhotoDataUrl) { img.src = currentPerkPhotoDataUrl; box.style.display = 'flex'; }
+    else { img.src = ''; box.style.display = 'none'; }
   }
-
-  // ====== 相簿加 / 拍照裁切 / 掃封面 OCR ======
-  function openAlbumAsItem() {
-    imagePickMode = 'new_item_album';
-    document.getElementById('albumInput').value = '';
-    document.getElementById('albumInput').click();
-  }
-
-  function triggerAlbumForCover() {
-    imagePickMode = 'album_cover';
-    document.getElementById('albumInput').value = '';
-    document.getElementById('albumInput').click();
-  }
-
-  function triggerCameraForCover() {
-    imagePickMode = 'camera_crop';
-    document.getElementById('cameraInput').value = '';
-    document.getElementById('cameraInput').click();
-  }
-
-  function scanCoverOcr() {
-    imagePickMode = 'ocr_cover';
-    document.getElementById('cameraInput').value = '';
-    document.getElementById('cameraInput').click();
-  }
-
+  function openAlbumAsItem() { imagePickMode = 'new_item_album'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
+  function triggerAlbumForCover() { imagePickMode = 'album_cover'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
+  function triggerCameraForCover() { imagePickMode = 'camera_crop'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
+  function scanCoverOcr() { imagePickMode = 'ocr_cover'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
   function handleImageFileForMode(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
       const dataUrl = ev.target.result;
-      if (imagePickMode === 'new_item_album') {
-        openEditModal(null, { mediaType: getDefaultNewMediaType(), cover: dataUrl });
-        await runCoverOcrAndFill(dataUrl);
-      } else if (imagePickMode === 'album_cover') {
-        currentCoverDataUrl = dataUrl;
-        updateCoverPreview();
-      } else if (imagePickMode === 'camera_crop') {
-        cropImg = new Image();
-        cropImg.onload = () => openCropModal();
-        cropImg.src = dataUrl;
-      } else if (imagePickMode === 'ocr_cover') {
-        currentCoverDataUrl = dataUrl;
-        updateCoverPreview();
-        await runCoverOcrAndFill(dataUrl);
-      }
+      if (imagePickMode === 'new_item_album') { openEditModal(null, { mediaType: getDefaultNewMediaType(), cover: dataUrl }); await runCoverOcrAndFill(dataUrl); }
+      else if (imagePickMode === 'album_cover') { currentCoverDataUrl = dataUrl; updateCoverPreview(); }
+      else if (imagePickMode === 'camera_crop') { cropImg = new Image(); cropImg.onload = () => openCropModal(); cropImg.src = dataUrl; }
+      else if (imagePickMode === 'ocr_cover') { currentCoverDataUrl = dataUrl; updateCoverPreview(); await runCoverOcrAndFill(dataUrl); }
     };
     reader.readAsDataURL(file);
   }
-
   async function runCoverOcrAndFill(dataUrl) {
     const statusEl = document.getElementById('lookupStatusText');
-    if (!window.Tesseract) {
-      statusEl.textContent = '已加入圖片，請手動填寫名稱。';
-      return;
-    }
+    if (!window.Tesseract) { statusEl.textContent = '已加入圖片，請手動填寫名稱。'; return; }
     statusEl.textContent = '正在辨識封面／海報文字...';
     try {
       const worker = await Tesseract.createWorker('chi_tra+eng');
       const { data } = await worker.recognize(dataUrl);
       await worker.terminate();
       const lines = (data.text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2);
-      if (lines.length === 0) {
-        statusEl.textContent = '文字較不明顯，已保留圖片，請手動輸入名稱。';
-        return;
-      }
-      const titleInput = document.getElementById('bookTitle');
-      const authorInput = document.getElementById('bookAuthor');
-      const pubInput = document.getElementById('bookPublisher');
+      if (lines.length === 0) { statusEl.textContent = '文字較不明顯，已保留圖片。'; return; }
+      const titleInput = document.getElementById('bookTitle'), authorInput = document.getElementById('bookAuthor'), pubInput = document.getElementById('bookPublisher');
       if (!titleInput.value.trim()) titleInput.value = lines[0];
       for (const line of lines) {
-        if (!pubInput.value.trim() && /出版社|出版|文化|影業|發行/.test(line)) {
-          pubInput.value = line;
-        } else if (!authorInput.value.trim() && /著|譯|編|導演/.test(line) && line !== titleInput.value.trim()) {
-          authorInput.value = line.replace(/(著|譯|編)$/, '').trim();
-        }
+        if (!pubInput.value.trim() && /出版社|出版|文化|影業|發行/.test(line)) pubInput.value = line;
+        else if (!authorInput.value.trim() && /著|譯|編|導演/.test(line) && line !== titleInput.value.trim()) authorInput.value = line.replace(/(著|譯|編)$/, '').trim();
       }
-      statusEl.textContent = '已完成文字辨識並帶入欄位，可隨時修改。';
-    } catch (err) {
-      statusEl.textContent = '辨識未完成，已保留圖片，請手動輸入名稱。';
-    }
+      statusEl.textContent = '已完成文字辨識並帶入欄位。';
+    } catch { statusEl.textContent = '辨識未完成，已保留圖片。'; }
   }
 
-  // ====== 條碼掃描與 ISBN 查詢 ======
   async function openScanner() {
     document.getElementById('scannerModal').classList.add('open');
-    document.getElementById('scanStatus').textContent = '正在啟動相機，請允許相機權限...';
+    document.getElementById('scanStatus').textContent = '正在啟動相機...';
     try {
       codeReader = new ZXing.BrowserMultiFormatReader();
-      const videoEl = document.getElementById('scannerVideo');
-      await codeReader.decodeFromConstraints(
-        { video: { facingMode: 'environment' } },
-        videoEl,
-        (result) => {
-          if (result) {
-            const isbn = result.getText().replace(/[^0-9X]/gi, '');
-            if (isbn.length === 10 || isbn.length === 13) {
-              closeScanner();
-              handleScannedIsbn(isbn);
-            }
-          }
+      await codeReader.decodeFromConstraints({ video: { facingMode: 'environment' } }, document.getElementById('scannerVideo'), (result) => {
+        if (result) {
+          const isbn = result.getText().replace(/[^0-9X]/gi, '');
+          if (isbn.length === 10 || isbn.length === 13) { closeScanner(); handleScannedIsbn(isbn); }
         }
-      );
+      });
       document.getElementById('scanStatus').textContent = '請將書籍背面 ISBN 條碼對準綠色框框';
-    } catch (e) {
-      document.getElementById('scanStatus').textContent = '無法開啟相機，請在下方手動輸入 ISBN。';
-    }
+    } catch { document.getElementById('scanStatus').textContent = '無法開啟相機，請在下方手動輸入 ISBN。'; }
   }
-
-  function closeScanner() {
-    if (codeReader) { codeReader.reset(); codeReader = null; }
-    closeModal('scannerModal');
-  }
-
-  function lookupManualIsbn() {
-    const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, '');
-    if (!isbn) return alert('請輸入 ISBN');
-    closeScanner();
-    handleScannedIsbn(isbn);
-  }
-
-  function reLookupFromFormIsbn() {
-    const isbn = document.getElementById('bookIsbn').value.replace(/[^0-9X]/gi, '');
-    if (!isbn) return alert('請先輸入 ISBN');
-    queryIsbnMetadata(isbn, true);
-  }
-
+  function closeScanner() { if (codeReader) { codeReader.reset(); codeReader = null; } closeModal('scannerModal'); }
+  function lookupManualIsbn() { const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, ''); if (!isbn) return alert('請輸入 ISBN'); closeScanner(); handleScannedIsbn(isbn); }
+  function reLookupFromFormIsbn() { const isbn = document.getElementById('bookIsbn').value.replace(/[^0-9X]/gi, ''); if (!isbn) return alert('請先輸入 ISBN'); queryIsbnMetadata(isbn, true); }
   async function handleScannedIsbn(isbn) {
     const existing = allBooks.find(b => getMediaType(b) === 'book' && (b.isbn || '').replace(/[^0-9X]/gi, '') === isbn);
-    const prefill = {
-      mediaType: 'book',
-      isbn,
-      title: existing ? existing.title : '',
-      author: existing ? existing.author : '',
-      publisher: existing ? (existing.publisher || '') : '',
-      totalPage: existing ? existing.totalPage : '',
-      categories: existing ? getBookCategories(existing) : [],
-      cover: existing ? existing.cover : '',
-      candidateCovers: existing && existing.cover ? [existing.cover] : [],
-      duplicateBook: existing || null
-    };
-    openEditModal(null, prefill);
+    openEditModal(null, { mediaType: 'book', isbn, title: existing ? existing.title : '', author: existing ? existing.author : '', publisher: existing ? (existing.publisher || '') : '', totalPage: existing ? existing.totalPage : '', categories: existing ? getBookCategories(existing) : [], cover: existing ? existing.cover : '', candidateCovers: existing && existing.cover ? [existing.cover] : [], duplicateBook: existing || null });
     await queryIsbnMetadata(isbn, !existing);
   }
-
   async function queryIsbnMetadata(isbn, overwriteEmptyOnly = true) {
     const statusEl = document.getElementById('lookupStatusText');
     statusEl.textContent = `正在查詢 ISBN ${isbn} 書目資料...`;
-
-    let foundTitle = '';
-    let foundAuthor = '';
-    let foundPublisher = '';
-    let foundPages = '';
-    const foundCats = [];
-    const coverUrls = new Set();
-
+    let foundTitle = '', foundAuthor = '', foundPublisher = '', foundPages = '';
+    const foundCats = [], coverUrls = new Set();
     try {
-      const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`);
-      const gData = await gRes.json();
+      const gData = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`)).json();
       if (gData.items && gData.items.length > 0) {
         const info = gData.items[0].volumeInfo || {};
         foundTitle = info.title || '';
         foundAuthor = Array.isArray(info.authors) ? info.authors.join(', ') : '';
         foundPublisher = info.publisher || '';
         foundPages = info.pageCount || '';
-        if (Array.isArray(info.categories)) {
-          info.categories.forEach(c => foundCats.push(normalizeCategory(c)));
-        }
-        if (info.imageLinks) {
-          Object.values(info.imageLinks).forEach(u => {
-            if (u) coverUrls.add(u.replace(/^http:\/\//i, 'https://'));
-          });
-        }
+        if (Array.isArray(info.categories)) info.categories.forEach(c => foundCats.push(normalizeCategory(c)));
+        if (info.imageLinks) Object.values(info.imageLinks).forEach(u => { if (u) coverUrls.add(u.replace(/^http:\/\//i, 'https://')); });
       }
-    } catch (e) {}
-
-    try {
-      const olRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(isbn)}&jscmd=data&format=json`);
-      const olData = await olRes.json();
-      const rec = olData[`ISBN:${isbn}`];
-      if (rec) {
-        if (!foundTitle && rec.title) foundTitle = rec.title;
-        if (!foundAuthor && Array.isArray(rec.authors)) {
-          foundAuthor = rec.authors.map(a => a.name).filter(Boolean).join(', ');
-        }
-        if (!foundPublisher && Array.isArray(rec.publishers) && rec.publishers.length > 0) {
-          foundPublisher = rec.publishers[0].name || '';
-        }
-        if (!foundPages && rec.number_of_pages) foundPages = rec.number_of_pages;
-        if (rec.cover) {
-          ['large', 'medium', 'small'].forEach(sz => {
-            if (rec.cover[sz]) coverUrls.add(rec.cover[sz].replace(/^http:\/\//i, 'https://'));
-          });
-        }
-      }
-    } catch (e) {}
-
+    } catch {}
     coverUrls.add(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-L.jpg`);
-    coverUrls.add(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(isbn)}-M.jpg`);
-
-    const titleEl = document.getElementById('bookTitle');
-    const authorEl = document.getElementById('bookAuthor');
-    const pubEl = document.getElementById('bookPublisher');
-    const pagesEl = document.getElementById('bookTotalPage');
-
-    if (foundTitle && (overwriteEmptyOnly || !titleEl.value.trim())) titleEl.value = foundTitle;
-    if (foundAuthor && (overwriteEmptyOnly || !authorEl.value.trim())) authorEl.value = foundAuthor;
-    if (foundPublisher && (overwriteEmptyOnly || !pubEl.value.trim())) pubEl.value = foundPublisher;
-    if (foundPages && (overwriteEmptyOnly || !pagesEl.value.trim())) pagesEl.value = foundPages;
-
-    foundCats.filter(Boolean).forEach(cat => {
-      if (!selectedCategories.includes(cat)) selectedCategories.push(cat);
-    });
+    if (foundTitle && (overwriteEmptyOnly || !document.getElementById('bookTitle').value.trim())) document.getElementById('bookTitle').value = foundTitle;
+    if (foundAuthor && (overwriteEmptyOnly || !document.getElementById('bookAuthor').value.trim())) document.getElementById('bookAuthor').value = foundAuthor;
+    if (foundPublisher && (overwriteEmptyOnly || !document.getElementById('bookPublisher').value.trim())) document.getElementById('bookPublisher').value = foundPublisher;
+    if (foundPages && (overwriteEmptyOnly || !document.getElementById('bookTotalPage').value.trim())) document.getElementById('bookTotalPage').value = foundPages;
+    foundCats.filter(Boolean).forEach(cat => { if (!selectedCategories.includes(cat)) selectedCategories.push(cat); });
     renderCategoryChipPicker();
-
-    const list = [...new Set([...candidateCovers, ...coverUrls])];
-    const verified = [];
-    for (const url of list) {
-      if (url.startsWith('data:image')) verified.push(url);
-      else if (await checkImg(url)) verified.push(url);
-    }
-    candidateCovers = verified;
-    if (!currentCoverDataUrl && candidateCovers.length > 0) {
-      currentCoverDataUrl = candidateCovers[0];
-      updateCoverPreview();
-    }
-    renderCandidateCovers();
-
-    statusEl.textContent = (foundTitle || foundAuthor || foundPublisher)
-      ? '已帶入書目資料，你仍可隨時手動修改。'
-      : '查無此 ISBN，可點「📷 掃封面帶入」或「🖼️ 開啟相簿」自行加入。';
+    statusEl.textContent = (foundTitle || foundAuthor) ? '已帶入書目資料。' : '查無此 ISBN，可手動輸入或掃封面。';
   }
 
-  function checkImg(url) {
-    return new Promise((resolve) => {
-      const img = new Image();
-      const timer = setTimeout(() => resolve(false), 2500);
-      img.onload = () => { clearTimeout(timer); resolve(img.naturalWidth > 10 && img.naturalHeight > 10); };
-      img.onerror = () => { clearTimeout(timer); resolve(false); };
-      img.src = url;
-    });
-  }
-
-  // ====== 編輯表單欄位連動 ======
+  // ====== 編輯表單 ======
   function onMediaTypeChange() {
     const mType = document.getElementById('itemMediaType').value;
-    const isBook = mType === 'book';
-    const isMovie = mType === 'movie';
-    const isEpMedia = mType === 'anime' || mType === 'series';
-
-    document.getElementById('titleFieldLabel').textContent =
-      isBook ? '書名 *' : (isMovie ? '電影名稱 *' : '作品名稱 *');
-    document.getElementById('creatorFieldLabel').textContent =
-      isBook ? '作者' : (isMovie ? '導演' : '作者／製作團隊');
-    document.getElementById('publisherFieldLabel').textContent =
-      isBook ? '出版社' : (isMovie ? '發行商' : '製作／串流平台');
-
+    const isBook = mType === 'book', isMovie = mType === 'movie', isEpMedia = mType === 'anime' || mType === 'series';
+    document.getElementById('titleFieldLabel').textContent = isBook ? '書名 *' : (isMovie ? '電影名稱 *' : '作品名稱 *');
+    document.getElementById('creatorFieldLabel').textContent = isBook ? '作者' : (isMovie ? '導演' : '作者／製作團隊');
+    document.getElementById('publisherFieldLabel').textContent = isBook ? '出版社' : (isMovie ? '發行商' : '製作／串流平台');
     document.getElementById('bookPagesRow').style.display = isBook ? 'grid' : 'none';
     document.getElementById('bookAcquisitionPanel').style.display = isBook ? 'block' : 'none';
     document.getElementById('isbnFieldRow').style.display = isBook ? 'block' : 'none';
-    document.getElementById('platformQuickLinks').style.display =
-      (isBook && document.getElementById('bookTitle').value.trim()) ? 'block' : 'none';
-
+    document.getElementById('platformQuickLinks').style.display = (isBook && document.getElementById('bookTitle').value.trim()) ? 'block' : 'none';
     document.getElementById('moviePanel').style.display = isMovie ? 'block' : 'none';
     document.getElementById('episodeProgressRow').style.display = isEpMedia ? 'grid' : 'none';
-
     onBookAcquisitionChange();
     onMovieVenueChange();
   }
-
   function onBookAcquisitionChange() {
-    const acq = document.getElementById('bookAcquisition').value;
-    const isBought = acq !== 'borrowed';
+    const isBought = document.getElementById('bookAcquisition').value !== 'borrowed';
     document.getElementById('borrowSourceRow').style.display = isBought ? 'none' : 'block';
     document.getElementById('bookPriceRow').style.display = isBought ? 'block' : 'none';
     document.getElementById('bookPurchaseDateRow').style.display = isBought ? 'grid' : 'none';
     document.getElementById('bookEditionRow').style.display = isBought ? 'block' : 'none';
   }
-
   function onMovieVenueChange() {
-    const venue = document.getElementById('movieVenueType').value;
-    document.getElementById('theaterDetailFields').style.display =
-      venue === 'theater' ? 'block' : 'none';
+    document.getElementById('theaterDetailFields').style.display = document.getElementById('movieVenueType').value === 'theater' ? 'block' : 'none';
   }
 
   function openEditModal(bookId = null, prefill = {}) {
     updateDatalists();
     const isEdit = Boolean(bookId);
     const book = isEdit ? allBooks.find(b => b.id === bookId) : prefill;
-    const mType = getMediaType(book);
     const today = new Date().toISOString().slice(0, 10);
 
     document.getElementById('editModalTitle').textContent = isEdit ? '編輯收藏紀錄' : '新增收藏紀錄';
     document.getElementById('bookId').value = book.id || '';
-    document.getElementById('itemMediaType').value = mType;
+    document.getElementById('itemMediaType').value = getMediaType(book);
     document.getElementById('bookTitle').value = book.title || '';
     document.getElementById('bookAuthor').value = book.author || '';
     document.getElementById('bookPublisher').value = book.publisher || '';
@@ -2250,8 +2350,6 @@
     document.getElementById('bookVolume').value = book.volume || '';
     document.getElementById('bookStatus').value = book.status || 'finished';
     document.getElementById('bookDate').value = book.date || today;
-
-    // 書籍欄位
     document.getElementById('bookCurrentPage').value = book.currentPage || '';
     document.getElementById('bookTotalPage').value = book.totalPage || '';
     document.getElementById('bookAcquisition').value = book.acquisition || 'bought';
@@ -2261,23 +2359,16 @@
     document.getElementById('bookEdition').value = book.bookEdition || '';
     document.getElementById('bookFirstEdition').value = book.bookFirstEdition || '';
     document.getElementById('bookIsbn').value = book.isbn || '';
-
-    // 電影欄位
     document.getElementById('movieDuration').value = book.movieDuration || '';
     document.getElementById('movieVenueType').value = book.movieVenueType || 'theater';
     document.getElementById('movieTheaterName').value = book.movieTheaterName || '';
     document.getElementById('movieCost').value = book.movieCost ?? '';
     document.getElementById('moviePurchaseDate').value = book.moviePurchaseDate || book.purchaseDate || book.date || today;
-
-    // 特典與照片（跨媒體）
     document.getElementById('itemPerks').value = getItemPerksText(book);
     currentPerkPhotoDataUrl = getItemPerkPhoto(book);
     updatePerkPhotoPreview();
-
-    // 動漫／影集欄位
     document.getElementById('currentEpisode').value = book.currentEpisode || '';
     document.getElementById('totalEpisode').value = book.totalEpisode || '';
-
     document.getElementById('bookReview').value = book.review || '';
     document.getElementById('newCategoryInput').value = '';
     document.getElementById('lookupStatusText').textContent = '';
@@ -2286,257 +2377,106 @@
     if (!isEdit && prefill.duplicateBook) {
       const dup = prefill.duplicateBook;
       dupBox.style.display = 'block';
-      document.getElementById('duplicateBookSummary').textContent =
-        `《${dup.title}》（${dup.author || '未知作者'}）｜閱讀日期：${dup.date || '未填'}｜${'★'.repeat(dup.rating || 0)}`;
-      document.getElementById('openExistingBookBtn').onclick = () => {
-        closeModal('editModal');
-        openDetailModal(dup.id);
-      };
-    } else {
-      dupBox.style.display = 'none';
-    }
+      document.getElementById('duplicateBookSummary').textContent = `《${dup.title}》｜日期：${dup.date || '未填'}`;
+      document.getElementById('openExistingBookBtn').onclick = () => { closeModal('editModal'); openDetailModal(dup.id); };
+    } else dupBox.style.display = 'none';
 
     selectedCategories = getBookCategories(book);
     renderCategoryChipPicker();
-
     currentCoverDataUrl = book.cover || '';
     updateCoverPreview();
     candidateCovers = prefill.candidateCovers || [];
     renderCandidateCovers();
-
     setRating(book.rating || 5);
     document.getElementById('deleteBookBtn').style.display = isEdit ? 'block' : 'none';
-
-    const q = encodeURIComponent(book.title || book.isbn || '');
-    if (q) {
-      document.getElementById('editPlatformBtns').innerHTML = `
-        <a class="platform-chip" target="_blank" rel="noopener" href="https://search.books.com.tw/search/query/key/${q}">博客來</a>
-        <a class="platform-chip" target="_blank" rel="noopener" href="https://readmoo.com/search/keyword?q=${q}">Readmoo 讀墨</a>
-        <a class="platform-chip" target="_blank" rel="noopener" href="https://www.kobo.com/tw/zh/search?query=${q}">樂天 Kobo</a>
-      `;
-    }
-
     onMediaTypeChange();
     document.getElementById('editModal').classList.add('open');
   }
 
   function renderCategoryChipPicker() {
-    const picker = document.getElementById('categoryChipPicker');
     const pool = [...new Set([...getAllNormalizedCategories(), ...selectedCategories])];
-    picker.innerHTML = pool.map(cat => {
-      const active = selectedCategories.includes(cat);
-      return `<div class="tag-chip ${active ? 'selected' : ''}" onclick="toggleCategoryChip('${escapeHtml(cat)}')">${escapeHtml(cat)}</div>`;
-    }).join('');
+    document.getElementById('categoryChipPicker').innerHTML = pool.map(cat => `<div class="tag-chip ${selectedCategories.includes(cat) ? 'selected' : ''}" onclick="toggleCategoryChip('${escapeHtml(cat)}')">${escapeHtml(cat)}</div>`).join('');
   }
-
   function toggleCategoryChip(cat) {
     const norm = normalizeCategory(cat);
-    if (selectedCategories.includes(norm)) selectedCategories = selectedCategories.filter(c => c !== norm);
-    else selectedCategories.push(norm);
+    selectedCategories = selectedCategories.includes(norm) ? selectedCategories.filter(c => c !== norm) : [...selectedCategories, norm];
     renderCategoryChipPicker();
   }
-
   function addCustomCategoryTag() {
-    const input = document.getElementById('newCategoryInput');
-    const norm = normalizeCategory(input.value);
+    const input = document.getElementById('newCategoryInput'), norm = normalizeCategory(input.value);
     if (!norm) return;
     if (!selectedCategories.includes(norm)) selectedCategories.push(norm);
-    input.value = '';
-    renderCategoryChipPicker();
+    input.value = ''; renderCategoryChipPicker();
   }
-
   function renderCandidateCovers() {
     const box = document.getElementById('candidateCoversBox');
-    const list = document.getElementById('candidateCoversList');
-    if (!candidateCovers || candidateCovers.length === 0) {
-      box.style.display = 'none';
-      return;
-    }
+    if (!candidateCovers || candidateCovers.length === 0) { box.style.display = 'none'; return; }
     box.style.display = 'block';
-    list.innerHTML = candidateCovers.map((url, idx) => `
-      <div class="candidate-item ${currentCoverDataUrl === url ? 'active' : ''}" onclick="selectCandidateCover(${idx})">
-        <img src="${url}" />
-      </div>
-    `).join('');
-  }
-
-  function selectCandidateCover(idx) {
-    currentCoverDataUrl = candidateCovers[idx];
-    updateCoverPreview();
-    renderCandidateCovers();
+    document.getElementById('candidateCoversList').innerHTML = candidateCovers.map((url, idx) => `<div class="candidate-item ${currentCoverDataUrl === url ? 'active' : ''}" onclick="currentCoverDataUrl=candidateCovers[${idx}];updateCoverPreview();renderCandidateCovers();"><img src="${url}" /></div>`).join('');
   }
 
   // ====== 裁切器 ======
-  let cropImg = new Image();
-  let cropBox = { x: 40, y: 30, w: 140, h: 210 };
-  let draggingMode = null;
-  let dragStart = { x: 0, y: 0 };
-
+  let cropImg = new Image(), cropBox = { x: 40, y: 30, w: 140, h: 210 }, draggingMode = null, dragStart = { x: 0, y: 0 };
   function openCropModal() {
     const canvas = document.getElementById('cropCanvas');
-    const maxW = Math.min(window.innerWidth - 64, 520);
-    const maxH = Math.min(window.innerHeight * 0.5, 420);
-    const scale = Math.min(maxW / cropImg.width, maxH / cropImg.height, 1);
-
-    canvas.width = Math.round(cropImg.width * scale);
-    canvas.height = Math.round(cropImg.height * scale);
-
-    let bw = Math.round(canvas.width * 0.65);
-    let bh = Math.round(bw * 1.5);
-    if (bh > canvas.height * 0.85) {
-      bh = Math.round(canvas.height * 0.85);
-      bw = Math.round(bh / 1.5);
-    }
-    cropBox = {
-      x: Math.round((canvas.width - bw) / 2),
-      y: Math.round((canvas.height - bh) / 2),
-      w: bw,
-      h: bh
-    };
-
-    drawCropCanvas();
-    document.getElementById('cropModal').classList.add('open');
+    const scale = Math.min(Math.min(window.innerWidth - 64, 520) / cropImg.width, Math.min(window.innerHeight * 0.5, 420) / cropImg.height, 1);
+    canvas.width = Math.round(cropImg.width * scale); canvas.height = Math.round(cropImg.height * scale);
+    let bw = Math.round(canvas.width * 0.65), bh = Math.round(bw * 1.5);
+    if (bh > canvas.height * 0.85) { bh = Math.round(canvas.height * 0.85); bw = Math.round(bh / 1.5); }
+    cropBox = { x: Math.round((canvas.width - bw) / 2), y: Math.round((canvas.height - bh) / 2), w: bw, h: bh };
+    drawCropCanvas(); document.getElementById('cropModal').classList.add('open');
   }
-
   function drawCropCanvas() {
-    const canvas = document.getElementById('cropCanvas');
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(cropImg, 0, 0, canvas.width, canvas.height);
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
-    ctx.fillRect(0, 0, canvas.width, cropBox.y);
-    ctx.fillRect(0, cropBox.y + cropBox.h, canvas.width, canvas.height - (cropBox.y + cropBox.h));
-    ctx.fillRect(0, cropBox.y, cropBox.x, cropBox.h);
-    ctx.fillRect(cropBox.x + cropBox.w, cropBox.y, canvas.width - (cropBox.x + cropBox.w), cropBox.h);
-
-    ctx.strokeStyle = '#34d399';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
-
-    ctx.fillStyle = '#34d399';
-    ctx.fillRect(cropBox.x + cropBox.w - 14, cropBox.y + cropBox.h - 14, 14, 14);
+    const canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(cropImg, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(0, 0, canvas.width, cropBox.y); ctx.fillRect(0, cropBox.y + cropBox.h, canvas.width, canvas.height - (cropBox.y + cropBox.h));
+    ctx.fillRect(0, cropBox.y, cropBox.x, cropBox.h); ctx.fillRect(cropBox.x + cropBox.w, cropBox.y, canvas.width - (cropBox.x + cropBox.w), cropBox.h);
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+    ctx.fillStyle = '#34d399'; ctx.fillRect(cropBox.x + cropBox.w - 14, cropBox.y + cropBox.h - 14, 14, 14);
   }
-
   (function bindCropEvents() {
     const canvas = document.getElementById('cropCanvas');
-    const getPos = (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const pt = e.touches ? e.touches[0] : e;
-      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
-    };
-
+    const getPos = (e) => { const r = canvas.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
     const onDown = (e) => {
       const p = getPos(e);
-      if (
-        p.x >= cropBox.x + cropBox.w - 24 && p.x <= cropBox.x + cropBox.w + 10 &&
-        p.y >= cropBox.y + cropBox.h - 24 && p.y <= cropBox.y + cropBox.h + 10
-      ) {
-        draggingMode = 'resize';
-      } else if (
-        p.x >= cropBox.x && p.x <= cropBox.x + cropBox.w &&
-        p.y >= cropBox.y && p.y <= cropBox.y + cropBox.h
-      ) {
-        draggingMode = 'move';
-      } else {
-        draggingMode = null;
-      }
+      draggingMode = (p.x >= cropBox.x + cropBox.w - 24 && p.y >= cropBox.y + cropBox.h - 24) ? 'resize' : (p.x >= cropBox.x && p.x <= cropBox.x + cropBox.w && p.y >= cropBox.y && p.y <= cropBox.y + cropBox.h ? 'move' : null);
       dragStart = p;
     };
-
     const onMove = (e) => {
-      if (!draggingMode) return;
-      e.preventDefault();
-      const p = getPos(e);
-      const dx = p.x - dragStart.x;
-      const dy = p.y - dragStart.y;
-      const canvas = document.getElementById('cropCanvas');
-
-      if (draggingMode === 'move') {
-        cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx));
-        cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy));
-      } else if (draggingMode === 'resize') {
-        cropBox.w = Math.max(50, Math.min(canvas.width - cropBox.x, cropBox.w + dx));
-        cropBox.h = Math.max(60, Math.min(canvas.height - cropBox.y, cropBox.h + dy));
-      }
-      dragStart = p;
-      drawCropCanvas();
+      if (!draggingMode) return; e.preventDefault();
+      const p = getPos(e), dx = p.x - dragStart.x, dy = p.y - dragStart.y;
+      if (draggingMode === 'move') { cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx)); cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy)); }
+      else { cropBox.w = Math.max(50, Math.min(canvas.width - cropBox.x, cropBox.w + dx)); cropBox.h = Math.max(60, Math.min(canvas.height - cropBox.y, cropBox.h + dy)); }
+      dragStart = p; drawCropCanvas();
     };
-
-    const onUp = () => { draggingMode = null; };
-
-    canvas.addEventListener('mousedown', onDown);
-    canvas.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-    canvas.addEventListener('touchstart', onDown, { passive: false });
-    canvas.addEventListener('touchmove', onMove, { passive: false });
-    window.addEventListener('touchend', onUp);
+    canvas.addEventListener('mousedown', onDown); canvas.addEventListener('mousemove', onMove); window.addEventListener('mouseup', () => draggingMode = null);
+    canvas.addEventListener('touchstart', onDown, { passive: false }); canvas.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', () => draggingMode = null);
   })();
-
   function applyCrop() {
-    const canvas = document.getElementById('cropCanvas');
-    const ratioX = cropImg.width / canvas.width;
-    const ratioY = cropImg.height / canvas.height;
-    const sx = cropBox.x * ratioX;
-    const sy = cropBox.y * ratioY;
-    const sw = cropBox.w * ratioX;
-    const sh = cropBox.h * ratioY;
-
-    const outCanvas = document.createElement('canvas');
-    const targetW = Math.min(420, sw);
-    const targetH = Math.round(targetW * (sh / sw));
-    outCanvas.width = targetW;
-    outCanvas.height = targetH;
-
-    const ctx = outCanvas.getContext('2d');
-    ctx.drawImage(cropImg, sx, sy, sw, sh, 0, 0, targetW, targetH);
-    currentCoverDataUrl = outCanvas.toDataURL('image/jpeg', 0.82);
-    updateCoverPreview();
-    closeModal('cropModal');
+    const canvas = document.getElementById('cropCanvas'), rx = cropImg.width / canvas.width, ry = cropImg.height / canvas.height;
+    const out = document.createElement('canvas'), tw = Math.min(420, cropBox.w * rx), th = Math.round(tw * ((cropBox.h * ry) / (cropBox.w * rx)));
+    out.width = tw; out.height = th;
+    out.getContext('2d').drawImage(cropImg, cropBox.x * rx, cropBox.y * ry, cropBox.w * rx, cropBox.h * ry, 0, 0, tw, th);
+    currentCoverDataUrl = out.toDataURL('image/jpeg', 0.82);
+    updateCoverPreview(); closeModal('cropModal');
   }
 
   function updateDatalists() {
-    const seriesSet = [...new Set(allBooks.map(b => b.series).filter(Boolean))];
-    document.getElementById('seriesSuggestions').innerHTML =
-      seriesSet.map(s => `<option value="${escapeHtml(s)}">`).join('');
-    document.getElementById('categorySuggestions').innerHTML =
-      getAllNormalizedCategories().map(c => `<option value="${escapeHtml(c)}">`).join('');
-    const pubSet = [...new Set(allBooks.map(b => b.publisher).filter(Boolean))];
-    document.getElementById('publisherSuggestions').innerHTML =
-      pubSet.map(p => `<option value="${escapeHtml(p)}">`).join('');
-    const theaterSet = [...new Set(allBooks.map(b => b.movieTheaterName).filter(Boolean))];
-    document.getElementById('theaterSuggestions').innerHTML =
-      theaterSet.map(t => `<option value="${escapeHtml(t)}">`).join('');
+    document.getElementById('seriesSuggestions').innerHTML = [...new Set(allBooks.map(b => b.series).filter(Boolean))].map(s => `<option value="${escapeHtml(s)}">`).join('');
+    document.getElementById('categorySuggestions').innerHTML = getAllNormalizedCategories().map(c => `<option value="${escapeHtml(c)}">`).join('');
+    document.getElementById('publisherSuggestions').innerHTML = [...new Set(allBooks.map(b => b.publisher).filter(Boolean))].map(p => `<option value="${escapeHtml(p)}">`).join('');
+    document.getElementById('theaterSuggestions').innerHTML = [...new Set(allBooks.map(b => b.movieTheaterName).filter(Boolean))].map(t => `<option value="${escapeHtml(t)}">`).join('');
   }
-
   function updateCoverPreview() {
-    const img = document.getElementById('editCoverPreview');
-    const ph = document.getElementById('editCoverPlaceholder');
-    if (currentCoverDataUrl) {
-      img.src = currentCoverDataUrl;
-      img.style.display = 'block';
-      ph.style.display = 'none';
-    } else {
-      img.style.display = 'none';
-      ph.style.display = 'block';
-    }
+    const img = document.getElementById('editCoverPreview'), ph = document.getElementById('editCoverPlaceholder');
+    if (currentCoverDataUrl) { img.src = currentCoverDataUrl; img.style.display = 'block'; ph.style.display = 'none'; }
+    else { img.style.display = 'none'; ph.style.display = 'block'; }
   }
-
-  document.getElementById('starPicker').addEventListener('click', (e) => {
-    if (e.target.dataset.val) setRating(Number(e.target.dataset.val));
-  });
-
-  function setRating(val) {
-    currentRating = val;
-    document.querySelectorAll('#starPicker span').forEach(el => {
-      el.classList.toggle('active', Number(el.dataset.val) <= val);
-    });
-  }
-
+  document.getElementById('starPicker').addEventListener('click', (e) => { if (e.target.dataset.val) setRating(Number(e.target.dataset.val)); });
+  function setRating(val) { currentRating = val; document.querySelectorAll('#starPicker span').forEach(el => el.classList.toggle('active', Number(el.dataset.val) <= val)); }
   function togglePageFields() {
-    const mType = document.getElementById('itemMediaType').value;
-    const status = document.getElementById('bookStatus').value;
-    if (mType === 'book' && status === 'finished') {
+    if (document.getElementById('itemMediaType').value === 'book' && document.getElementById('bookStatus').value === 'finished') {
       const total = Number(document.getElementById('bookTotalPage').value);
       if (total > 0) document.getElementById('bookCurrentPage').value = total;
     }
@@ -2545,10 +2485,8 @@
   async function saveBook() {
     const title = document.getElementById('bookTitle').value.trim();
     if (!title) return alert('請輸入名稱');
-
     const pendingCat = normalizeCategory(document.getElementById('newCategoryInput').value);
     if (pendingCat && !selectedCategories.includes(pendingCat)) selectedCategories.push(pendingCat);
-
     const finalCats = [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))];
     if (finalCats.length === 0) finalCats.push('未分類');
 
@@ -2560,22 +2498,16 @@
 
     const bookPurchaseDate = document.getElementById('bookPurchaseDate').value;
     const moviePurchaseDate = document.getElementById('moviePurchaseDate').value;
-    const resolvedPurchaseDate = mType === 'book' ? bookPurchaseDate : (mType === 'movie' ? moviePurchaseDate : '');
-
     const item = {
       id: document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      mediaType: mType,
-      title,
+      mediaType: mType, title,
       author: document.getElementById('bookAuthor').value.trim(),
       publisher: document.getElementById('bookPublisher').value.trim(),
       series: document.getElementById('bookSeries').value.trim(),
       volume: Number(document.getElementById('bookVolume').value) || null,
-      status,
-      date: document.getElementById('bookDate').value,
-      purchaseDate: resolvedPurchaseDate,
-      // 書籍
-      currentPage,
-      totalPage,
+      status, date: document.getElementById('bookDate').value,
+      purchaseDate: mType === 'book' ? bookPurchaseDate : (mType === 'movie' ? moviePurchaseDate : ''),
+      currentPage, totalPage,
       acquisition: document.getElementById('bookAcquisition').value,
       bookBorrowSource: document.getElementById('bookBorrowSource').value.trim(),
       bookPrice: document.getElementById('bookPrice').value !== '' ? Number(document.getElementById('bookPrice').value) : null,
@@ -2583,163 +2515,81 @@
       bookEdition: document.getElementById('bookEdition').value,
       bookFirstEdition: document.getElementById('bookFirstEdition').value,
       isbn: document.getElementById('bookIsbn').value.trim(),
-      // 電影
       movieDuration: Number(document.getElementById('movieDuration').value) || null,
       movieVenueType: document.getElementById('movieVenueType').value,
       movieTheaterName: document.getElementById('movieTheaterName').value.trim(),
       movieCost: document.getElementById('movieCost').value !== '' ? Number(document.getElementById('movieCost').value) : null,
       moviePurchaseDate,
-      // 特典（跨媒體）
       perks: document.getElementById('itemPerks').value.trim(),
       perkPhoto: currentPerkPhotoDataUrl,
-      // 動漫／影集
       currentEpisode: Number(document.getElementById('currentEpisode').value) || 0,
       totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
-      // 共用
-      categories: finalCats,
-      category: finalCats[0],
-      rating: currentRating,
-      review: document.getElementById('bookReview').value.trim(),
-      cover: currentCoverDataUrl,
-      updatedAt: new Date().toISOString()
+      categories: finalCats, category: finalCats[0],
+      rating: currentRating, review: document.getElementById('bookReview').value.trim(),
+      cover: currentCoverDataUrl, updatedAt: new Date().toISOString()
     };
-
-    await putBook(item);
-    await loadAllBooks();
-    closeModal('editModal');
-    renderMediaFilterBar();
-    renderTabs();
-    renderShelf();
+    await putBook(item); await loadAllBooks(); closeModal('editModal');
+    renderMediaFilterBar(); renderTabs(); renderShelf();
   }
 
   async function deleteCurrentBook() {
-    const id = document.getElementById('bookId').value;
-    if (!id) return;
-    if (!confirm('確定要刪除這筆紀錄嗎？')) return;
-    await removeBook(id);
-    await loadAllBooks();
-    closeModal('editModal');
-    renderMediaFilterBar();
-    renderTabs();
-    renderShelf();
+    const id = document.getElementById('bookId').value; if (!id || !confirm('確定要刪除這筆紀錄嗎？')) return;
+    await removeBook(id); await loadAllBooks(); closeModal('editModal');
+    renderMediaFilterBar(); renderTabs(); renderShelf();
   }
 
-  // ====== 年度金選分享卡 ======
+  // ====== 分享卡與備份 ======
   function openShareModal() {
     const years = [...new Set(allBooks.map(b => (b.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
     if (!years.includes('2026')) years.unshift('2026');
-    document.getElementById('shareYearFilter').innerHTML =
-      `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
+    document.getElementById('shareYearFilter').innerHTML = `<option value="ALL">全部年份</option>` + years.map(y => `<option value="${y}">${y} 年</option>`).join('');
     document.getElementById('shareMediaFilter').value = 'ALL';
-    renderSharePreview();
-    document.getElementById('shareModal').classList.add('open');
+    renderSharePreview(); document.getElementById('shareModal').classList.add('open');
   }
-
   function renderSharePreview() {
-    const y = document.getElementById('shareYearFilter').value;
-    const m = document.getElementById('shareMediaFilter').value;
-
-    document.getElementById('shareCardHeading').textContent =
-      `🏆 ${y === 'ALL' ? '我的精選清單' : `${y} 我的年度金選清單`}`;
-    document.getElementById('shareCardSub').textContent =
-      m === 'ALL' ? '私人閱讀與影音收藏精選' : `${MEDIA_LABELS[m]}精選`;
-
-    const picks = allBooks
-      .filter(b => (y === 'ALL' || (b.date || '').startsWith(y)))
-      .filter(b => (m === 'ALL' || getMediaType(b) === m))
-      .sort((a, b) => (b.rating || 0) - (a.rating || 0))
-      .slice(0, 6);
-
-    const listEl = document.getElementById('shareBooksList');
-    if (picks.length === 0) {
-      listEl.innerHTML = `<div style="font-size:13px; opacity:0.8; padding:12px 0;">此篩選條件下尚無紀錄</div>`;
-      return;
-    }
-
-    listEl.innerHTML = picks.map(b => `
-      <div class="share-book-row">
-        ${b.cover ? `<img src="${b.cover}" />` : ''}
-        <div style="flex:1;">
-          <div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div>
-          <div style="font-size:11px; opacity:0.85;">${escapeHtml(MEDIA_LABELS[getMediaType(b)])}${b.author ? ` · ${escapeHtml(b.author)}` : ''} ・ ${'★'.repeat(b.rating || 0)}</div>
-          ${b.review ? `<div style="font-size:12px; margin-top:4px; opacity:0.95;">「${escapeHtml(b.review)}」</div>` : ''}
-        </div>
-      </div>
-    `).join('');
+    const y = document.getElementById('shareYearFilter').value, m = document.getElementById('shareMediaFilter').value;
+    document.getElementById('shareCardHeading').textContent = `🏆 ${y === 'ALL' ? '我的精選清單' : `${y} 我的年度金選清單`}`;
+    document.getElementById('shareCardSub').textContent = m === 'ALL' ? '私人閱讀與影音收藏精選' : `${MEDIA_LABELS[m]}精選`;
+    const picks = allBooks.filter(b => (y === 'ALL' || (b.date || '').startsWith(y)) && (m === 'ALL' || getMediaType(b) === m)).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 6);
+    document.getElementById('shareBooksList').innerHTML = picks.length === 0 ? `<div style="font-size:13px; opacity:0.8;">此條件下尚無紀錄</div>` : picks.map(b => `
+      <div class="share-book-row">${b.cover ? `<img src="${b.cover}" />` : ''}<div style="flex:1;"><div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div><div style="font-size:11px; opacity:0.85;">${escapeHtml(MEDIA_LABELS[getMediaType(b)])}${b.author ? ` · ${escapeHtml(b.author)}` : ''} ・ ${'★'.repeat(b.rating || 0)}</div></div></div>`).join('');
   }
-
   async function exportShareImage() {
-    const target = document.getElementById('shareCardCapture');
-    const canvas = await html2canvas(target, { scale: 2, useCORS: true, backgroundColor: '#162e27' });
+    const canvas = await html2canvas(document.getElementById('shareCardCapture'), { scale: 2, useCORS: true, backgroundColor: '#162e27' });
     canvas.toBlob(async (blob) => {
       const file = new File([blob], 'my-collection-list.png', { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], title: '我的年度金選清單' });
-      } else {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'my-collection-list.png';
-        a.click();
-      }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: '我的年度金選清單' });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'my-collection-list.png'; a.click(); }
     });
   }
-
-  // ====== 備份與無痛搬家 ======
-  function openBackupModal() {
-    document.getElementById('backupModal').classList.add('open');
-  }
-
   function exportBackupJson() {
-    const payload = {
-      schemaVersion: '2.1',
-      exportedAt: new Date().toISOString(),
-      app: 'PersonalMediaAndBookVault',
-      items: allBooks,
-      books: allBooks
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `vault-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
+    const blob = new Blob([JSON.stringify({ schemaVersion: '2.2', exportedAt: new Date().toISOString(), items: allBooks, books: allBooks }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `vault-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
   }
-
   function importBackupJson(e) {
-    const file = e.target.files[0];
-    if (!file) return;
+    const file = e.target.files[0]; if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
       try {
         const data = JSON.parse(ev.target.result);
         const list = Array.isArray(data) ? data : (data.items || data.books);
-        if (!Array.isArray(list)) throw new Error('格式不符');
+        if (!Array.isArray(list)) throw new Error();
         for (const item of list) {
-          if (item && item.title) {
-            item.id = item.id || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-            item.mediaType = getMediaType(item);
-            await putBook(item);
-          }
+          if (item && item.title) { item.id = item.id || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; item.mediaType = getMediaType(item); await putBook(item); }
         }
-        await loadAllBooks();
-        renderMediaFilterBar();
-        renderTabs();
-        renderShelf();
-        closeModal('backupModal');
+        await loadAllBooks(); renderMediaFilterBar(); renderTabs(); renderShelf(); closeModal('settingsModal');
         alert(`成功匯入 ${list.length} 筆紀錄！`);
-      } catch (err) {
-        alert('備份檔格式錯誤，請確認選擇的是正確的 .json 備份檔。');
-      }
+      } catch { alert('備份檔格式錯誤。'); }
     };
     reader.readAsText(file);
   }
-
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   (async function start() {
+    applyPreferences();
+    document.getElementById('viewBtnLarge').classList.toggle('active', currentViewMode === 'large');
+    document.getElementById('viewBtnSmall').classList.toggle('active', currentViewMode === 'small');
+    document.getElementById('viewBtnList').classList.toggle('active', currentViewMode === 'list');
     await initDB();
     await loadAllBooks();
     renderMediaFilterBar();
