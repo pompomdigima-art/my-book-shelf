@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>閱讀與影音收藏庫</title>
+  <title>閱讀與影音收藏庫 v2.7</title>
   <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -174,14 +174,12 @@
     .edit-trigger-btn { background: var(--accent-soft); color: var(--accent); border: none; border-radius: 999px; padding: 6px 12px; font-size: calc(12px * var(--font-scale)); font-weight: 700; cursor: pointer; white-space: nowrap; }
     .edit-trigger-btn.subtle { background: var(--pill-bg); color: var(--text); }
 
-    /* 全螢幕燈箱 */
     .lightbox { display: none; position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.92); align-items: center; justify-content: center; flex-direction: column; padding: 20px; }
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 100%; max-height: 82vh; object-fit: contain; border-radius: 8px; }
     .lightbox-cap { color: #fff; font-size: 13px; margin-top: 10px; text-align: center; opacity: 0.9; }
     .lightbox-close { position: absolute; top: 16px; right: 16px; background: rgba(255,255,255,0.18); color: #fff; border: none; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; cursor: pointer; }
 
-    /* 詳情頁與同系列縮圖快捷列 */
     .detail-hero { display: flex; gap: 14px; margin-bottom: 14px; }
     .detail-cover { width: 112px; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: var(--pill-bg); border: 1px solid var(--border); flex-shrink: 0; }
     .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
@@ -201,7 +199,6 @@
     .detail-info-card .k { font-size: calc(11px * var(--font-scale)); color: var(--sub); margin-bottom: 2px; }
     .detail-info-card .v { font-size: calc(13px * var(--font-scale)); font-weight: 600; word-break: break-word; }
 
-    /* 特典與海報完整不裁切 */
     .detail-perks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
     .detail-perk-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .detail-perk-img-wrap { width: 100%; height: 150px; border-radius: 8px; background: var(--pill-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; }
@@ -214,7 +211,6 @@
     .detail-review-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-size: calc(14px * var(--font-scale)); line-height: 1.65; white-space: pre-wrap; min-height: 60px; }
     .detail-review-empty { color: var(--sub); font-style: italic; }
 
-    /* 同系列其他集數縮圖快捷列 */
     .series-quick-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
     .series-quick-item { width: 68px; flex-shrink: 0; cursor: pointer; text-align: center; border-radius: 8px; padding: 3px; border: 2px solid transparent; transition: transform 0.12s ease; }
     .series-quick-item:active { transform: scale(0.96); }
@@ -224,7 +220,6 @@
     .series-quick-label { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
     .series-quick-item.current .series-quick-label { color: var(--accent); font-weight: 700; }
 
-    /* 編輯表單中的多筆特典 */
     .perk-edit-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
     .perk-edit-row { display: flex; gap: 8px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
     .perk-edit-thumb { width: 48px; height: 48px; border-radius: 6px; background: var(--pill-bg); flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; border: 1px dashed var(--border); }
@@ -301,7 +296,6 @@
     .budget-bar-fill.near { background: var(--warn); }
     .budget-bar-fill.over { background: var(--danger); }
 
-    /* 特典牆完整不裁切 */
     .perk-wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
     .perk-wall-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: pointer; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
     .perk-wall-img-box { width: 100%; height: 165px; border-radius: 8px; background: var(--pill-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 24px; }
@@ -317,51 +311,51 @@
 
 <header>
   <div class="header-top">
-    <button type="button" class="brand-btn" onclick="openDashboardModal()" title="回首頁與個人總覽">
+    <button type="button" class="brand-btn" data-action="open-dashboard" title="回首頁與個人總覽">
       <span id="headerIcon">📚</span>
       <span id="headerTitleText">閱讀與影音收藏庫</span>
     </button>
     <div class="icon-btns">
-      <button type="button" class="icon-btn" onclick="toggleSearch()" id="searchBtn" title="搜尋">🔍</button>
+      <button type="button" class="icon-btn" data-action="toggle-search" id="searchBtn" title="搜尋">🔍</button>
       <div class="desktop-only-btns">
-        <button type="button" class="icon-btn" onclick="pickRandomItem()" id="randomBtn" title="隨機抽一筆">🎲</button>
-        <button type="button" class="icon-btn" onclick="openStatsModal()" id="statsBtn">📊 統計</button>
-        <button type="button" class="icon-btn" onclick="openShareModal()" id="shareBtn">🏆 分享</button>
-        <button type="button" class="icon-btn" onclick="openSettingsModal()" id="settingsBtn">⚙️</button>
+        <button type="button" class="icon-btn" data-action="random-item" id="randomBtn" title="隨機抽一筆">🎲</button>
+        <button type="button" class="icon-btn" data-action="open-stats" id="statsBtn">📊 統計</button>
+        <button type="button" class="icon-btn" data-action="open-share" id="shareBtn">🏆 分享</button>
+        <button type="button" class="icon-btn" data-action="open-settings" id="settingsBtn">⚙️</button>
       </div>
       <div class="mobile-more-wrap">
-        <button type="button" class="icon-btn" onclick="toggleMoreMenu(event)" id="moreMenuBtn" aria-label="更多">⋯</button>
+        <button type="button" class="icon-btn" data-action="toggle-more" id="moreMenuBtn" aria-label="更多">⋯</button>
         <div class="more-popover" id="morePopover">
-          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); pickRandomItem();" id="mRandomBtn">🎲 隨機</button>
-          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openStatsModal();" id="mStatsBtn">📊 統計</button>
-          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openShareModal();" id="mShareBtn">🏆 分享</button>
-          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openSettingsModal();" id="mSettingsBtn">⚙️ 設定</button>
+          <button type="button" class="more-item-btn" data-action="more-random" id="mRandomBtn">🎲 隨機</button>
+          <button type="button" class="more-item-btn" data-action="more-stats" id="mStatsBtn">📊 統計</button>
+          <button type="button" class="more-item-btn" data-action="more-share" id="mShareBtn">🏆 分享</button>
+          <button type="button" class="more-item-btn" data-action="more-settings" id="mSettingsBtn">⚙️ 設定</button>
         </div>
       </div>
     </div>
   </div>
   <div class="search-bar" id="searchBar">
-    <input type="search" id="searchInput" oninput="currentPageNum = 1; renderShelf();" />
-    <button type="button" class="icon-btn" onclick="clearSearchInput()" title="清除搜尋">✕</button>
+    <input type="search" id="searchInput" />
+    <button type="button" class="icon-btn" data-action="clear-search" title="清除搜尋">✕</button>
   </div>
   <div class="controls-row">
     <div class="media-bar" id="mediaFilterBar"></div>
-    <div class="dino-lane-wrap" id="dinoLaneWrap" onclick="syncAutoLocationWeather(true)" title="點擊重抓自動定位即時天氣">
+    <div class="dino-lane-wrap" id="dinoLaneWrap" data-action="refresh-weather" title="點擊重抓自動定位即時天氣">
       <canvas id="dinoCanvas"></canvas>
       <span class="weather-badge" id="weatherBadge">☀️</span>
     </div>
     <div class="right-controls">
       <div class="sort-group">
-        <select class="sort-select" id="sortFieldSelect" onchange="onSortChange()" aria-label="排序依據">
+        <select class="sort-select" id="sortFieldSelect" aria-label="排序依據">
           <option value="default">預設</option>
           <option value="rating">評分</option>
         </select>
-        <button type="button" class="sort-dir-btn" id="sortDirBtn" onclick="toggleSortDir()" title="切換遞增／遞減">▼</button>
+        <button type="button" class="sort-dir-btn" id="sortDirBtn" data-action="toggle-sort-dir" title="切換遞增／遞減">▼</button>
       </div>
       <div class="view-switcher" aria-label="切換版式">
-        <button type="button" class="view-btn active" id="viewBtnLarge" onclick="setViewMode('large')" title="大圖">▦</button>
-        <button type="button" class="view-btn" id="viewBtnSmall" onclick="setViewMode('small')" title="小圖">⊞</button>
-        <button type="button" class="view-btn" id="viewBtnList" onclick="setViewMode('list')" title="條列">☰</button>
+        <button type="button" class="view-btn active" id="viewBtnLarge" data-action="set-view" data-view="large" title="大圖">▦</button>
+        <button type="button" class="view-btn" id="viewBtnSmall" data-action="set-view" data-view="small" title="小圖">⊞</button>
+        <button type="button" class="view-btn" id="viewBtnList" data-action="set-view" data-view="list" title="條列">☰</button>
       </div>
     </div>
   </div>
@@ -372,30 +366,30 @@
 <div id="paginationContainer" class="pagination-bar"></div>
 
 <div class="fab-wrap">
-  <button type="button" class="fab" id="primaryActionBtn" onclick="handlePrimaryFab()">📷 掃描條碼</button>
-  <button type="button" class="fab secondary" id="albumFabBtn" onclick="openAlbumAsItem()">🖼️ 相簿加</button>
-  <button type="button" class="fab secondary" id="addFabBtn" onclick="openEditModal(null, { mediaType: getDefaultNewMediaType() })">＋ 新增</button>
+  <button type="button" class="fab" id="primaryActionBtn" data-action="primary-fab">📷 掃描條碼</button>
+  <button type="button" class="fab secondary" id="albumFabBtn" data-action="album-fab">🖼️ 相簿加</button>
+  <button type="button" class="fab secondary" id="addFabBtn" data-action="add-fab">＋ 新增</button>
 </div>
 
-<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFileForMode(event)" />
-<input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
-<input type="file" id="perkPhotoInput" accept="image/*" style="display:none" onchange="handlePerkPhotoPicked(event)" />
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" />
+<input type="file" id="albumInput" accept="image/*" style="display:none" />
+<input type="file" id="perkPhotoInput" accept="image/*" style="display:none" />
 
-<div class="lightbox" id="lightboxModal" onclick="closeLightbox(event)">
-  <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+<div class="lightbox" id="lightboxModal" data-action="close-lightbox">
+  <button type="button" class="lightbox-close" data-action="close-lightbox">✕</button>
   <img id="lightboxImg" src="" alt="預覽圖" />
   <div class="lightbox-cap" id="lightboxCap"></div>
 </div>
-<div class="toast" id="toastMsg"></div>
+<div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
 
 <div class="modal" id="changelogModal">
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title" id="changelogModalTitle">✨ 版本更新亮點</div>
-      <button type="button" class="close-btn" onclick="dismissChangelog()">✕</button>
+      <button type="button" class="close-btn" data-action="dismiss-changelog">✕</button>
     </div>
     <div id="changelogBody"></div>
-    <button type="button" class="btn btn-primary" onclick="dismissChangelog()" id="changelogConfirmBtn">知道了，開始使用</button>
+    <button type="button" class="btn btn-primary" data-action="dismiss-changelog" id="changelogConfirmBtn">知道了，開始使用</button>
   </div>
 </div>
 
@@ -404,8 +398,8 @@
     <div class="modal-header">
       <div class="modal-title" id="dashHeaderTitle">🏠 個人儀表板總覽</div>
       <div class="modal-header-actions">
-        <button type="button" class="edit-trigger-btn" onclick="goHomeReset()" id="dashHomeBtn">回首頁</button>
-        <button type="button" class="close-btn" onclick="closeModal('dashboardModal')">✕</button>
+        <button type="button" class="edit-trigger-btn" data-action="go-home" id="dashHomeBtn">回首頁</button>
+        <button type="button" class="close-btn" data-action="close-modal" data-modal="dashboardModal">✕</button>
       </div>
     </div>
     <div id="dashboardContent"></div>
@@ -420,7 +414,7 @@
         <button type="button" class="edit-trigger-btn subtle" id="detailBackSeriesBtn" style="display:none;">← 回系列</button>
         <button type="button" class="edit-trigger-btn subtle" id="detailCloneBtn" title="複製這筆資訊建立下一筆">📄 複製</button>
         <button type="button" class="edit-trigger-btn" id="detailEditBtn">✏️ 編輯</button>
-        <button type="button" class="close-btn" onclick="closeModal('detailModal')">✕</button>
+        <button type="button" class="close-btn" data-action="close-modal" data-modal="detailModal">✕</button>
       </div>
     </div>
     <div id="detailContent"></div>
@@ -430,8 +424,8 @@
 <div class="modal" id="scannerModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title">📷 ISBN</div>
-      <button type="button" class="close-btn" onclick="closeScanner()">✕</button>
+      <div class="modal-title">📷 ISBN 掃描</div>
+      <button type="button" class="close-btn" data-action="close-scanner">✕</button>
     </div>
     <div id="scannerWrap">
       <video id="scannerVideo" playsinline></video>
@@ -440,7 +434,7 @@
     <p id="scanStatus" style="font-size:13px; color:var(--sub); text-align:center; margin:8px 0;">對準條碼或手動輸入 ISBN</p>
     <div class="grid-2" style="margin-top:12px;">
       <input type="text" id="manualIsbnInput" placeholder="ISBN" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text);" />
-      <button type="button" class="btn btn-primary" onclick="lookupManualIsbn()">查詢 ISBN</button>
+      <button type="button" class="btn btn-primary" data-action="lookup-manual-isbn">查詢 ISBN</button>
     </div>
   </div>
 </div>
@@ -449,7 +443,7 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title" id="editModalTitle">編輯收藏紀錄</div>
-      <button type="button" class="close-btn" onclick="closeModal('editModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="editModal">✕</button>
     </div>
 
     <div class="dup-alert" id="duplicateIsbnBox" style="display:none;">
@@ -462,7 +456,7 @@
 
     <div class="form-row">
       <label>收藏類型</label>
-      <select id="itemMediaType" onchange="onMediaTypeChange()">
+      <select id="itemMediaType">
         <option value="book">📚 書籍</option>
         <option value="movie">🎬 電影</option>
         <option value="anime">✨ 動漫</option>
@@ -472,20 +466,20 @@
 
     <div class="edit-top">
       <div>
-        <div class="edit-cover" onclick="triggerAlbumForCover()">
+        <div class="edit-cover" data-action="pick-album-cover">
           <img id="editCoverPreview" style="display:none" />
           <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center; padding:6px;">封面/海報</span>
         </div>
         <div class="cover-actions">
-          <button type="button" class="mini-action-btn" onclick="triggerAlbumForCover()">🖼️ 相簿</button>
-          <button type="button" class="mini-action-btn" onclick="triggerCameraForCover()">📷 裁切</button>
-          <button type="button" class="mini-action-btn" id="ocrBtn" onclick="scanCoverOcr()">🔍 OCR</button>
+          <button type="button" class="mini-action-btn" data-action="pick-album-cover">🖼️ 相簿</button>
+          <button type="button" class="mini-action-btn" data-action="pick-camera-crop">📷 裁切</button>
+          <button type="button" class="mini-action-btn" id="ocrBtn" data-action="scan-ocr">🔍 OCR</button>
         </div>
       </div>
       <div style="flex:1; min-width:0;">
         <div class="form-row">
           <label>書名 / 片名 *</label>
-          <input type="text" id="bookTitle" oninput="checkSimilarTitle()" placeholder="中文譯名或主名稱" />
+          <input type="text" id="bookTitle" placeholder="中文譯名或主名稱" />
         </div>
         <div class="form-row">
           <label>原文名（選填）</label>
@@ -524,7 +518,7 @@
     <div class="grid-2">
       <div class="form-row">
         <label>狀態</label>
-        <select id="bookStatus" onchange="onStatusChange()">
+        <select id="bookStatus">
           <option value="finished">✅ 已完成</option>
           <option value="reading">📖 進行中</option>
           <option value="preorder">📦 待進貨／預購中</option>
@@ -554,7 +548,7 @@
       <div class="grid-2">
         <div class="form-row">
           <label>獲取方式</label>
-          <select id="bookAcquisition" onchange="onBookAcquisitionChange()">
+          <select id="bookAcquisition">
             <option value="bought">🛒 買的（購買）</option>
             <option value="borrowed">🤝 借的（借閱）</option>
           </select>
@@ -604,7 +598,7 @@
         </div>
         <div class="form-row">
           <label>觀看場所</label>
-          <select id="movieVenueType" onchange="onMovieVenueChange()">
+          <select id="movieVenueType">
             <option value="theater">🎟️ 實體電影院</option>
             <option value="streaming">📺 串流 / 居家</option>
           </select>
@@ -632,7 +626,7 @@
     <div class="sub-panel" id="perkPanel">
       <div class="sub-panel-title">
         <span>🎁 特典／海報／周邊（可多筆）</span>
-        <button type="button" class="mini-action-btn" onclick="addPerkRow()">＋ 新增一筆</button>
+        <button type="button" class="mini-action-btn" data-action="add-perk-row">＋ 新增一筆</button>
       </div>
       <div class="perk-edit-list" id="perkEditList"></div>
       <div style="font-size:11px; color:var(--sub);">點擊左側小框可上傳照片，展示時會完整呈現不裁切。</div>
@@ -650,11 +644,11 @@
     </div>
 
     <div class="form-row">
-      <label>誠品參考分類（可複選，亦可自行新增）</label>
+      <label>分類標籤（可複選，亦可自行新增）</label>
       <div class="tag-selector" id="categoryChipPicker"></div>
       <div style="display:flex; gap:8px;">
         <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="文學小說 / 心理勵志 / 漫畫..." style="flex:1;" />
-        <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋</button>
+        <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" data-action="add-custom-cat">＋</button>
       </div>
       <datalist id="categorySuggestions"></datalist>
     </div>
@@ -663,7 +657,7 @@
       <label>ISBN</label>
       <div style="display:flex; gap:8px;">
         <input type="text" id="bookIsbn" placeholder="978..." style="flex:1;" />
-        <button type="button" class="icon-btn" style="padding:0 12px; font-weight:600;" onclick="reLookupFromFormIsbn()">查詢</button>
+        <button type="button" class="icon-btn" style="padding:0 12px; font-weight:600;" data-action="re-lookup-isbn">查詢</button>
       </div>
     </div>
 
@@ -679,8 +673,8 @@
       <textarea id="bookReview" rows="4"></textarea>
     </div>
 
-    <button type="button" class="btn btn-primary" onclick="saveBook()">💾 儲存紀錄</button>
-    <button type="button" class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除</button>
+    <button type="button" class="btn btn-primary" data-action="save-book">💾 儲存紀錄</button>
+    <button type="button" class="btn btn-danger" id="deleteBookBtn" style="display:none;" data-action="delete-book">🗑️ 刪除</button>
   </div>
 </div>
 
@@ -688,11 +682,11 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title">📊 統計、預算與特典牆</div>
-      <button type="button" class="close-btn" onclick="closeModal('statsModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="statsModal">✕</button>
     </div>
     <div class="media-bar" style="margin-bottom:12px;">
-      <button type="button" class="media-pill active" id="statsTabOverview" onclick="switchStatsView('overview')">📈 消費與預算</button>
-      <button type="button" class="media-pill" id="statsTabPerks" onclick="switchStatsView('perks')">🎁 特典牆</button>
+      <button type="button" class="media-pill active" id="statsTabOverview" data-action="stats-tab" data-tab="overview">📈 消費與預算</button>
+      <button type="button" class="media-pill" id="statsTabPerks" data-action="stats-tab" data-tab="perks">🎁 特典牆</button>
     </div>
     <div id="statsContent"></div>
   </div>
@@ -702,12 +696,12 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title">✂️ 裁切</div>
-      <button type="button" class="close-btn" onclick="closeModal('cropModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="cropModal">✕</button>
     </div>
     <div id="cropStage"><canvas id="cropCanvas"></canvas></div>
     <div class="grid-2">
-      <button type="button" class="btn btn-outline" onclick="closeModal('cropModal')">取消</button>
-      <button type="button" class="btn btn-primary" onclick="applyCrop()">確認裁切</button>
+      <button type="button" class="btn btn-outline" data-action="close-modal" data-modal="cropModal">取消</button>
+      <button type="button" class="btn btn-primary" data-action="apply-crop">確認裁切</button>
     </div>
   </div>
 </div>
@@ -719,7 +713,7 @@
         <div class="modal-title" id="seriesModalTitle">系列名稱</div>
         <div style="font-size:12px; color:var(--sub);" id="seriesModalAuthor"></div>
       </div>
-      <button type="button" class="close-btn" onclick="closeModal('seriesModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="seriesModal">✕</button>
     </div>
     <button type="button" class="btn btn-outline" style="margin-bottom:12px;" id="addNextVolumeBtn">＋ 新增下一集</button>
     <div id="seriesListContainer"></div>
@@ -730,16 +724,16 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title">🏆 金選分享</div>
-      <button type="button" class="close-btn" onclick="closeModal('shareModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="shareModal">✕</button>
     </div>
     <div class="grid-2" style="margin-bottom:12px;">
       <div class="form-row" style="margin:0;">
         <label>年份</label>
-        <select id="shareYearFilter" onchange="renderSharePreview()"></select>
+        <select id="shareYearFilter"></select>
       </div>
       <div class="form-row" style="margin:0;">
         <label>類型</label>
-        <select id="shareMediaFilter" onchange="renderSharePreview()">
+        <select id="shareMediaFilter">
           <option value="ALL">全部</option>
           <option value="book">📚 書籍</option>
           <option value="movie">🎬 電影</option>
@@ -753,7 +747,7 @@
       <p class="sub" id="shareCardSub"></p>
       <div id="shareBooksList"></div>
     </div>
-    <button type="button" class="btn btn-primary" onclick="exportShareImage()">📸 匯出圖片</button>
+    <button type="button" class="btn btn-primary" data-action="export-share-img">📸 匯出圖片</button>
   </div>
 </div>
 
@@ -761,25 +755,27 @@
   <div class="modal-sheet">
     <div class="modal-header">
       <div class="modal-title" id="settingsModalTitle">⚙️ 設定與備份</div>
-      <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      <button type="button" class="close-btn" data-action="close-modal" data-modal="settingsModal">✕</button>
     </div>
     <div class="media-bar" style="margin-bottom:14px;">
-      <button type="button" class="media-pill active" id="settingsTabPrefs" onclick="switchSettingsTab('prefs')">🎨 外觀與語言</button>
-      <button type="button" class="media-pill" id="settingsTabBackup" onclick="switchSettingsTab('backup')">💾 備份與更新</button>
+      <button type="button" class="media-pill active" id="settingsTabPrefs" data-action="settings-tab" data-tab="prefs">🎨 外觀與語言</button>
+      <button type="button" class="media-pill" id="settingsTabBackup" data-action="settings-tab" data-tab="backup">💾 備份與更新</button>
     </div>
 
     <div id="settingsPrefsPane">
       <div class="grid-2">
         <div class="form-row">
           <label id="prefLangLabel">介面語言</label>
-          <select id="prefLang" onchange="previewLivePrefs()">
+          <select id="prefLang">
             <option value="zh-Hant">繁體中文</option>
             <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
           </select>
         </div>
         <div class="form-row">
           <label>Icon</label>
-          <select id="prefIcon" onchange="previewLivePrefs()">
+          <select id="prefIcon">
             <option value="📚">📚</option><option value="🎬">🎬</option><option value="✨">✨</option>
             <option value="🧸">🧸</option><option value="🌙">🌙</option><option value="🏠">🏠</option>
           </select>
@@ -787,18 +783,18 @@
       </div>
       <div class="form-row">
         <label id="prefTitleLabel">自訂標題</label>
-        <input type="text" id="prefTitle" oninput="previewLivePrefs()" />
+        <input type="text" id="prefTitle" />
       </div>
       <div class="grid-2">
         <div class="form-row">
           <label id="prefFontLabel">字型大小</label>
-          <select id="prefFontSize" onchange="previewLivePrefs()">
+          <select id="prefFontSize">
             <option value="sm">S</option><option value="md">M</option><option value="lg">L</option><option value="xl">XL</option>
           </select>
         </div>
         <div class="form-row">
           <label id="prefThemeLabel">背景主題</label>
-          <select id="prefTheme" onchange="previewLivePrefs()">
+          <select id="prefTheme">
             <option value="default">Paper</option><option value="white">White</option><option value="warm">Warm</option><option value="dark">Dark</option>
           </select>
         </div>
@@ -810,25 +806,33 @@
           <option value="12">12</option><option value="24">24</option><option value="36">36</option><option value="48">48</option>
         </select>
       </div>
+      <div class="form-row">
+        <label id="importModeLabel">匯入衝突策略</label>
+        <select id="importMode">
+          <option value="merge">合併／更新既有 ID</option>
+          <option value="skip">僅補缺（略過已存在）</option>
+        </select>
+      </div>
       <div class="grid-2">
-        <button type="button" class="btn btn-outline" onclick="resetDefaultPrefs()" id="resetPrefsBtn">↺ 重設外觀</button>
-        <button type="button" class="btn btn-primary" onclick="savePreferences()" id="savePrefsBtn">✅ 儲存設定</button>
+        <button type="button" class="btn btn-outline" data-action="reset-prefs" id="resetPrefsBtn">↺ 重設外觀</button>
+        <button type="button" class="btn btn-primary" data-action="save-prefs" id="savePrefsBtn">✅ 儲存設定</button>
       </div>
     </div>
 
     <div id="settingsBackupPane" style="display:none;">
       <div id="backupWarningBox" class="backup-warn" style="display:none;"></div>
       <div id="lastBackupHint" style="font-size:12px; color:var(--sub); margin-bottom:10px;"></div>
-      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="syncAutoLocationWeather(true)">🌤️ 重抓自動定位天氣</button>
-      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="closeModal('settingsModal'); openChangelogModal(true);" id="viewChangelogBtn">✨ 查看目前版本更新日誌</button>
-      <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()" id="exportJsonBtn">⬇️ 匯出備份 (.json)</button>
-      <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()" id="importJsonBtn">⬆️ 匯入備份檔（預覽確認）</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" data-action="refresh-weather">🌤️ 重抓自動定位天氣</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" data-action="open-changelog-manual" id="viewChangelogBtn">✨ 查看目前版本更新日誌</button>
+      <button type="button" class="btn btn-primary" style="margin-bottom:10px;" data-action="export-json" id="exportJsonBtn">⬇️ 匯出備份 (.json)</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" />
+      <button type="button" class="btn btn-outline" data-action="trigger-import-json" id="importJsonBtn">⬆️ 匯入備份檔（合併／略過）</button>
     </div>
   </div>
 </div>
 
 <script>
+(() => {
   const APP_VERSION = '2.7';
   const VERSION_SEEN_KEY = 'vaultLastSeenVersion';
   const DB_NAME = 'MyPhysicalBookshelfDB';
@@ -845,18 +849,27 @@
   const CHANGELOG_MAP = {
     '2.7': {
       'zh-Hant': [
-        '系列書詳情頁新增「← 回系列」返回按鈕，以及底部「同系列其他集數縮圖快捷列」。',
+        '整合 v2.6 與 v2.7 收藏庫架構：保留多語系介面、四種主題、桌面小恐龍跑道與匯入衝突策略。',
+        '系列書詳情頁新增「← 回系列」返回按鈕與底部「同系列其他集數縮圖快捷列」。',
         '新增「原文名」欄位（支援搜尋、詳情頁顯示與一鍵複製）。',
-        '特典改為支援多筆紀錄（名稱、來源通路、獨立附圖），展示皆為完整不裁切並支援點擊燈箱放大。',
-        '預設分類改為誠品常見圖書／影音分類庫，舊標籤自動向下相容。',
-        '新增「複製這筆建立下一筆」、儀表板「一鍵複製想買／待進貨清單」、備份提醒與安全匯入確認、重抓定位天氣。'
+        '特典支援多筆紀錄（名稱、來源通路、獨立附圖），完整不裁切並支援燈箱放大。',
+        '新增「複製這筆建立下一筆」、儀表板「一鍵複製想買／待進貨清單」與事件委派安全處理。'
       ],
       'en': [
-        'Added Back to Series button and bottom quick thumbnail strip for sibling volumes.',
+        'Merged v2.6 and v2.7 vaults with multi-language UI, themes, dino runner, and import policies.',
+        'Added Back to Series button and quick thumbnail strip for sibling volumes.',
         'Added Original Title field with search and one-tap copy.',
         'Multi-perk support with source tag, uncropped display, and fullscreen lightbox.',
-        'Eslite-inspired default categories with backward-compatible mapping.',
-        'Added Clone Item, Copy Shopping List, backup reminder, safe import confirm, and refresh weather.'
+        'Added Clone Item, Copy Shopping List, and delegated event handling.'
+      ],
+      'ja': [
+        'v2.6とv2.7を統合し、多言語UI・テーマ・恐竜ランナー・取込戦略を維持。',
+        'シリーズ詳細に「シリーズへ戻る」と姉妹巻サムネイルを追加。',
+        '原題フィールド・複数特典・ライトボックス・複製機能を追加。'
+      ],
+      'de': [
+        'v2.6 und v2.7 kombiniert inklusive Mehrsprachigkeit, Themes, Dino-Bahn und Import-Regeln.',
+        'Serien-Rückkehr, Originaltitel, Mehrfach-Extras und Lightbox integriert.'
       ]
     }
   };
@@ -888,8 +901,10 @@
       searchPlaceholder: '搜尋書名、原文名、作者、影院、特典或筆記...', homeBtn: '回首頁', gotIt: '知道了，開始使用',
       settingsTitle: '⚙️ 設定與備份', tabPrefs: '🎨 外觀與語言', tabBackup: '💾 備份與更新',
       langLabel: '介面語言', titleLabel: '自訂標題', fontLabel: '字型大小', themeLabel: '背景主題',
-      pageSizeLabel: '每頁筆數', resetPrefs: '↺ 重設外觀', savePrefs: '✅ 儲存設定',
-      viewChangelog: '✨ 查看目前版本更新日誌', exportJson: '⬇️ 匯出備份 (.json)', importJson: '⬆️ 匯入備份檔（預覽確認）', lastBackup: '上次備份：'
+      pageSizeLabel: '每頁筆數', importModeLabel: '匯入衝突策略',
+      importMerge: '合併／更新既有 ID', importSkip: '僅補缺（略過已存在）',
+      resetPrefs: '↺ 重設外觀', savePrefs: '✅ 儲存設定',
+      viewChangelog: '✨ 查看目前版本更新日誌', exportJson: '⬇️ 匯出備份 (.json)', importJson: '⬆️ 匯入備份檔（合併／略過）', lastBackup: '上次備份：'
     },
     'en': {
       defaultTitle: 'Reading & Media Vault', all: 'All', book: '📚 Books', movie: '🎬 Movies', anime: '✨ Anime', series: '📺 Series',
@@ -899,8 +914,36 @@
       searchPlaceholder: 'Search title, original title, creator, perks...', homeBtn: 'Home', gotIt: 'Got it',
       settingsTitle: '⚙️ Settings & Backup', tabPrefs: '🎨 Look & Language', tabBackup: '💾 Backup & Updates',
       langLabel: 'Language', titleLabel: 'Custom Title', fontLabel: 'Font Size', themeLabel: 'Theme',
-      pageSizeLabel: 'Items / Page', resetPrefs: '↺ Reset Look', savePrefs: '✅ Save Settings',
+      pageSizeLabel: 'Items / Page', importModeLabel: 'Import Conflict Policy',
+      importMerge: 'Merge / Update Existing IDs', importSkip: 'Fill Missing Only (Skip Existing)',
+      resetPrefs: '↺ Reset Look', savePrefs: '✅ Save Settings',
       viewChangelog: '✨ View Release Notes', exportJson: '⬇️ Export Backup (.json)', importJson: '⬆️ Import Backup', lastBackup: 'Last backup: '
+    },
+    'ja': {
+      defaultTitle: '読書＆映像コレクション', all: 'すべて', book: '📚 書籍', movie: '🎬 映画', anime: '✨ アニメ', series: '📺 ドラマ',
+      reading: '📖 進行中', preorder: '📦 入荷待ち', buy: '🔥 購入予定', wishlist: '📌 気になる',
+      sortDefault: '標準', sortRating: '評価', statsBtn: '📊 統計', shareBtn: '🏆 共有',
+      scanFab: '📷 ISBN読取', albumFab: '🖼️ 写真追加', addFab: '＋ 追加',
+      searchPlaceholder: 'タイトル、原題、著者、特典、メモを検索...', homeBtn: 'ホーム', gotIt: '了解しました',
+      settingsTitle: '⚙️ 設定とバックアップ', tabPrefs: '🎨 表示と言語', tabBackup: '💾 バックアップ・更新履歴',
+      langLabel: '表示言語', titleLabel: 'タイトル名', fontLabel: '文字サイズ', themeLabel: 'テーマ',
+      pageSizeLabel: '1ページの件数', importModeLabel: 'インポート時の競合処理',
+      importMerge: '既存IDを上書き・統合', importSkip: '不足分のみ追加（既存スキップ）',
+      resetPrefs: '↺ 表示リセット', savePrefs: '✅ 設定を保存',
+      viewChangelog: '✨ 現在のアップデート履歴を見る', exportJson: '⬇️ バックアップ書出し (.json)', importJson: '⬆️ バックアップ読込', lastBackup: '最終バックアップ：'
+    },
+    'de': {
+      defaultTitle: 'Lese- & Medienarchiv', all: 'Alle', book: '📚 Bücher', movie: '🎬 Filme', anime: '✨ Anime', series: '📺 Serien',
+      reading: '📖 Laufend', preorder: '📦 Vorbestellt', buy: '🔥 Kaufen', wishlist: '📌 Merkliste',
+      sortDefault: 'Standard', sortRating: 'Bewertung', statsBtn: '📊 Statistik', shareBtn: '🏆 Teilen',
+      scanFab: '📷 ISBN Scan', albumFab: '🖼️ Foto', addFab: '＋ Neu',
+      searchPlaceholder: 'Titel, Originaltitel, Autor, Extras oder Notizen suchen...', homeBtn: 'Start', gotIt: 'Verstanden',
+      settingsTitle: '⚙️ Einstellungen & Backup', tabPrefs: '🎨 Design & Sprache', tabBackup: '💾 Backup & Updates',
+      langLabel: 'Sprache', titleLabel: 'Eigener Titel', fontLabel: 'Schriftgröße', themeLabel: 'Farbschema',
+      pageSizeLabel: 'Einträge / Seite', importModeLabel: 'Import-Konfliktstrategie',
+      importMerge: 'Zusammenführen / Aktualisieren', importSkip: 'Nur fehlende ergänzen',
+      resetPrefs: '↺ Zurücksetzen', savePrefs: '✅ Speichern',
+      viewChangelog: '✨ Versionshinweise anzeigen', exportJson: '⬇️ Backup exportieren (.json)', importJson: '⬆️ Backup importieren', lastBackup: 'Letztes Backup: '
     }
   };
 
@@ -913,9 +956,9 @@
   let currentPerksList = [], activePerkPhotoIndex = -1;
   let selectedCategories = [], candidateCovers = [], codeReader = null, imagePickMode = 'album_cover';
   let statsActiveTab = 'overview', selectedStatsMonth = new Date().toISOString().slice(0, 7), selectedPerkMedia = 'ALL';
-  let detailReturnSeries = null;
+  let detailReturnSeries = null, dinoRafId = null;
 
-  const DEFAULT_PREFS = { lang: 'zh-Hant', icon: '📚', title: '', fontSize: 'md', theme: 'default', pageSize: 24 };
+  const DEFAULT_PREFS = { lang: 'zh-Hant', icon: '📚', title: '', fontSize: 'md', theme: 'default', pageSize: 24, importMode: 'merge' };
 
   function showToast(msg) {
     const el = document.getElementById('toastMsg');
@@ -971,11 +1014,22 @@
     document.getElementById('dashHomeBtn').textContent = t('homeBtn'); document.getElementById('changelogConfirmBtn').textContent = t('gotIt');
     document.getElementById('settingsModalTitle').textContent = t('settingsTitle'); document.getElementById('settingsTabPrefs').textContent = t('tabPrefs');
     document.getElementById('settingsTabBackup').textContent = t('tabBackup'); document.getElementById('fontSizePreviewBox').textContent = `Aa 123 · ${dispTitle}`;
+    document.getElementById('importModeLabel').textContent = t('importModeLabel');
+    const im = document.getElementById('importMode');
+    if (im && im.options.length >= 2) { im.options[0].textContent = t('importMerge'); im.options[1].textContent = t('importSkip'); }
     updateSortControlsUi();
   }
   function applyPreferences() { applyVisualState(getPrefs()); }
   function previewLivePrefs() {
-    applyVisualState({ lang: document.getElementById('prefLang').value || 'zh-Hant', icon: document.getElementById('prefIcon').value || '📚', title: document.getElementById('prefTitle').value.trim(), fontSize: document.getElementById('prefFontSize').value || 'md', theme: document.getElementById('prefTheme').value || 'default', pageSize: Number(document.getElementById('prefPageSize').value) || 24 });
+    applyVisualState({
+      lang: document.getElementById('prefLang').value || 'zh-Hant',
+      icon: document.getElementById('prefIcon').value || '📚',
+      title: document.getElementById('prefTitle').value.trim(),
+      fontSize: document.getElementById('prefFontSize').value || 'md',
+      theme: document.getElementById('prefTheme').value || 'default',
+      pageSize: Number(document.getElementById('prefPageSize').value) || 24,
+      importMode: document.getElementById('importMode').value || 'merge'
+    });
     renderMediaFilterBar(); renderTabs(); renderShelf();
   }
 
@@ -1003,15 +1057,17 @@
     }
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(async (pos) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       try {
         const lat = pos.coords.latitude.toFixed(3), lon = pos.coords.longitude.toFixed(3);
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,temperature_2m&timezone=auto`);
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,temperature_2m&timezone=auto`, { signal: ctrl.signal });
         if (!res.ok) return;
         const data = await res.json(), cur = data.current || {}, key = mapOpenMeteoToKey(cur.weather_code, cur.is_day), temp = typeof cur.temperature_2m === 'number' ? cur.temperature_2m : undefined;
         localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ key, temp, ts: Date.now() }));
         setDinoWeather(key, `${DINO_WEATHERS[key].icon}${temp !== undefined ? ` ${Math.round(temp)}°` : ''}`);
         if (force) showToast('天氣已更新');
-      } catch {}
+      } catch {} finally { clearTimeout(timer); }
     }, () => { setDinoWeather(getTimeFallbackWeatherKey()); }, { timeout: 6000, maximumAge: force ? 0 : 15 * 60 * 1000 });
   }
   function initDinoObstacles(w) {
@@ -1031,6 +1087,7 @@
     if (!dinoState.obstacles.length) initDinoObstacles(rect.width);
   }
   function drawDinoFrame(ts) {
+    if (document.hidden) { dinoRafId = null; return; }
     const wrap = document.getElementById('dinoLaneWrap'), canvas = document.getElementById('dinoCanvas');
     if (!wrap || !canvas) return;
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1083,15 +1140,17 @@
         });
       }
     }
-    requestAnimationFrame(drawDinoFrame);
+    dinoRafId = requestAnimationFrame(drawDinoFrame);
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !dinoRafId) dinoRafId = requestAnimationFrame(drawDinoFrame);
+  });
   window.addEventListener('resize', resizeDinoCanvas);
 
   function openLightbox(src, caption = '') { if (!src) return; document.getElementById('lightboxImg').src = src; document.getElementById('lightboxCap').textContent = caption || ''; document.getElementById('lightboxModal').classList.add('open'); }
   function closeLightbox(e) { if (e && e.target && e.target.id === 'lightboxImg') return; document.getElementById('lightboxModal').classList.remove('open'); }
-  function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('morePopover').classList.toggle('open'); }
   function closeMoreMenu() { document.getElementById('morePopover').classList.remove('open'); }
-  document.addEventListener('click', (e) => { const w = document.querySelector('.mobile-more-wrap'); if (w && !w.contains(e.target)) closeMoreMenu(); });
+  function closeModal(id) { if (id === 'settingsModal') applyPreferences(); document.getElementById(id).classList.remove('open'); }
 
   function checkFirstRunVersionModal() { if (localStorage.getItem(VERSION_SEEN_KEY) !== APP_VERSION) openChangelogModal(false); }
   function openChangelogModal(manual = false) {
@@ -1109,8 +1168,6 @@
     document.getElementById('viewBtnList').classList.toggle('active', mode === 'list');
     renderShelf();
   }
-  function onSortChange() { currentSortField = document.getElementById('sortFieldSelect').value || 'default'; localStorage.setItem(SORT_FIELD_KEY, currentSortField); updateSortControlsUi(); currentPageNum = 1; renderShelf(); }
-  function toggleSortDir() { if (currentSortField === 'default') return; currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem(SORT_DIR_KEY, currentSortDir); updateSortControlsUi(); currentPageNum = 1; renderShelf(); }
   function getMediaType(item) { return item && item.mediaType ? item.mediaType : 'book'; }
 
   function initDB() {
@@ -1150,13 +1207,13 @@
   }
 
   function pickRandomItem() { const pool = getFilteredItems(); if (!pool.length) return; openDetailModal(pool[Math.floor(Math.random() * pool.length)].id, null); }
-  function copyText(text, label = '已複製') {
+  async function copyText(text, label = '已複製') {
     if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
-    else fallbackCopy(text, label);
-  }
-  function fallbackCopy(text, label) {
-    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); showToast(label); return; }
+    } catch {}
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); showToast(label); } catch {}
     document.body.removeChild(ta);
   }
@@ -1176,18 +1233,18 @@
       <div class="dash-group">
         <div class="dash-group-title"><span>${escapeHtml(title)}</span><span style="color:var(--sub); font-size:12px;">${list.length}</span></div>
         ${list.slice(0, 8).map(item => `
-          <div class="dash-item" onclick="closeModal('dashboardModal'); openDetailModal('${escapeHtml(item.id)}', null)">
+          <div class="dash-item" data-action="dash-detail" data-id="${escapeHtml(item.id)}">
             ${item.cover ? `<img class="dash-item-thumb" src="${item.cover}" />` : `<div class="dash-item-thumb"></div>`}
             <div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div><div style="font-size:11px; color:var(--sub);">${escapeHtml(getMediaLabel(getMediaType(item)))}${item.author ? ` · ${escapeHtml(item.author)}` : ''}</div></div>
             <span style="color:var(--sub);">›</span>
           </div>`).join('')}
       </div>`;
     document.getElementById('dashboardContent').innerHTML = `
-      <div class="budget-card" style="cursor:pointer;" onclick="closeModal('dashboardModal'); openStatsModal();">
+      <div class="budget-card" style="cursor:pointer;" data-action="dash-stats">
         <div style="font-size:12px; color:var(--sub);">${nowMonth} 消費進度</div>
         <div style="font-size:17px; font-weight:700;">NT$ ${monthSpent.toLocaleString()} / NT$ ${budget.toLocaleString()}</div>
       </div>
-      <button type="button" class="btn btn-outline" style="margin-bottom:14px;" onclick="copyShoppingList()">📋 一鍵複製想買／待進貨清單（${preorder.length + toBuy.length} 筆）</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:14px;" data-action="copy-shopping-list">📋 一鍵複製想買／待進貨清單（${preorder.length + toBuy.length} 筆）</button>
       ${renderGroup(t('reading'), reading)}${renderGroup(t('preorder'), preorder)}${renderGroup(t('buy'), toBuy)}`;
     document.getElementById('dashboardModal').classList.add('open');
   }
@@ -1202,15 +1259,13 @@
       { id: 'anime', label: `${getMediaLabel('anime')} (${counts.anime})` },
       { id: 'series', label: `${getMediaLabel('series')} (${counts.series})` }
     ];
-    document.getElementById('mediaFilterBar').innerHTML = items.map(it => `<button type="button" class="media-pill ${currentMediaFilter === it.id ? 'active' : ''}" onclick="selectMediaFilter('${it.id}')">${escapeHtml(it.label)}</button>`).join('');
+    document.getElementById('mediaFilterBar').innerHTML = items.map(it => `<button type="button" class="media-pill ${currentMediaFilter === it.id ? 'active' : ''}" data-action="select-media" data-media="${it.id}">${escapeHtml(it.label)}</button>`).join('');
     const primaryBtn = document.getElementById('primaryActionBtn');
     if (currentMediaFilter === 'movie') primaryBtn.textContent = `＋ ${getMediaLabel('movie')}`;
     else if (currentMediaFilter === 'anime') primaryBtn.textContent = `＋ ${getMediaLabel('anime')}`;
     else if (currentMediaFilter === 'series') primaryBtn.textContent = `＋ ${getMediaLabel('series')}`;
     else primaryBtn.textContent = t('scanFab');
   }
-  function handlePrimaryFab() { if (currentMediaFilter === 'movie' || currentMediaFilter === 'anime' || currentMediaFilter === 'series') openEditModal(null, { mediaType: currentMediaFilter }); else openScanner(); }
-  function selectMediaFilter(type) { currentMediaFilter = type; currentTab = 'ALL'; currentPageNum = 1; renderMediaFilterBar(); renderTabs(); renderShelf(); }
 
   function renderTabs() {
     const scoped = currentMediaFilter === 'ALL' ? allBooks : allBooks.filter(b => getMediaType(b) === currentMediaFilter);
@@ -1224,11 +1279,8 @@
       ...(wishCount > 0 ? [{ id: 'WISHLIST', label: `${t('wishlist')} (${wishCount})` }] : []),
       ...usedCats.map(c => ({ id: `CAT:${c}`, label: c }))
     ];
-    document.getElementById('categoryTabs').innerHTML = tabItems.map(tItem => `<div class="tab ${currentTab === tItem.id ? 'active' : ''}" onclick="selectTab('${escapeHtml(tItem.id)}')">${escapeHtml(tItem.label)}</div>`).join('');
+    document.getElementById('categoryTabs').innerHTML = tabItems.map(tItem => `<div class="tab ${currentTab === tItem.id ? 'active' : ''}" data-action="select-tab" data-tab="${escapeHtml(tItem.id)}">${escapeHtml(tItem.label)}</div>`).join('');
   }
-  function selectTab(tabId) { currentTab = tabId; currentPageNum = 1; renderTabs(); renderShelf(); }
-  function toggleSearch() { const bar = document.getElementById('searchBar'); bar.classList.toggle('open'); if (bar.classList.contains('open')) document.getElementById('searchInput').focus(); }
-  function clearSearchInput() { document.getElementById('searchInput').value = ''; currentPageNum = 1; renderShelf(); }
 
   function getUnitSortScore(unit) {
     if (unit.type === 'single') { const r = Number(unit.book.rating) || 0; return r > 0 ? r : null; }
@@ -1273,16 +1325,15 @@
 
     if (totalPages <= 1) paginationEl.innerHTML = '';
     else {
-      const btns = [`<button type="button" class="page-btn" ${currentPageNum <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPageNum - 1})">‹</button>`];
+      const btns = [`<button type="button" class="page-btn" ${currentPageNum <= 1 ? 'disabled' : ''} data-action="go-page" data-page="${currentPageNum - 1}">‹</button>`];
       for (let i = 1; i <= totalPages; i++) {
-        if (i === 1 || i === totalPages || Math.abs(i - currentPageNum) <= 1) btns.push(`<button type="button" class="page-btn ${i === currentPageNum ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`);
+        if (i === 1 || i === totalPages || Math.abs(i - currentPageNum) <= 1) btns.push(`<button type="button" class="page-btn ${i === currentPageNum ? 'active' : ''}" data-action="go-page" data-page="${i}">${i}</button>`);
         else if (Math.abs(i - currentPageNum) === 2) btns.push(`<span style="color:var(--sub); font-size:12px;">…</span>`);
       }
-      btns.push(`<button type="button" class="page-btn" ${currentPageNum >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPageNum + 1})">›</button>`);
+      btns.push(`<button type="button" class="page-btn" ${currentPageNum >= totalPages ? 'disabled' : ''} data-action="go-page" data-page="${currentPageNum + 1}">›</button>`);
       paginationEl.innerHTML = btns.join('');
     }
   }
-  function goToPage(page) { currentPageNum = page; renderShelf(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
   function getStatusBadgeHtml(status, mType) {
     if (status === 'reading') return `<span class="badge reading">進行中</span>`;
@@ -1310,9 +1361,9 @@
       if (b.totalEpisode > 0 || b.currentEpisode > 0) cornerPill = `Ep.${b.currentEpisode || 0}/${b.totalEpisode || '?'}`;
     }
     return `
-      <div class="book-card" onclick="openDetailModal('${escapeHtml(b.id)}', null)">
+      <div class="book-card" data-action="open-detail" data-id="${escapeHtml(b.id)}">
         <div class="cover-wrap">
-          ${b.cover ? `<img src="${b.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
+          ${b.cover ? `<img src="${escapeHtml(b.cover)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}
           ${getStatusBadgeHtml(b.status, mType)}
           ${cornerPill ? `<span class="page-pill">${escapeHtml(cornerPill)}</span>` : ''}
         </div>
@@ -1332,8 +1383,8 @@
     const latest = books[books.length - 1], coverBook = books.find(b => b.cover) || latest;
     const avgRating = Math.round(books.reduce((s, b) => s + (b.rating || 0), 0) / books.length), pendingCnt = books.filter(b => b.status === 'preorder' || b.status === 'buy').length;
     return `
-      <div class="book-card is-series" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">
-        <div class="cover-wrap">${coverBook.cover ? `<img src="${coverBook.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}<span class="badge series">${books.length} 集</span></div>
+      <div class="book-card is-series" data-action="open-series" data-series="${escapeHtml(seriesName)}" data-media="${getMediaType(latest)}">
+        <div class="cover-wrap">${coverBook.cover ? `<img src="${escapeHtml(coverBook.cover)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}<span class="badge series">${books.length} 集</span></div>
         <div class="book-title">${escapeHtml(seriesName)}</div>
         <div class="book-author">${escapeHtml(latest.author || getMediaLabel(getMediaType(latest)))}</div>
         <div class="mini-cats"><span class="mini-cat-pill">系列合輯</span>${pendingCnt > 0 ? `<span class="mini-cat-pill perk">${pendingCnt}待購</span>` : ''}</div>
@@ -1341,10 +1392,10 @@
         <div class="progress-slot"></div>
       </div>`;
   }
-  function renderSmallSingleCard(b) { return `<div class="small-card" onclick="openDetailModal('${escapeHtml(b.id)}', null)"><div class="cover-wrap">${b.cover ? `<img src="${b.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}${getStatusBadgeHtml(b.status, getMediaType(b))}</div><div class="small-card-title">${escapeHtml(b.title)}</div></div>`; }
-  function renderSmallSeriesCard(seriesName, books) { const latest = books[books.length - 1], coverBook = books.find(b => b.cover) || latest; return `<div class="small-card" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')"><div class="cover-wrap">${coverBook.cover ? `<img src="${coverBook.cover}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}<span class="badge series">${books.length}</span></div><div class="small-card-title">${escapeHtml(seriesName)}</div></div>`; }
-  function renderListSingleRow(b) { const spend = getItemSpendAmount(b); return `<div class="list-row" onclick="openDetailModal('${escapeHtml(b.id)}', null)">${b.cover ? `<img class="list-thumb" src="${b.cover}" loading="lazy" />` : `<div class="list-thumb">${escapeHtml(getMediaLabel(getMediaType(b)).split(' ')[0])}</div>`}<div class="list-body"><div class="list-title">${escapeHtml(b.title)}</div><div class="list-sub">${escapeHtml(b.originalTitle ? `${b.originalTitle} · ` : '')}${escapeHtml(b.author || '')} · ${escapeHtml(getStatusLabel(b.status))}</div></div><div class="list-right"><div class="stars">${'★'.repeat(b.rating || 0)}</div>${spend > 0 ? `<div style="color:var(--sub); font-size:11px;">NT$ ${spend}</div>` : ''}</div></div>`; }
-  function renderListSeriesRow(seriesName, books) { const latest = books[books.length - 1], coverBook = books.find(b => b.cover) || latest; return `<div class="list-row" onclick="openSeriesModal('${escapeHtml(seriesName)}', '${getMediaType(latest)}')">${coverBook.cover ? `<img class="list-thumb" src="${coverBook.cover}" loading="lazy" />` : `<div class="list-thumb">Series</div>`}<div class="list-body"><div class="list-title">${escapeHtml(seriesName)} (${books.length})</div><div class="list-sub">${escapeHtml(latest.author || '')}</div></div><div class="list-right" style="color:var(--sub);">›</div></div>`; }
+  function renderSmallSingleCard(b) { return `<div class="small-card" data-action="open-detail" data-id="${escapeHtml(b.id)}"><div class="cover-wrap">${b.cover ? `<img src="${escapeHtml(b.cover)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}${getStatusBadgeHtml(b.status, getMediaType(b))}</div><div class="small-card-title">${escapeHtml(b.title)}</div></div>`; }
+  function renderSmallSeriesCard(seriesName, books) { const latest = books[books.length - 1], coverBook = books.find(b => b.cover) || latest; return `<div class="small-card" data-action="open-series" data-series="${escapeHtml(seriesName)}" data-media="${getMediaType(latest)}"><div class="cover-wrap">${coverBook.cover ? `<img src="${escapeHtml(coverBook.cover)}" loading="lazy" />` : `<div class="cover-placeholder">${escapeHtml(seriesName)}</div>`}<span class="badge series">${books.length}</span></div><div class="small-card-title">${escapeHtml(seriesName)}</div></div>`; }
+  function renderListSingleRow(b) { const spend = getItemSpendAmount(b); return `<div class="list-row" data-action="open-detail" data-id="${escapeHtml(b.id)}">${b.cover ? `<img class="list-thumb" src="${escapeHtml(b.cover)}" loading="lazy" />` : `<div class="list-thumb">${escapeHtml(getMediaLabel(getMediaType(b)).split(' ')[0])}</div>`}<div class="list-body"><div class="list-title">${escapeHtml(b.title)}</div><div class="list-sub">${escapeHtml(b.originalTitle ? `${b.originalTitle} · ` : '')}${escapeHtml(b.author || '')} · ${escapeHtml(getStatusLabel(b.status))}</div></div><div class="list-right"><div class="stars">${'★'.repeat(b.rating || 0)}</div>${spend > 0 ? `<div style="color:var(--sub); font-size:11px;">NT$ ${spend}</div>` : ''}</div></div>`; }
+  function renderListSeriesRow(seriesName, books) { const latest = books[books.length - 1], coverBook = books.find(b => b.cover) || latest; return `<div class="list-row" data-action="open-series" data-series="${escapeHtml(seriesName)}" data-media="${getMediaType(latest)}">${coverBook.cover ? `<img class="list-thumb" src="${escapeHtml(coverBook.cover)}" loading="lazy" />` : `<div class="list-thumb">Series</div>`}<div class="list-body"><div class="list-title">${escapeHtml(seriesName)} (${books.length})</div><div class="list-sub">${escapeHtml(latest.author || '')}</div></div><div class="list-right" style="color:var(--sub);">›</div></div>`; }
 
   function openDetailModal(bookId, fromSeriesObj = null) {
     const b = allBooks.find(x => x.id === bookId); if (!b) return;
@@ -1386,7 +1437,7 @@
       <div class="detail-section">
         <div class="detail-section-label">🎁 特典／海報／周邊（${perks.length} 件，點擊放大）</div>
         <div class="detail-perks-grid">
-          ${perks.map(p => `<div class="detail-perk-card">${p.photo ? `<div class="detail-perk-img-wrap" onclick="openLightbox('${p.photo}', '${escapeHtml((p.name || '特典') + (p.source ? ' · ' + p.source : ''))}')"><img src="${p.photo}" alt="${escapeHtml(p.name || '特典')}" /></div>` : ''}<div class="detail-perk-name">${escapeHtml(p.name || '特典')}</div>${p.source ? `<div class="detail-perk-src">通路：${escapeHtml(p.source)}</div>` : ''}</div>`).join('')}
+          ${perks.map(p => `<div class="detail-perk-card">${p.photo ? `<div class="detail-perk-img-wrap" data-action="lightbox" data-src="${escapeHtml(p.photo)}" data-cap="${escapeHtml((p.name || '特典') + (p.source ? ' · ' + p.source : ''))}"><img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name || '特典')}" /></div>` : ''}<div class="detail-perk-name">${escapeHtml(p.name || '特典')}</div>${p.source ? `<div class="detail-perk-src">通路：${escapeHtml(p.source)}</div>` : ''}</div>`).join('')}
         </div>
       </div>` : '';
 
@@ -1400,7 +1451,7 @@
             <div class="series-quick-strip">
               ${siblings.map(sb => {
                 const isCur = sb.id === b.id, lbl = sb.volume ? `第 ${sb.volume} 集` : (sb.title || '單集');
-                return `<div class="series-quick-item ${isCur ? 'current' : ''}" onclick="openDetailModal('${escapeHtml(sb.id)}', { seriesName: '${escapeHtml(sName)}', mediaType: '${mType}' })" title="${escapeHtml(sb.title)}"><div class="series-quick-thumb">${sb.cover ? `<img src="${sb.cover}" loading="lazy" />` : `<span>${escapeHtml(lbl)}</span>`}</div><div class="series-quick-label">${isCur ? '● ' : ''}${escapeHtml(lbl)}</div></div>`;
+                return `<div class="series-quick-item ${isCur ? 'current' : ''}" data-action="open-detail-series" data-id="${escapeHtml(sb.id)}" data-series="${escapeHtml(sName)}" data-media="${mType}" title="${escapeHtml(sb.title)}"><div class="series-quick-thumb">${sb.cover ? `<img src="${escapeHtml(sb.cover)}" loading="lazy" />` : `<span>${escapeHtml(lbl)}</span>`}</div><div class="series-quick-label">${isCur ? '● ' : ''}${escapeHtml(lbl)}</div></div>`;
               }).join('')}
             </div>
           </div>`;
@@ -1408,10 +1459,10 @@
     }
     document.getElementById('detailContent').innerHTML = `
       <div class="detail-hero">
-        <div class="detail-cover" ${b.cover ? `style="cursor:zoom-in;" onclick="openLightbox('${b.cover}', '${escapeHtml(b.title)}')"` : ''}>${b.cover ? `<img src="${b.cover}" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}</div>
+        <div class="detail-cover" ${b.cover ? `style="cursor:zoom-in;" data-action="lightbox" data-src="${escapeHtml(b.cover)}" data-cap="${escapeHtml(b.title)}"` : ''}>${b.cover ? `<img src="${escapeHtml(b.cover)}" />` : `<div class="cover-placeholder">${escapeHtml(b.title)}</div>`}</div>
         <div class="detail-info">
           <div class="detail-book-title">${escapeHtml(b.title)}</div>
-          ${b.originalTitle ? `<div class="detail-orig-line"><span>${escapeHtml(b.originalTitle)}</span><button type="button" class="copy-mini-btn" onclick="copyText('${escapeHtml(b.originalTitle)}', '已複製原文名')">複製</button></div>` : ''}
+          ${b.originalTitle ? `<div class="detail-orig-line"><span>${escapeHtml(b.originalTitle)}</span><button type="button" class="copy-mini-btn" data-action="copy-text" data-text="${escapeHtml(b.originalTitle)}" data-label="已複製原文名">複製</button></div>` : ''}
           <div class="detail-meta-line">${escapeHtml(getMediaLabel(mType))}${b.author ? ` · ${escapeHtml(b.author)}` : ''}</div>
           ${b.publisher ? `<div class="detail-meta-line">${escapeHtml(b.publisher)}</div>` : ''}
           <div class="detail-stars">${starsStr}</div>
@@ -1432,8 +1483,8 @@
     const nextVol = books.reduce((max, b) => Math.max(max, Number(b.volume) || 0), 0) + 1, sample = books[books.length - 1] || {};
     document.getElementById('addNextVolumeBtn').onclick = () => { closeModal('seriesModal'); openEditModal(null, { mediaType: mType, title: `${seriesName} ${nextVol}`, originalTitle: sample.originalTitle || '', author: sample.author || '', publisher: sample.publisher || '', series: seriesName, volume: nextVol, categories: getBookCategories(sample), acquisition: sample.acquisition || 'bought', bookEdition: sample.bookEdition || '' }); };
     document.getElementById('seriesListContainer').innerHTML = books.map(b => `
-      <div class="series-item" onclick="closeModal('seriesModal'); openDetailModal('${escapeHtml(b.id)}', { seriesName: '${escapeHtml(seriesName)}', mediaType: '${mType}' })">
-        ${b.cover ? `<img class="series-thumb" src="${b.cover}" />` : `<div class="series-thumb"></div>`}
+      <div class="series-item" data-action="series-detail" data-id="${escapeHtml(b.id)}" data-series="${escapeHtml(seriesName)}" data-media="${mType}">
+        ${b.cover ? `<img class="series-thumb" src="${escapeHtml(b.cover)}" />` : `<div class="series-thumb"></div>`}
         <div style="flex:1; min-width:0;"><div style="font-weight:700; font-size:14px;">${b.volume ? `第 ${b.volume} 集 · ` : ''}${escapeHtml(b.title)}</div><div style="font-size:12px; color:var(--sub); margin-top:2px;"><span class="status-pill ${b.status}" style="padding:1px 7px; font-size:11px;">${escapeHtml(getStatusLabel(b.status))}</span>${b.date ? ` · ${escapeHtml(b.date)}` : ''}</div></div>
         <div style="color:var(--sub);">›</div>
       </div>`).join('');
@@ -1447,7 +1498,6 @@
     if (!sortedMonths.includes(selectedStatsMonth)) selectedStatsMonth = sortedMonths[0];
     renderStatsBody(); document.getElementById('statsModal').classList.add('open');
   }
-  function switchStatsView(tab) { statsActiveTab = tab; document.getElementById('statsTabOverview').classList.toggle('active', tab === 'overview'); document.getElementById('statsTabPerks').classList.toggle('active', tab === 'perks'); renderStatsBody(); }
   function renderStatsBody() {
     const container = document.getElementById('statsContent');
     if (statsActiveTab === 'perks') { renderPerksWall(container); return; }
@@ -1462,11 +1512,11 @@
     if (rawPct > 100) { barClass = 'over'; statusMsg = `⚠️ 超支 NT$ ${(monthTotalSpent - budget).toLocaleString()} (${rawPct}%)`; } else if (rawPct >= 80) { barClass = 'near'; statusMsg = `🔔 接近預算上限 (${rawPct}%)`; }
     const recent6 = sortedMonths.slice(0, 6).reverse(), mTotals = recent6.map(m => ({ m, amt: allBooks.filter(b => getItemSpendDate(b).startsWith(m)).reduce((s, b) => s + getItemSpendAmount(b), 0) })), maxTrend = Math.max(budget, ...mTotals.map(x => x.amt), 1);
     container.innerHTML = `
-      <div class="form-row"><select onchange="selectedStatsMonth = this.value; renderStatsBody();">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+      <div class="form-row"><select id="statsMonthSelect">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
       <div class="budget-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div><div style="font-size:12px; color:var(--sub);">${escapeHtml(selectedStatsMonth)}</div><div style="font-size:19px; font-weight:700;">NT$ ${monthTotalSpent.toLocaleString()} <span style="font-size:13px; color:var(--sub);">/ NT$ ${budget.toLocaleString()}</span></div></div>
-          <div style="display:flex; gap:6px; align-items:center;"><input type="number" id="budgetGoalInput" value="${budget}" min="100" step="100" style="width:86px; padding:6px 8px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);" /><button type="button" class="icon-btn" style="font-weight:600;" onclick="saveMonthlyBudget()">儲存</button></div>
+          <div style="display:flex; gap:6px; align-items:center;"><input type="number" id="budgetGoalInput" value="${budget}" min="100" step="100" style="width:86px; padding:6px 8px; font-size:13px; border:1px solid var(--border); border-radius:8px; background:var(--card); color:var(--text);" /><button type="button" class="icon-btn" style="font-weight:600;" data-action="save-budget">儲存</button></div>
         </div>
         <div class="budget-bar-track"><div class="budget-bar-fill ${barClass}" style="width:${pct}%"></div></div>
         <div style="font-size:12px; font-weight:600;">${escapeHtml(statusMsg)}</div>
@@ -1477,19 +1527,19 @@
         <div class="stat-box"><div class="label">總收藏數</div><div class="num">${allBooks.length}</div><div style="font-size:11px; color:var(--sub);">書籍 ${allBooks.filter(b => getMediaType(b) === 'book').length} 本</div></div>
       </div>
       <div class="budget-card" style="margin-bottom:0;"><div style="font-size:12px; font-weight:700; margin-bottom:8px;">近 6 個月消費趨勢</div>${mTotals.map(x => `<div class="trend-row"><span class="trend-label">${x.m}</span><div class="trend-track"><div class="trend-fill" style="width:${Math.min(100, Math.round((x.amt / maxTrend) * 100))}%"></div></div><span class="trend-val">$${x.amt.toLocaleString()}</span></div>`).join('')}</div>`;
+    document.getElementById('statsMonthSelect')?.addEventListener('change', (e) => { selectedStatsMonth = e.target.value; renderStatsBody(); });
   }
-  function saveMonthlyBudget() { const val = Number(document.getElementById('budgetGoalInput').value); if (!val || val <= 0) return; localStorage.setItem(BUDGET_STORAGE_KEY, String(Math.round(val))); renderStatsBody(); }
 
   function renderPerksWall(container) {
     const allPerkEntries = []; allBooks.forEach(item => { getItemPerksList(item).forEach(p => allPerkEntries.push({ item, perk: p })); });
     const filtered = selectedPerkMedia === 'ALL' ? allPerkEntries : allPerkEntries.filter(e => getMediaType(e.item) === selectedPerkMedia);
     container.innerHTML = `
       <div class="media-bar" style="margin-bottom:8px;">
-        <button type="button" class="media-pill ${selectedPerkMedia === 'ALL' ? 'active' : ''}" onclick="selectedPerkMedia = 'ALL'; renderStatsBody();">全部 (${allPerkEntries.length})</button>
-        <button type="button" class="media-pill ${selectedPerkMedia === 'book' ? 'active' : ''}" onclick="selectedPerkMedia = 'book'; renderStatsBody();">📚 書籍</button>
-        <button type="button" class="media-pill ${selectedPerkMedia === 'movie' ? 'active' : ''}" onclick="selectedPerkMedia = 'movie'; renderStatsBody();">🎬 電影</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'ALL' ? 'active' : ''}" data-action="perk-filter" data-media="ALL">全部 (${allPerkEntries.length})</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'book' ? 'active' : ''}" data-action="perk-filter" data-media="book">📚 書籍</button>
+        <button type="button" class="media-pill ${selectedPerkMedia === 'movie' ? 'active' : ''}" data-action="perk-filter" data-media="movie">🎬 電影</button>
       </div>
-      ${filtered.length === 0 ? `<div class="empty-state" style="padding:36px 12px;">尚無特典紀錄</div>` : `<div class="perk-wall-grid">${filtered.map(({ item, perk }) => `<div class="perk-wall-card" onclick="closeModal('statsModal'); openDetailModal('${escapeHtml(item.id)}', null)"><div class="perk-wall-img-box">${perk.photo ? `<img src="${perk.photo}" loading="lazy" />` : `<span>🎁</span>`}</div><div style="font-size:12px; font-weight:700; word-break:break-word;">${escapeHtml(perk.name || '特典')}</div>${perk.source ? `<div style="font-size:10px; color:var(--accent);">${escapeHtml(perk.source)}</div>` : ''}<div style="font-size:11px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div></div>`).join('')}</div>`}`;
+      ${filtered.length === 0 ? `<div class="empty-state" style="padding:36px 12px;">尚無特典紀錄</div>` : `<div class="perk-wall-grid">${filtered.map(({ item, perk }) => `<div class="perk-wall-card" data-action="perk-detail" data-id="${escapeHtml(item.id)}"><div class="perk-wall-img-box">${perk.photo ? `<img src="${escapeHtml(perk.photo)}" loading="lazy" />` : `<span>🎁</span>`}</div><div style="font-size:12px; font-weight:700; word-break:break-word;">${escapeHtml(perk.name || '特典')}</div>${perk.source ? `<div style="font-size:10px; color:var(--accent);">${escapeHtml(perk.source)}</div>` : ''}<div style="font-size:11px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.title)}</div></div>`).join('')}</div>`}`;
   }
 
   function openSettingsModal() {
@@ -1497,6 +1547,7 @@
     document.getElementById('prefLang').value = p.lang || 'zh-Hant'; document.getElementById('prefIcon').value = p.icon || '📚';
     document.getElementById('prefTitle').value = p.title || ''; document.getElementById('prefFontSize').value = p.fontSize || 'md';
     document.getElementById('prefTheme').value = p.theme || 'default'; document.getElementById('prefPageSize').value = String(p.pageSize || 24);
+    document.getElementById('importMode').value = p.importMode || 'merge';
     const lastIso = localStorage.getItem(LAST_BACKUP_KEY), warnBox = document.getElementById('backupWarningBox');
     if (lastIso) {
       const days = Math.floor((Date.now() - new Date(lastIso).getTime()) / (1000 * 60 * 60 * 24));
@@ -1507,12 +1558,6 @@
       warnBox.style.display = allBooks.length > 0 ? 'block' : 'none'; warnBox.textContent = '書庫目前尚未備份過，建議定期匯出 JSON 備份檔。';
     }
     applyVisualState(p); document.getElementById('settingsModal').classList.add('open');
-  }
-  function switchSettingsTab(tab) { document.getElementById('settingsTabPrefs').classList.toggle('active', tab === 'prefs'); document.getElementById('settingsTabBackup').classList.toggle('active', tab === 'backup'); document.getElementById('settingsPrefsPane').style.display = tab === 'prefs' ? 'block' : 'none'; document.getElementById('settingsBackupPane').style.display = tab === 'backup' ? 'block' : 'none'; }
-  function resetDefaultPrefs() { localStorage.removeItem(PREFS_STORAGE_KEY); openSettingsModal(); renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf(); }
-  function savePreferences() {
-    localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({ lang: document.getElementById('prefLang').value || 'zh-Hant', icon: document.getElementById('prefIcon').value || '📚', title: document.getElementById('prefTitle').value.trim(), fontSize: document.getElementById('prefFontSize').value || 'md', theme: document.getElementById('prefTheme').value || 'default', pageSize: Number(document.getElementById('prefPageSize').value) || 24 }));
-    applyPreferences(); renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf(); closeModal('settingsModal');
   }
 
   function compressImageDataUrl(dataUrl, maxW = 800, quality = 0.82) {
@@ -1532,22 +1577,13 @@
     if (!currentPerksList.length) { el.innerHTML = `<div style="font-size:12px; color:var(--sub); padding:4px 0;">尚無特典，點右上角「＋ 新增一筆」加入。</div>`; return; }
     el.innerHTML = currentPerksList.map((p, idx) => `
       <div class="perk-edit-row">
-        <div class="perk-edit-thumb" onclick="triggerPerkPhotoForIndex(${idx})" title="上傳特典照片">${p.photo ? `<img src="${p.photo}" />` : `<span style="font-size:18px;">📷</span>`}</div>
+        <div class="perk-edit-thumb" data-action="perk-photo" data-idx="${idx}" title="上傳特典照片">${p.photo ? `<img src="${escapeHtml(p.photo)}" />` : `<span style="font-size:18px;">📷</span>`}</div>
         <div class="perk-edit-fields">
-          <input type="text" placeholder="特典名稱（如：首刷小卡、海報）" value="${escapeHtml(p.name || '')}" oninput="currentPerksList[${idx}].name = this.value" />
-          <input type="text" placeholder="來源／通路（選填，如：誠品、影院）" value="${escapeHtml(p.source || '')}" oninput="currentPerksList[${idx}].source = this.value" />
+          <input type="text" placeholder="特典名稱（如：首刷小卡、海報）" value="${escapeHtml(p.name || '')}" data-perk-field="name" data-idx="${idx}" />
+          <input type="text" placeholder="來源／通路（選填，如：誠品、影院）" value="${escapeHtml(p.source || '')}" data-perk-field="source" data-idx="${idx}" />
         </div>
-        <button type="button" class="perk-del-btn" onclick="removePerkRow(${idx})" title="刪除此特典">✕</button>
+        <button type="button" class="perk-del-btn" data-action="remove-perk" data-idx="${idx}" title="刪除此特典">✕</button>
       </div>`).join('');
-  }
-  function addPerkRow() { currentPerksList.push({ name: '', source: '', photo: '' }); renderPerkEditList(); }
-  function removePerkRow(idx) { currentPerksList.splice(idx, 1); renderPerkEditList(); }
-  function triggerPerkPhotoForIndex(idx) { activePerkPhotoIndex = idx; document.getElementById('perkPhotoInput').value = ''; document.getElementById('perkPhotoInput').click(); }
-  function handlePerkPhotoPicked(e) {
-    const file = e.target.files[0]; if (!file || activePerkPhotoIndex < 0) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => { currentPerksList[activePerkPhotoIndex].photo = await compressImageDataUrl(ev.target.result, 850, 0.82); renderPerkEditList(); };
-    reader.readAsDataURL(file);
   }
 
   function onStatusChange() {
@@ -1563,22 +1599,7 @@
     if (match) { box.style.display = 'block'; document.getElementById('duplicateBookSummary').textContent = `《${match.title}》 (${getStatusLabel(match.status)})`; document.getElementById('openExistingBookBtn').onclick = () => { closeModal('editModal'); openDetailModal(match.id, null); }; }
     else box.style.display = 'none';
   }
-  function openAlbumAsItem() { imagePickMode = 'new_item_album'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
-  function triggerAlbumForCover() { imagePickMode = 'album_cover'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
-  function triggerCameraForCover() { imagePickMode = 'camera_crop'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
-  function scanCoverOcr() { imagePickMode = 'ocr_cover'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
-  function handleImageFileForMode(e) {
-    const file = e.target.files[0]; if (!file) return;
-    const reader = new FileReader();
-    reader.onload = async (ev) => {
-      const rawUrl = ev.target.result;
-      if (imagePickMode === 'new_item_album') { const c = await compressImageDataUrl(rawUrl, 520, 0.82); openEditModal(null, { mediaType: getDefaultNewMediaType(), cover: c }); await runCoverOcrAndFill(c); }
-      else if (imagePickMode === 'album_cover') { currentCoverDataUrl = await compressImageDataUrl(rawUrl, 520, 0.82); updateCoverPreview(); }
-      else if (imagePickMode === 'camera_crop') { cropImg = new Image(); cropImg.onload = () => openCropModal(); cropImg.src = rawUrl; }
-      else if (imagePickMode === 'ocr_cover') { currentCoverDataUrl = await compressImageDataUrl(rawUrl, 520, 0.82); updateCoverPreview(); await runCoverOcrAndFill(currentCoverDataUrl); }
-    };
-    reader.readAsDataURL(file);
-  }
+
   async function runCoverOcrAndFill(dataUrl) {
     if (!window.Tesseract) return; const statusEl = document.getElementById('lookupStatusText'); statusEl.textContent = 'OCR 辨識中...';
     try { const worker = await Tesseract.createWorker('chi_tra+eng'); const { data } = await worker.recognize(dataUrl); await worker.terminate(); const lines = (data.text || '').split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 2); if (lines[0] && !document.getElementById('bookTitle').value.trim()) { document.getElementById('bookTitle').value = lines[0]; checkSimilarTitle(); } statusEl.textContent = '辨識完成'; } catch { statusEl.textContent = ''; }
@@ -1589,8 +1610,6 @@
     try { codeReader = new ZXing.BrowserMultiFormatReader(); await codeReader.decodeFromConstraints({ video: { facingMode: 'environment' } }, document.getElementById('scannerVideo'), (result) => { if (result) { const isbn = result.getText().replace(/[^0-9X]/gi, ''); if (isbn.length === 10 || isbn.length === 13) { closeScanner(); handleScannedIsbn(isbn); } } }); } catch {}
   }
   function closeScanner() { if (codeReader) { codeReader.reset(); codeReader = null; } closeModal('scannerModal'); }
-  function lookupManualIsbn() { const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, ''); if (!isbn) return; closeScanner(); handleScannedIsbn(isbn); }
-  function reLookupFromFormIsbn() { const isbn = document.getElementById('bookIsbn').value.replace(/[^0-9X]/gi, ''); if (isbn) queryIsbnMetadata(isbn, true); }
   async function handleScannedIsbn(isbn) {
     const existing = allBooks.find(b => getMediaType(b) === 'book' && (b.isbn || '').replace(/[^0-9X]/gi, '') === isbn);
     openEditModal(null, { mediaType: 'book', isbn, title: existing ? existing.title : '', author: existing ? existing.author : '', publisher: existing ? (existing.publisher || '') : '', totalPage: existing ? existing.totalPage : '', categories: existing ? getBookCategories(existing) : [], cover: existing ? existing.cover : '', duplicateBook: existing || null });
@@ -1598,8 +1617,9 @@
   }
   async function queryIsbnMetadata(isbn, overwriteEmptyOnly = true) {
     const statusEl = document.getElementById('lookupStatusText'); statusEl.textContent = `查詢 ISBN ${isbn}...`;
+    const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 6000);
     try {
-      const gData = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`)).json();
+      const gData = await (await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(isbn)}`, { signal: ctrl.signal })).json();
       if (gData.items && gData.items[0]) {
         const info = gData.items[0].volumeInfo || {};
         if (info.title && (overwriteEmptyOnly || !document.getElementById('bookTitle').value.trim())) document.getElementById('bookTitle').value = info.title;
@@ -1608,21 +1628,19 @@
         if (info.pageCount && (overwriteEmptyOnly || !document.getElementById('bookTotalPage').value.trim())) document.getElementById('bookTotalPage').value = info.pageCount;
       }
       statusEl.textContent = '查詢完成';
-    } catch { statusEl.textContent = ''; }
+    } catch { statusEl.textContent = ''; } finally { clearTimeout(timer); }
   }
 
   function onMediaTypeChange() {
     const mType = document.getElementById('itemMediaType').value, isBook = mType === 'book', isMovie = mType === 'movie', isEpMedia = mType === 'anime' || mType === 'series';
     document.getElementById('bookPagesRow').style.display = isBook ? 'grid' : 'none'; document.getElementById('bookAcquisitionPanel').style.display = isBook ? 'block' : 'none';
     document.getElementById('isbnFieldRow').style.display = isBook ? 'block' : 'none'; document.getElementById('moviePanel').style.display = isMovie ? 'block' : 'none';
-    document.getElementById('episodeProgressRow').style.display = isEpMedia ? 'grid' : 'none'; onBookAcquisitionChange(); onMovieVenueChange();
-  }
-  function onBookAcquisitionChange() {
+    document.getElementById('episodeProgressRow').style.display = isEpMedia ? 'grid' : 'none';
     const isBought = document.getElementById('bookAcquisition').value !== 'borrowed';
     document.getElementById('borrowSourceRow').style.display = isBought ? 'none' : 'block'; document.getElementById('bookPriceRow').style.display = isBought ? 'block' : 'none';
     document.getElementById('bookPurchaseDateRow').style.display = isBought ? 'grid' : 'none'; document.getElementById('bookEditionRow').style.display = isBought ? 'block' : 'none';
+    document.getElementById('theaterDetailFields').style.display = document.getElementById('movieVenueType').value === 'theater' ? 'block' : 'none';
   }
-  function onMovieVenueChange() { document.getElementById('theaterDetailFields').style.display = document.getElementById('movieVenueType').value === 'theater' ? 'block' : 'none'; }
 
   function openEditModal(bookId = null, prefill = {}) {
     updateDatalists();
@@ -1648,7 +1666,7 @@
     else dupBox.style.display = 'none';
 
     selectedCategories = getBookCategories(book); renderCategoryChipPicker();
-    currentCoverDataUrl = book.cover || ''; updateCoverPreview();
+    currentCoverDataUrl = book.cover || book.coverUrl || ''; updateCoverPreview();
     candidateCovers = prefill.candidateCovers || []; renderCandidateCovers();
     setRating(book.rating || 5); document.getElementById('deleteBookBtn').style.display = isEdit ? 'block' : 'none';
     onMediaTypeChange();
@@ -1656,12 +1674,10 @@
     document.getElementById('editModal').classList.add('open');
   }
 
-  function renderCategoryChipPicker() { const pool = [...new Set([...getAllNormalizedCategories(), ...selectedCategories])]; document.getElementById('categoryChipPicker').innerHTML = pool.map(cat => `<div class="tag-chip ${selectedCategories.includes(cat) ? 'selected' : ''}" onclick="toggleCategoryChip('${escapeHtml(cat)}')">${escapeHtml(cat)}</div>`).join(''); }
-  function toggleCategoryChip(cat) { const norm = normalizeCategory(cat); selectedCategories = selectedCategories.includes(norm) ? selectedCategories.filter(c => c !== norm) : [...selectedCategories, norm]; renderCategoryChipPicker(); }
-  function addCustomCategoryTag() { const input = document.getElementById('newCategoryInput'), norm = normalizeCategory(input.value); if (!norm) return; if (!selectedCategories.includes(norm)) selectedCategories.push(norm); input.value = ''; renderCategoryChipPicker(); }
+  function renderCategoryChipPicker() { const pool = [...new Set([...getAllNormalizedCategories(), ...selectedCategories])]; document.getElementById('categoryChipPicker').innerHTML = pool.map(cat => `<div class="tag-chip ${selectedCategories.includes(cat) ? 'selected' : ''}" data-action="toggle-cat" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</div>`).join(''); }
   function renderCandidateCovers() {
     const box = document.getElementById('candidateCoversBox'); if (!candidateCovers.length) { box.style.display = 'none'; return; }
-    box.style.display = 'block'; document.getElementById('candidateCoversList').innerHTML = candidateCovers.map((url, idx) => `<div class="candidate-item ${currentCoverDataUrl === url ? 'active' : ''}" onclick="currentCoverDataUrl=candidateCovers[${idx}];updateCoverPreview();renderCandidateCovers();"><img src="${url}" /></div>`).join('');
+    box.style.display = 'block'; document.getElementById('candidateCoversList').innerHTML = candidateCovers.map((url, idx) => `<div class="candidate-item ${currentCoverDataUrl === url ? 'active' : ''}" data-action="pick-candidate" data-idx="${idx}"><img src="${escapeHtml(url)}" /></div>`).join('');
   }
 
   let cropImg = new Image(), cropBox = { x: 40, y: 30, w: 140, h: 210 }, draggingMode = null, dragStart = { x: 0, y: 0 };
@@ -1679,18 +1695,13 @@
     ctx.fillRect(0, cropBox.y, cropBox.x, cropBox.h); ctx.fillRect(cropBox.x + cropBox.w, cropBox.y, canvas.width - (cropBox.x + cropBox.w), cropBox.h);
     ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2; ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
   }
-  (function bindCropEvents() {
+  (() => {
     const canvas = document.getElementById('cropCanvas'), getPos = (e) => { const r = canvas.getBoundingClientRect(), p = e.touches ? e.touches[0] : e; return { x: p.clientX - r.left, y: p.clientY - r.top }; };
     const onDown = (e) => { const p = getPos(e); draggingMode = (p.x >= cropBox.x + cropBox.w - 24 && p.y >= cropBox.y + cropBox.h - 24) ? 'resize' : (p.x >= cropBox.x && p.x <= cropBox.x + cropBox.w && p.y >= cropBox.y && p.y <= cropBox.y + cropBox.h ? 'move' : null); dragStart = p; };
     const onMove = (e) => { if (!draggingMode) return; e.preventDefault(); const p = getPos(e), dx = p.x - dragStart.x, dy = p.y - dragStart.y; if (draggingMode === 'move') { cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx)); cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy)); } else { cropBox.w = Math.max(50, Math.min(canvas.width - cropBox.x, cropBox.w + dx)); cropBox.h = Math.max(60, Math.min(canvas.height - cropBox.y, cropBox.h + dy)); } dragStart = p; drawCropCanvas(); };
     canvas.addEventListener('mousedown', onDown); canvas.addEventListener('mousemove', onMove); window.addEventListener('mouseup', () => draggingMode = null);
     canvas.addEventListener('touchstart', onDown, { passive: false }); canvas.addEventListener('touchmove', onMove, { passive: false }); window.addEventListener('touchend', () => draggingMode = null);
   })();
-  function applyCrop() {
-    const canvas = document.getElementById('cropCanvas'), rx = cropImg.width / canvas.width, ry = cropImg.height / canvas.height, out = document.createElement('canvas'), tw = Math.min(420, cropBox.w * rx), th = Math.round(tw * ((cropBox.h * ry) / (cropBox.w * rx)));
-    out.width = tw; out.height = th; out.getContext('2d').drawImage(cropImg, cropBox.x * rx, cropBox.y * ry, cropBox.w * rx, cropBox.h * ry, 0, 0, tw, th);
-    currentCoverDataUrl = out.toDataURL('image/jpeg', 0.82); updateCoverPreview(); closeModal('cropModal');
-  }
 
   function updateDatalists() {
     document.getElementById('seriesSuggestions').innerHTML = [...new Set(allBooks.map(b => b.series).filter(Boolean))].map(s => `<option value="${escapeHtml(s)}">`).join('');
@@ -1698,82 +1709,253 @@
     document.getElementById('publisherSuggestions').innerHTML = [...new Set(allBooks.map(b => b.publisher).filter(Boolean))].map(p => `<option value="${escapeHtml(p)}">`).join('');
     document.getElementById('theaterSuggestions').innerHTML = [...new Set(allBooks.map(b => b.movieTheaterName).filter(Boolean))].map(t => `<option value="${escapeHtml(t)}">`).join('');
   }
-  function updateCoverPreview() { const img = document.getElementById('editCoverPreview'), ph = document.getElementById('editCoverPlaceholder'); if (currentCoverDataUrl) { img.src = currentCoverDataUrl; img.style.display = 'block'; ph.style.display = 'none'; } else { img.style.display = 'none'; ph.style.display = 'block'; } }
-  document.getElementById('starPicker').addEventListener('click', (e) => { if (e.target.dataset.val) setRating(Number(e.target.dataset.val)); });
+  function updateCoverPreview() {
+    const img = document.getElementById('editCoverPreview'), ph = document.getElementById('editCoverPlaceholder');
+    if (currentCoverDataUrl) { img.src = currentCoverDataUrl; img.style.display = 'block'; ph.style.display = 'none'; } else { img.style.display = 'none'; ph.style.display = 'block'; }
+  }
   function setRating(val) { currentRating = val; document.querySelectorAll('#starPicker span').forEach(el => el.classList.toggle('active', Number(el.dataset.val) <= val)); }
 
   async function saveBook() {
-    const title = document.getElementById('bookTitle').value.trim(); if (!title) { showToast('請輸入書名 / 片名'); return; }
-    const pendingCat = normalizeCategory(document.getElementById('newCategoryInput').value); if (pendingCat && !selectedCategories.includes(pendingCat)) selectedCategories.push(pendingCat);
-    const finalCats = [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))]; if (!finalCats.length) finalCats.push('未分類');
-    const mType = document.getElementById('itemMediaType').value, status = document.getElementById('bookStatus').value, totalPage = Number(document.getElementById('bookTotalPage').value) || 0;
-    let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0; if (mType === 'book' && status === 'finished' && totalPage > 0) currentPage = totalPage;
+    const title = document.getElementById('bookTitle').value.trim(); if (!title) return;
+    const pendingCat = normalizeCategory(document.getElementById('newCategoryInput').value);
+    if (pendingCat && !selectedCategories.includes(pendingCat)) selectedCategories.push(pendingCat);
+    const finalCats = [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))];
+    if (!finalCats.length) finalCats.push('未分類');
+    const mType = document.getElementById('itemMediaType').value, status = document.getElementById('bookStatus').value;
+    const totalPage = Number(document.getElementById('bookTotalPage').value) || 0;
+    let currentPage = Number(document.getElementById('bookCurrentPage').value) || 0;
+    if (mType === 'book' && status === 'finished' && totalPage > 0) currentPage = totalPage;
     const bookPurchaseDate = document.getElementById('bookPurchaseDate').value, moviePurchaseDate = document.getElementById('moviePurchaseDate').value;
-    const cleanedPerks = currentPerksList.map(p => ({ name: (p.name || '').trim(), source: (p.source || '').trim(), photo: p.photo || '' })).filter(p => p.name || p.source || p.photo);
     const item = {
-      id: document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, mediaType: mType, title, originalTitle: document.getElementById('bookOriginalTitle').value.trim(),
-      author: document.getElementById('bookAuthor').value.trim(), publisher: document.getElementById('bookPublisher').value.trim(), series: document.getElementById('bookSeries').value.trim(), volume: Number(document.getElementById('bookVolume').value) || null,
-      status, date: document.getElementById('bookDate').value, purchaseDate: mType === 'book' ? bookPurchaseDate : (mType === 'movie' ? moviePurchaseDate : ''), currentPage, totalPage,
-      acquisition: document.getElementById('bookAcquisition').value, bookBorrowSource: document.getElementById('bookBorrowSource').value.trim(), bookPrice: document.getElementById('bookPrice').value !== '' ? Number(document.getElementById('bookPrice').value) : null,
-      bookPurchaseDate, bookEdition: document.getElementById('bookEdition').value, bookFirstEdition: document.getElementById('bookFirstEdition').value, isbn: document.getElementById('bookIsbn').value.trim(),
-      movieDuration: Number(document.getElementById('movieDuration').value) || null, movieVenueType: document.getElementById('movieVenueType').value, movieTheaterName: document.getElementById('movieTheaterName').value.trim(),
-      movieCost: document.getElementById('movieCost').value !== '' ? Number(document.getElementById('movieCost').value) : null, moviePurchaseDate,
-      perksList: cleanedPerks, perks: cleanedPerks.map(p => p.name).filter(Boolean).join('、'), perkPhoto: (cleanedPerks.find(p => p.photo) || {}).photo || '',
-      currentEpisode: Number(document.getElementById('currentEpisode').value) || 0, totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
-      categories: finalCats, category: finalCats[0], rating: currentRating, review: document.getElementById('bookReview').value.trim(), cover: currentCoverDataUrl, updatedAt: new Date().toISOString()
+      id: document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      mediaType: mType, title,
+      originalTitle: document.getElementById('bookOriginalTitle').value.trim(),
+      author: document.getElementById('bookAuthor').value.trim(),
+      publisher: document.getElementById('bookPublisher').value.trim(),
+      series: document.getElementById('bookSeries').value.trim(),
+      volume: Number(document.getElementById('bookVolume').value) || null,
+      status, date: document.getElementById('bookDate').value,
+      purchaseDate: mType === 'book' ? bookPurchaseDate : (mType === 'movie' ? moviePurchaseDate : ''),
+      currentPage, totalPage,
+      acquisition: document.getElementById('bookAcquisition').value,
+      bookBorrowSource: document.getElementById('bookBorrowSource').value.trim(),
+      bookPrice: document.getElementById('bookPrice').value !== '' ? Number(document.getElementById('bookPrice').value) : null,
+      bookPurchaseDate, bookEdition: document.getElementById('bookEdition').value, bookFirstEdition: document.getElementById('bookFirstEdition').value,
+      isbn: document.getElementById('bookIsbn').value.trim(),
+      movieDuration: Number(document.getElementById('movieDuration').value) || null,
+      movieVenueType: document.getElementById('movieVenueType').value,
+      movieTheaterName: document.getElementById('movieTheaterName').value.trim(),
+      movieCost: document.getElementById('movieCost').value !== '' ? Number(document.getElementById('movieCost').value) : null,
+      moviePurchaseDate, perksList: currentPerksList.filter(p => p && (p.name || p.photo || p.source)),
+      currentEpisode: Number(document.getElementById('currentEpisode').value) || 0,
+      totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
+      categories: finalCats, category: finalCats[0], rating: currentRating,
+      review: document.getElementById('bookReview').value.trim(), cover: currentCoverDataUrl, updatedAt: new Date().toISOString()
     };
-    await putBook(item); await loadAllBooks(); closeModal('editModal'); renderMediaFilterBar(); renderTabs(); renderShelf(); showToast('已儲存紀錄');
+    await putBook(item); await loadAllBooks(); closeModal('editModal');
+    renderMediaFilterBar(); renderTabs(); renderShelf(); showToast('已儲存');
   }
-  async function deleteCurrentBook() { const id = document.getElementById('bookId').value; if (!id || !confirm('確定要刪除這筆紀錄嗎？')) return; await removeBook(id); await loadAllBooks(); closeModal('editModal'); renderMediaFilterBar(); renderTabs(); renderShelf(); showToast('已刪除'); }
 
   function openShareModal() {
     const years = [...new Set(allBooks.map(b => (b.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
-    if (!years.includes('2026')) years.unshift('2026');
+    const curYear = String(new Date().getFullYear());
+    if (!years.includes(curYear)) years.unshift(curYear);
     document.getElementById('shareYearFilter').innerHTML = `<option value="ALL">${t('all')}</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
-    document.getElementById('shareMediaFilter').value = 'ALL'; renderSharePreview(); document.getElementById('shareModal').classList.add('open');
+    document.getElementById('shareMediaFilter').value = 'ALL';
+    renderSharePreview(); document.getElementById('shareModal').classList.add('open');
   }
   function renderSharePreview() {
     const y = document.getElementById('shareYearFilter').value, m = document.getElementById('shareMediaFilter').value;
     document.getElementById('shareCardHeading').textContent = `🏆 ${y === 'ALL' ? '' : `${y} `}${getDisplayTitle()}`;
     const picks = allBooks.filter(b => (y === 'ALL' || (b.date || '').startsWith(y)) && (m === 'ALL' || getMediaType(b) === m)).sort((a, b) => (b.rating || 0) - (a.rating || 0)).slice(0, 6);
-    document.getElementById('shareBooksList').innerHTML = picks.map(b => `<div class="share-book-row">${b.cover ? `<img src="${b.cover}" />` : ''}<div style="flex:1;"><div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div><div style="font-size:11px; opacity:0.85;">${escapeHtml(getMediaLabel(getMediaType(b)))} ・ ${'★'.repeat(b.rating || 0)}</div></div></div>`).join('');
-  }
-  async function exportShareImage() {
-    const canvas = await html2canvas(document.getElementById('shareCardCapture'), { scale: 2, useCORS: true, backgroundColor: '#162e27' });
-    canvas.toBlob(async (blob) => { const file = new File([blob], 'vault-picks.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }); else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'vault-picks.png'; a.click(); } });
+    document.getElementById('shareBooksList').innerHTML = picks.map(b => `<div class="share-book-row">${b.cover ? `<img src="${escapeHtml(b.cover)}" />` : ''}<div style="flex:1;"><div style="font-weight:700; font-size:14px;">${escapeHtml(b.title)}</div><div style="font-size:11px; opacity:0.85;">${escapeHtml(getMediaLabel(getMediaType(b)))} ・ ${'★'.repeat(b.rating || 0)}</div></div></div>`).join('');
   }
   function exportBackupJson() {
-    const nowIso = new Date().toISOString(); localStorage.setItem(LAST_BACKUP_KEY, nowIso);
+    const nowIso = new Date().toISOString();
+    localStorage.setItem(LAST_BACKUP_KEY, nowIso);
     const blob = new Blob([JSON.stringify({ schemaVersion: APP_VERSION, exportedAt: nowIso, items: allBooks, books: allBooks }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `vault-backup-${nowIso.slice(0, 10)}.json`; a.click();
-    document.getElementById('lastBackupHint').textContent = `${t('lastBackup')}${nowIso.slice(0, 16).replace('T', ' ')}`; document.getElementById('backupWarningBox').style.display = 'none'; showToast('已匯出備份檔');
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = `vault-backup-${nowIso.slice(0, 10)}.json`; a.click();
+    URL.revokeObjectURL(url);
+    document.getElementById('lastBackupHint').textContent = `${t('lastBackup')}${nowIso.slice(0, 16).replace('T', ' ')}`;
+    showToast('已匯出備份');
   }
-  function importBackupJson(e) {
-    const file = e.target.files[0]; if (!file) return; const reader = new FileReader();
+  function importBackupJson(file) {
+    if (!file) return;
+    const reader = new FileReader();
     reader.onload = async (ev) => {
       try {
-        const data = JSON.parse(ev.target.result), list = Array.isArray(data) ? data : (data.items || data.books || []), valid = list.filter(item => item && item.title), existingIds = new Set(allBooks.map(b => b.id));
-        const newCnt = valid.filter(i => !existingIds.has(i.id)).length, updCnt = valid.length - newCnt;
-        if (!confirm(`即將匯入 ${valid.length} 筆資料（預計新增 ${newCnt} 筆、更新 ${updCnt} 筆既有資料）。確定要繼續嗎？`)) return;
-        for (const item of valid) { item.id = item.id || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`; item.mediaType = getMediaType(item); await putBook(item); }
-        await loadAllBooks(); renderMediaFilterBar(); renderTabs(); renderShelf(); closeModal('settingsModal'); showToast(`已匯入 ${valid.length} 筆資料`);
-      } catch { showToast('備份檔格式錯誤'); }
+        const data = JSON.parse(ev.target.result), list = Array.isArray(data) ? data : (data.items || data.books);
+        if (!Array.isArray(list)) { showToast('JSON 格式不正確'); return; }
+        const mode = getPrefs().importMode || 'merge';
+        const existingIds = new Set(allBooks.map(b => b.id));
+        let added = 0, updated = 0, skipped = 0;
+        for (const raw of list) {
+          if (!raw || !raw.title) continue;
+          const item = { ...raw, id: raw.id || `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, mediaType: getMediaType(raw), cover: raw.cover || raw.coverUrl || '', perksList: getItemPerksList(raw) };
+          if (existingIds.has(item.id)) {
+            if (mode === 'skip') { skipped += 1; continue; }
+            await putBook(item); updated += 1;
+          } else {
+            await putBook(item); existingIds.add(item.id); added += 1;
+          }
+        }
+        await loadAllBooks(); renderMediaFilterBar(); renderTabs(); renderShelf(); closeModal('settingsModal');
+        showToast(`匯入完成：新增 ${added}、更新 ${updated}、略過 ${skipped}`);
+      } catch { showToast('JSON 格式不正確'); }
     };
     reader.readAsText(file);
   }
-  function closeModal(id) { if (id === 'settingsModal') applyPreferences(); document.getElementById(id).classList.remove('open'); }
+
+  // Event delegation
+  document.addEventListener('click', async (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) {
+      const wrap = document.querySelector('.mobile-more-wrap');
+      if (wrap && !wrap.contains(e.target)) closeMoreMenu();
+      return;
+    }
+    const action = target.dataset.action;
+    if (action === 'open-dashboard') openDashboardModal();
+    else if (action === 'toggle-search') { const bar = document.getElementById('searchBar'); bar.classList.toggle('open'); if (bar.classList.contains('open')) document.getElementById('searchInput').focus(); }
+    else if (action === 'clear-search') { document.getElementById('searchInput').value = ''; currentPageNum = 1; renderShelf(); }
+    else if (action === 'random-item') pickRandomItem();
+    else if (action === 'open-stats') openStatsModal();
+    else if (action === 'open-share') openShareModal();
+    else if (action === 'open-settings') openSettingsModal();
+    else if (action === 'toggle-more') { e.stopPropagation(); document.getElementById('morePopover').classList.toggle('open'); }
+    else if (action === 'more-random') { closeMoreMenu(); pickRandomItem(); }
+    else if (action === 'more-stats') { closeMoreMenu(); openStatsModal(); }
+    else if (action === 'more-share') { closeMoreMenu(); openShareModal(); }
+    else if (action === 'more-settings') { closeMoreMenu(); openSettingsModal(); }
+    else if (action === 'refresh-weather') syncAutoLocationWeather(true);
+    else if (action === 'toggle-sort-dir') { if (currentSortField !== 'default') { currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem(SORT_DIR_KEY, currentSortDir); updateSortControlsUi(); currentPageNum = 1; renderShelf(); } }
+    else if (action === 'set-view') setViewMode(target.dataset.view);
+    else if (action === 'primary-fab') { const m = getDefaultNewMediaType(); if (currentMediaFilter === 'ALL') openScanner(); else openEditModal(null, { mediaType: m }); }
+    else if (action === 'album-fab') { imagePickMode = 'new_item_album'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
+    else if (action === 'add-fab') openEditModal(null, { mediaType: getDefaultNewMediaType() });
+    else if (action === 'close-lightbox') closeLightbox(e);
+    else if (action === 'dismiss-changelog') dismissChangelog();
+    else if (action === 'open-changelog-manual') { closeModal('settingsModal'); openChangelogModal(true); }
+    else if (action === 'go-home') goHomeReset();
+    else if (action === 'close-modal') closeModal(target.dataset.modal);
+    else if (action === 'close-scanner') closeScanner();
+    else if (action === 'lookup-manual-isbn') { const isbn = document.getElementById('manualIsbnInput').value.replace(/[^0-9X]/gi, ''); if (isbn) { closeScanner(); handleScannedIsbn(isbn); } }
+    else if (action === 'pick-album-cover') { imagePickMode = 'album_cover'; document.getElementById('albumInput').value = ''; document.getElementById('albumInput').click(); }
+    else if (action === 'pick-camera-crop') { imagePickMode = 'camera_crop'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
+    else if (action === 'scan-ocr') { imagePickMode = 'ocr_cover'; document.getElementById('cameraInput').value = ''; document.getElementById('cameraInput').click(); }
+    else if (action === 'add-perk-row') { currentPerksList.push({ name: '', source: '', photo: '' }); renderPerkEditList(); }
+    else if (action === 'remove-perk') { currentPerksList.splice(Number(target.dataset.idx), 1); renderPerkEditList(); }
+    else if (action === 'perk-photo') { activePerkPhotoIndex = Number(target.dataset.idx); document.getElementById('perkPhotoInput').value = ''; document.getElementById('perkPhotoInput').click(); }
+    else if (action === 'add-custom-cat') { const inp = document.getElementById('newCategoryInput'), norm = normalizeCategory(inp.value); if (norm && !selectedCategories.includes(norm)) selectedCategories.push(norm); inp.value = ''; renderCategoryChipPicker(); }
+    else if (action === 'toggle-cat') { const norm = normalizeCategory(target.dataset.cat); selectedCategories = selectedCategories.includes(norm) ? selectedCategories.filter(c => c !== norm) : [...selectedCategories, norm]; renderCategoryChipPicker(); }
+    else if (action === 're-lookup-isbn') { const isbn = document.getElementById('bookIsbn').value.replace(/[^0-9X]/gi, ''); if (isbn) queryIsbnMetadata(isbn, true); }
+    else if (action === 'save-book') await saveBook();
+    else if (action === 'delete-book') { const id = document.getElementById('bookId').value; if (id && confirm('確定要刪除這筆紀錄嗎？')) { await removeBook(id); await loadAllBooks(); closeModal('editModal'); renderMediaFilterBar(); renderTabs(); renderShelf(); showToast('已刪除'); } }
+    else if (action === 'apply-crop') {
+      const canvas = document.getElementById('cropCanvas'), rx = cropImg.width / canvas.width, ry = cropImg.height / canvas.height, out = document.createElement('canvas'), tw = Math.min(420, cropBox.w * rx), th = Math.round(tw * ((cropBox.h * ry) / (cropBox.w * rx)));
+      out.width = tw; out.height = th; out.getContext('2d').drawImage(cropImg, cropBox.x * rx, cropBox.y * ry, cropBox.w * rx, cropBox.h * ry, 0, 0, tw, th);
+      currentCoverDataUrl = out.toDataURL('image/jpeg', 0.82); updateCoverPreview(); closeModal('cropModal');
+    }
+    else if (action === 'export-share-img') {
+      const canvas = await html2canvas(document.getElementById('shareCardCapture'), { scale: 2, useCORS: true, backgroundColor: '#162e27' });
+      canvas.toBlob(async (blob) => {
+        const file = new File([blob], 'vault-picks.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+        else { const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'vault-picks.png'; a.click(); URL.revokeObjectURL(url); }
+      });
+    }
+    else if (action === 'stats-tab') { statsActiveTab = target.dataset.tab; document.getElementById('statsTabOverview').classList.toggle('active', statsActiveTab === 'overview'); document.getElementById('statsTabPerks').classList.toggle('active', statsActiveTab === 'perks'); renderStatsBody(); }
+    else if (action === 'save-budget') { const val = Number(document.getElementById('budgetGoalInput').value); if (val > 0) { localStorage.setItem(BUDGET_STORAGE_KEY, String(Math.round(val))); renderStatsBody(); showToast('預算已更新'); } }
+    else if (action === 'perk-filter') { selectedPerkMedia = target.dataset.media; renderStatsBody(); }
+    else if (action === 'perk-detail') { closeModal('statsModal'); openDetailModal(target.dataset.id, null); }
+    else if (action === 'settings-tab') { const tab = target.dataset.tab; document.getElementById('settingsTabPrefs').classList.toggle('active', tab === 'prefs'); document.getElementById('settingsTabBackup').classList.toggle('active', tab === 'backup'); document.getElementById('settingsPrefsPane').style.display = tab === 'prefs' ? 'block' : 'none'; document.getElementById('settingsBackupPane').style.display = tab === 'backup' ? 'block' : 'none'; }
+    else if (action === 'reset-prefs') { localStorage.removeItem(PREFS_STORAGE_KEY); openSettingsModal(); renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf(); }
+    else if (action === 'save-prefs') {
+      localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+        lang: document.getElementById('prefLang').value || 'zh-Hant',
+        icon: document.getElementById('prefIcon').value || '📚',
+        title: document.getElementById('prefTitle').value.trim(),
+        fontSize: document.getElementById('prefFontSize').value || 'md',
+        theme: document.getElementById('prefTheme').value || 'default',
+        pageSize: Number(document.getElementById('prefPageSize').value) || 24,
+        importMode: document.getElementById('importMode').value || 'merge'
+      }));
+      applyPreferences(); renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf(); closeModal('settingsModal'); showToast('設定已儲存');
+    }
+    else if (action === 'export-json') exportBackupJson();
+    else if (action === 'trigger-import-json') document.getElementById('importJsonInput').click();
+    else if (action === 'dash-detail') { closeModal('dashboardModal'); openDetailModal(target.dataset.id, null); }
+    else if (action === 'dash-stats') { closeModal('dashboardModal'); openStatsModal(); }
+    else if (action === 'copy-shopping-list') copyShoppingList();
+    else if (action === 'select-media') { currentMediaFilter = target.dataset.media; currentTab = 'ALL'; currentPageNum = 1; renderMediaFilterBar(); renderTabs(); renderShelf(); }
+    else if (action === 'select-tab') { currentTab = target.dataset.tab; currentPageNum = 1; renderTabs(); renderShelf(); }
+    else if (action === 'go-page') { currentPageNum = Number(target.dataset.page); renderShelf(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (action === 'open-detail') openDetailModal(target.dataset.id, null);
+    else if (action === 'open-detail-series') openDetailModal(target.dataset.id, { seriesName: target.dataset.series, mediaType: target.dataset.media });
+    else if (action === 'open-series') openSeriesModal(target.dataset.series, target.dataset.media);
+    else if (action === 'series-detail') { closeModal('seriesModal'); openDetailModal(target.dataset.id, { seriesName: target.dataset.series, mediaType: target.dataset.media }); }
+    else if (action === 'lightbox') { e.stopPropagation(); openLightbox(target.dataset.src, target.dataset.cap || ''); }
+    else if (action === 'copy-text') { e.stopPropagation(); copyText(target.dataset.text, target.dataset.label || '已複製'); }
+    else if (action === 'pick-candidate') { currentCoverDataUrl = candidateCovers[Number(target.dataset.idx)]; updateCoverPreview(); renderCandidateCovers(); }
+  });
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.id === 'searchInput') { currentPageNum = 1; renderShelf(); }
+    else if (el.id === 'bookTitle') checkSimilarTitle();
+    else if (el.dataset.perkField) {
+      const idx = Number(el.dataset.idx);
+      if (currentPerksList[idx]) currentPerksList[idx][el.dataset.perkField] = el.value;
+    } else if (['prefLang', 'prefIcon', 'prefTitle', 'prefFontSize', 'prefTheme', 'prefPageSize', 'importMode'].includes(el.id)) {
+      previewLivePrefs();
+    }
+  });
+
+  document.addEventListener('change', async (e) => {
+    const el = e.target;
+    if (el.id === 'sortFieldSelect') { currentSortField = el.value || 'default'; localStorage.setItem(SORT_FIELD_KEY, currentSortField); updateSortControlsUi(); currentPageNum = 1; renderShelf(); }
+    else if (el.id === 'itemMediaType' || el.id === 'bookAcquisition' || el.id === 'movieVenueType') onMediaTypeChange();
+    else if (el.id === 'bookStatus') onStatusChange();
+    else if (el.id === 'shareYearFilter' || el.id === 'shareMediaFilter') renderSharePreview();
+    else if (['prefLang', 'prefIcon', 'prefFontSize', 'prefTheme', 'prefPageSize', 'importMode'].includes(el.id)) previewLivePrefs();
+    else if (el.id === 'importJsonInput') { importBackupJson(el.files?.[0]); el.value = ''; }
+    else if (el.id === 'perkPhotoInput') {
+      const file = el.files?.[0]; if (!file || activePerkPhotoIndex < 0) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => { currentPerksList[activePerkPhotoIndex].photo = await compressImageDataUrl(ev.target.result, 850, 0.82); renderPerkEditList(); };
+      reader.readAsDataURL(file); el.value = '';
+    } else if (el.id === 'albumInput' || el.id === 'cameraInput') {
+      const file = el.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const rawUrl = ev.target.result;
+        if (imagePickMode === 'new_item_album') { const c = await compressImageDataUrl(rawUrl, 520, 0.82); openEditModal(null, { mediaType: getDefaultNewMediaType(), cover: c }); await runCoverOcrAndFill(c); }
+        else if (imagePickMode === 'album_cover') { currentCoverDataUrl = await compressImageDataUrl(rawUrl, 520, 0.82); updateCoverPreview(); }
+        else if (imagePickMode === 'camera_crop') { cropImg = new Image(); cropImg.onload = () => openCropModal(); cropImg.src = rawUrl; }
+        else if (imagePickMode === 'ocr_cover') { currentCoverDataUrl = await compressImageDataUrl(rawUrl, 520, 0.82); updateCoverPreview(); await runCoverOcrAndFill(currentCoverDataUrl); }
+      };
+      reader.readAsDataURL(file); el.value = '';
+    }
+  });
+
+  document.getElementById('starPicker').addEventListener('click', (e) => { if (e.target.dataset.val) setRating(Number(e.target.dataset.val)); });
 
   (async function start() {
     applyPreferences();
-    document.getElementById('viewBtnLarge').classList.toggle('active', currentViewMode === 'large');
-    document.getElementById('viewBtnSmall').classList.toggle('active', currentViewMode === 'small');
-    document.getElementById('viewBtnList').classList.toggle('active', currentViewMode === 'list');
-    await initDB(); await loadAllBooks(); renderMediaFilterBar(); renderTabs(); renderShelf();
-    resizeDinoCanvas(); syncAutoLocationWeather(); requestAnimationFrame(drawDinoFrame); checkFirstRunVersionModal();
+    setViewMode(currentViewMode);
+    await initDB();
+    await loadAllBooks();
+    renderMediaFilterBar();
+    renderTabs();
+    renderShelf();
+    resizeDinoCanvas();
+    syncAutoLocationWeather(false);
+    dinoRafId = requestAnimationFrame(drawDinoFrame);
+    checkFirstRunVersionModal();
   })();
+})();
 </script>
 </body>
 </html>
-
-
-
+```[cite: 9, 10, 11]
