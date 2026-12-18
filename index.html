@@ -1,1750 +1,1559 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>典藏書目與特典庫 · Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>閱讀與影音收藏庫</title>
+  <script src="https://unpkg.com/@zxing/library@0.20.0/umd/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #f6f4ef;
+      --bg: #f6f5f0;
       --surface: #ffffff;
-      --surface-2: #efece4;
-      --ink: #1e1d1a;
-      --muted: #66625a;
-      --line: #dcd6c9;
-      --accent: #2c5e4f;
-      --accent-ink: #ffffff;
-      --accent-soft: #e4efe9;
-      --danger: #a63a3a;
-      --danger-soft: #fae8e8;
-      --warn: #8c5a14;
-      --warn-soft: #fdf2df;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --shadow-sm: 0 2px 8px rgba(30, 29, 26, 0.06);
-      --shadow-md: 0 10px 30px rgba(30, 29, 26, 0.12);
-      --font-ui: "Noto Sans TC", "PingFang TC", "Hiragino Sans", "Meiryo", "Noto Sans JP", "Noto Sans", system-ui, -apple-system, sans-serif;
-      --font-serif: "Noto Serif TC", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      --card: #ffffff;
+      --text: #1f2328;
+      --sub: #656d76;
+      --accent: #2f6f5e;
+      --accent-soft: #e6f2ee;
+      --border: #e5e4dd;
+      --pill-bg: #efeee8;
+      --warn: #d97706;
+      --danger: #cf222e;
+      --font-scale: 1;
+    }
+    body.font-sm { --font-scale: 0.86; }
+    body.font-md { --font-scale: 1; }
+    body.font-lg { --font-scale: 1.2; }
+    body.font-xl { --font-scale: 1.34; }
+
+    body.theme-white {
+      --bg: #ffffff; --surface: #ffffff; --card: #ffffff;
+      --text: #18181b; --sub: #52525b; --accent: #2563eb; --accent-soft: #eff6ff;
+      --border: #e4e4e7; --pill-bg: #f4f4f5;
+    }
+    body.theme-warm {
+      --bg: #f7efe2; --surface: #fffcf7; --card: #fffcf7;
+      --text: #2d2319; --sub: #75624e; --accent: #9a5b28; --accent-soft: #faeedf;
+      --border: #e6d7c3; --pill-bg: #efe3d0;
+    }
+    body.theme-dark {
+      --bg: #121514; --surface: #1b201e; --card: #1b201e;
+      --text: #eef2f0; --sub: #9aa6a0; --accent: #49a88d; --accent-soft: #1f352e;
+      --border: #2c3531; --pill-bg: #252c29;
     }
 
-    html[data-theme="dark"] {
-      --bg: #141413;
-      --surface: #1e1e1c;
-      --surface-2: #282825;
-      --ink: #efede6;
-      --muted: #a8a398;
-      --line: #383732;
-      --accent: #579c86;
-      --accent-ink: #0f1714;
-      --accent-soft: #1d332c;
-      --danger: #e07a7a;
-      --danger-soft: #3a1f1f;
-      --warn: #e5b368;
-      --warn-soft: #362915;
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Meiryo", sans-serif;
+      background: var(--bg); color: var(--text);
+      font-size: calc(14px * var(--font-scale));
+      padding-bottom: 92px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: var(--font-ui); line-height: 1.55; -webkit-font-smoothing: antialiased; }
-    button, input, select, textarea { font-family: inherit; color: inherit; }
-    button { cursor: pointer; }
+    header { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 14px 8px; width: 100%; max-width: 100%; }
+    .header-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; min-width: 0; }
+    .brand-btn { display: inline-flex; align-items: center; gap: 6px; background: transparent; border: none; padding: 2px 4px 2px 0; margin: 0; font-size: clamp(14px, calc(17px * var(--font-scale)), 21px); font-weight: 700; color: var(--text); cursor: pointer; text-align: left; line-height: 1.3; min-width: 0; flex: 1; }
+    .brand-btn span:last-child { overflow-wrap: anywhere; word-break: break-word; }
 
-    .app-header {
-      position: sticky; top: 0; z-index: 30;
-      background: color-mix(in srgb, var(--surface) 92%, transparent);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
-      padding: 12px 18px;
-      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-    }
-    .brand-group { display: flex; align-items: center; gap: 10px; }
-    .brand-title { margin: 0; font-size: 1.1rem; font-family: var(--font-serif); letter-spacing: 0.02em; }
-    .version-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+    .icon-btns { display: flex; gap: 6px; align-items: center; flex-shrink: 0; position: relative; }
+    .desktop-only-btns { display: flex; gap: 6px; align-items: center; }
+    .mobile-more-wrap { display: none; position: relative; }
+    .icon-btn { background: var(--pill-bg); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 6px 10px; font-size: clamp(12px, calc(13px * var(--font-scale)), 16px); line-height: 1.2; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .icon-btn:active { transform: scale(0.97); }
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 420px; justify-content: flex-end; }
-    .search-box { flex: 1 1 220px; max-width: 380px; position: relative; }
-    .search-box input {
-      width: 100%; padding: 8px 12px; border-radius: var(--radius-sm);
-      border: 1px solid var(--line); background: var(--surface-2); font-size: 0.92rem;
-    }
+    .more-popover { display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 175px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,0.16); padding: 6px; z-index: 45; flex-direction: column; gap: 4px; }
+    .more-popover.open { display: flex; }
+    .more-item-btn { width: 100%; text-align: left; background: transparent; border: none; border-radius: 8px; padding: 8px 10px; font-size: calc(13px * var(--font-scale)); color: var(--text); cursor: pointer; }
+    .more-item-btn:hover { background: var(--pill-bg); }
 
-    .btn {
-      padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--line);
-      background: var(--surface); font-size: 0.88rem; display: inline-flex; align-items: center; gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .btn:hover { background: var(--surface-2); }
-    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
-    .btn-sm { padding: 5px 9px; font-size: 0.8rem; }
+    .search-bar { display: none; gap: 6px; margin-bottom: 8px; align-items: center; }
+    .search-bar.open { display: flex; }
+    .search-bar input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: calc(14px * var(--font-scale)); background: var(--bg); color: var(--text); }
 
-    .filter-bar {
-      max-width: 1320px; margin: 14px auto 0; padding: 0 18px;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-    }
-    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line);
-      background: var(--surface); font-size: 0.82rem; color: var(--muted);
-    }
-    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .controls-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; min-width: 0; }
+    .media-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; min-width: 0; max-width: 100%; flex-shrink: 1; }
+    .media-bar::-webkit-scrollbar { display: none; }
+    .media-pill { background: var(--pill-bg); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 5px 11px; font-size: clamp(11px, calc(12px * var(--font-scale)), 15px); white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .media-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
 
-    .shelf-container { max-width: 1320px; margin: 16px auto 96px; padding: 0 18px; }
-    .shelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 16px; }
+    .dino-lane-wrap { display: none; flex: 1; min-width: 140px; height: 30px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; position: relative; user-select: none; cursor: pointer; }
+    @media (min-width: 900px) { .dino-lane-wrap { display: block; } }
+    #dinoCanvas { width: 100%; height: 100%; display: block; }
+    .weather-badge { position: absolute; top: 2px; right: 6px; font-size: 10px; line-height: 1.2; padding: 1px 5px; border-radius: 6px; background: rgba(255, 255, 255, 0.72); color: #1f2328; pointer-events: none; font-weight: 600; }
+    body.theme-dark .weather-badge { background: rgba(18, 21, 20, 0.65); color: #eef2f0; }
 
-    .book-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md);
-      overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-sm);
-      transition: transform 0.16s ease, box-shadow 0.16s ease;
-    }
-    .book-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-    .cover-frame {
-      aspect-ratio: 3 / 4; background: var(--surface-2); position: relative;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .cover-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-meta { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .book-title { margin: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.35; }
-    .book-sub { font-size: 0.78rem; color: var(--muted); }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 6px; }
-    .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
-
-    .fab {
-      position: fixed; right: 22px; bottom: 22px; z-index: 25;
-      width: 56px; height: 56px; border-radius: 999px; border: none;
-      background: var(--accent); color: var(--accent-ink); font-size: 1.6rem;
-      box-shadow: var(--shadow-md); display: grid; place-items: center;
-    }
-
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(0, 0, 0, 0.56); backdrop-filter: blur(4px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-card {
-      width: 100%; max-width: 760px; max-height: 90vh; overflow: auto;
-      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-md); padding: 20px 22px;
-    }
-    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 16px; }
-    .modal-head h2 { margin: 0; font-size: 1.15rem; font-family: var(--font-serif); }
-
-    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .form-field { display: flex; flex-direction: column; gap: 5px; }
-    .form-field.full { grid-column: 1 / -1; }
-    .form-field label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
-    .form-field input, .form-field select, .form-field textarea {
-      padding: 9px 11px; border-radius: var(--radius-sm); border: 1px solid var(--line); background: var(--surface-2);
-    }
-
-    .candidate-strip { display: flex; gap: 10px; overflow-x: auto; padding: 8px 0; }
-    .candidate-item {
-      flex: 0 0 88px; border: 2px solid var(--line); border-radius: var(--radius-sm);
-      overflow: hidden; background: var(--surface-2); position: relative;
-    }
-    .candidate-item.selected { border-color: var(--accent); }
-    .candidate-item img { width: 100%; height: 116px; object-fit: cover; display: block; }
-    .candidate-tag { font-size: 0.66rem; padding: 2px 4px; text-align: center; background: var(--surface); }
-
-    /* 特典框維持完整比例不裁切 */
-    .bonus-frame-unclipped {
-      width: 100%; background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: var(--radius-md); padding: 10px; display: flex; justify-content: center; align-items: center;
-    }
-    .bonus-frame-unclipped img { max-width: 100%; max-height: 360px; width: auto; height: auto; object-fit: contain; display: block; }
-
-    .detail-layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
-    .detail-book-title { margin: 0 0 6px; font-size: 1.35rem; font-family: var(--font-serif); }
-    .series-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
-    .bonus-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-top: 10px; }
-    .bonus-card { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; background: var(--surface-2); }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-    .stat-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 14px; }
-    .stat-num { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
-
-    .guide-step { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 16px; margin-bottom: 12px; }
-    .notice-banner { padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warn-soft); color: var(--warn); font-size: 0.85rem; margin-bottom: 12px; }
-    .modal-footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px; }
-
-    .toast-host { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-    .toast { background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 999px; font-size: 0.86rem; box-shadow: var(--shadow-md); }
+    .right-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .sort-group { display: inline-flex; align-items: center; background: var(--pill-bg); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; flex-shrink: 0; }
+    .sort-select { background: transparent; border: none; color: var(--text); padding: 4px 6px 4px 8px; font-size: clamp(11px, calc(12px * var(--font-scale)), 14px); cursor: pointer; }
+    .sort-dir-btn { background: transparent; border: none; border-left: 1px solid var(--border); color: var(--accent); font-weight: 700; padding: 4px 7px; font-size: 11px; cursor: pointer; line-height: 1.2; }
+    .sort-dir-btn:disabled { opacity: 0.35; color: var(--sub); cursor: default; }
+    .view-switcher { display: inline-flex; background: var(--pill-bg); border: 1px solid var(--border); border-radius: 9px; padding: 2px; flex-shrink: 0; }
+    .view-btn { border: none; background: transparent; color: var(--sub); border-radius: 7px; padding: 3px 7px; font-size: clamp(11px, calc(12px * var(--font-scale)), 14px); cursor: pointer; line-height: 1.2; }
+    .view-btn.active { background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
 
     @media (max-width: 720px) {
-      .detail-layout { grid-template-columns: 1fr; }
-      .form-grid { grid-template-columns: 1fr; }
-      .shelf-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .desktop-only-btns { display: none; }
+      .mobile-more-wrap { display: inline-flex; }
+      .brand-btn { font-size: clamp(14px, calc(15px * var(--font-scale)), 18px); }
+      .controls-row { flex-wrap: wrap; gap: 6px; }
+      .media-bar { width: 100%; flex: 1 1 100%; }
+      .right-controls { width: 100%; justify-content: space-between; }
     }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; max-width: 100%; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { background: var(--pill-bg); color: var(--sub); border: none; border-radius: 999px; padding: 5px 12px; font-size: clamp(11px, calc(12px * var(--font-scale)), 15px); white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .shelf-grid.view-large { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; width: 100%; max-width: 100%; }
+    @media (min-width: 600px) { .shelf-grid.view-large { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; } }
+    @media (min-width: 900px) { .shelf-grid.view-large { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; padding: 18px; } }
+
+    .book-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.15s ease; min-width: 0; max-width: 100%; overflow: hidden; }
+    .book-card:active { transform: scale(0.98); }
+    .book-card.is-series { border-style: dashed; border-color: var(--accent); background: linear-gradient(180deg, var(--accent-soft) 0%, var(--card) 34%); }
+    .cover-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--pill-bg); margin-bottom: 8px; flex-shrink: 0; }
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; padding: 8px; text-align: center; font-size: clamp(11px, calc(12px * var(--font-scale)), 14px); color: var(--sub); font-weight: 500; word-break: break-word; }
+    .badge { position: absolute; top: 6px; left: 6px; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: rgba(31, 35, 40, 0.82); color: #fff; font-size: clamp(9px, calc(10px * var(--font-scale)), 12px); padding: 2px 6px; border-radius: 6px; font-weight: 600; }
+    .badge.reading { background: #1f6feb; }
+    .badge.preorder { background: #9a5b13; }
+    .badge.buy { background: #cf222e; }
+    .badge.wishlist { background: #6e40c9; }
+    .badge.series { background: var(--accent); }
+    .page-pill { position: absolute; bottom: 6px; right: 6px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: clamp(9px, calc(10px * var(--font-scale)), 12px); padding: 2px 6px; border-radius: 6px; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .book-title { font-size: clamp(13px, calc(14px * var(--font-scale)), 17px); font-weight: 700; line-height: 1.3; min-height: calc(1.3em * 2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 3px; word-break: break-word; }
+    .book-author { font-size: clamp(11px, calc(12px * var(--font-scale)), 14px); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 5px; min-height: 1.2em; }
+    .mini-cats { display: flex; gap: 4px; overflow: hidden; min-height: 18px; margin-bottom: 5px; align-items: center; max-width: 100%; }
+    .mini-cat-pill { background: var(--pill-bg); color: var(--sub); font-size: clamp(9px, calc(10px * var(--font-scale)), 12px); padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .mini-cat-pill.perk { background: #fef3c7; color: #92400e; flex-shrink: 0; }
+    .book-meta { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: clamp(10px, calc(11px * var(--font-scale)), 13px); color: var(--sub); min-width: 0; }
+    .stars { color: #e5a00d; letter-spacing: -1px; font-size: clamp(10px, calc(12px * var(--font-scale)), 14px); white-space: nowrap; }
+    .date-txt { font-size: clamp(9px, calc(10px * var(--font-scale)), 12px); white-space: nowrap; }
+    .progress-slot { height: 4px; margin-top: 6px; border-radius: 99px; background: transparent; overflow: hidden; }
+    .progress-slot.has-bar { background: var(--pill-bg); }
+    .progress-fill { height: 100%; background: #1f6feb; border-radius: 99px; }
+
+    .shelf-grid.view-small { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 12px; width: 100%; max-width: 100%; }
+    @media (min-width: 600px) { .shelf-grid.view-small { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .shelf-grid.view-small { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; padding: 16px; } }
+    .small-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; cursor: pointer; display: flex; flex-direction: column; min-width: 0; max-width: 100%; overflow: hidden; }
+    .small-card .cover-wrap { margin-bottom: 5px; border-radius: 6px; }
+    .small-card-title { font-size: clamp(10px, calc(11px * var(--font-scale)), 13px); font-weight: 600; line-height: 1.25; min-height: calc(1.25em * 2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+
+    .shelf-grid.view-list { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; width: 100%; max-width: 100%; }
+    .list-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; min-width: 0; max-width: 100%; overflow: hidden; }
+    .list-thumb { width: 42px; height: 62px; border-radius: 6px; object-fit: cover; background: var(--pill-bg); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--sub); }
+    .list-body { flex: 1; min-width: 0; }
+    .list-title { font-size: clamp(13px, calc(14px * var(--font-scale)), 17px); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+    .list-sub { font-size: clamp(11px, calc(12px * var(--font-scale)), 14px); color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-right { text-align: right; flex-shrink: 0; font-size: clamp(10px, calc(11px * var(--font-scale)), 13px); }
+
+    .pagination-bar { display: flex; justify-content: center; align-items: center; gap: 6px; padding: 6px 14px 18px; flex-wrap: wrap; }
+    .page-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 11px; font-size: calc(12px * var(--font-scale)); cursor: pointer; min-width: 34px; }
+    .page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 700; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .fab-wrap { position: fixed; right: 12px; bottom: 14px; display: flex; gap: 6px; z-index: 25; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 24px); }
+    .fab { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 10px 14px; font-size: clamp(12px, calc(14px * var(--font-scale)), 16px); font-weight: 600; box-shadow: 0 6px 18px rgba(47, 111, 94, 0.35); cursor: pointer; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .fab.secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
   </style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand-group">
-      <h1 class="brand-title" data-i18n="app.title">典藏書目與特典庫</h1>
-      <span class="version-pill" id="appVersionBadge">v2.8</span>
-    </div>
-    <div class="toolbar">
-      <div class="search-box">
-        <input id="searchInput" type="search" data-i18n-placeholder="search.placeholder" placeholder="搜尋書名、原文名、作者、ISBN…" autocomplete="off" />
+
+<header>
+  <div class="header-top">
+    <button type="button" class="brand-btn" onclick="openDashboardModal()" title="回首頁與個人總覽">
+      <span id="headerIcon">📚</span>
+      <span id="headerTitleText">閱讀與影音收藏庫</span>
+    </button>
+    <div class="icon-btns">
+      <button type="button" class="icon-btn" onclick="toggleSearch()" id="searchBtn" title="搜尋">🔍</button>
+      <div class="desktop-only-btns">
+        <button type="button" class="icon-btn" onclick="openGuideModal()" id="guideBtn" title="使用導覽">📖</button>
+        <button type="button" class="icon-btn" onclick="pickRandomItem()" id="randomBtn" title="隨機抽一筆">🎲</button>
+        <button type="button" class="icon-btn" onclick="openStatsModal()" id="statsBtn">📊 統計</button>
+        <button type="button" class="icon-btn" onclick="openShareModal()" id="shareBtn">🏆 分享</button>
+        <button type="button" class="icon-btn" onclick="openFeedbackModal()" id="feedbackBtn">✉️</button>
+        <button type="button" class="icon-btn" onclick="openSettingsModal()" id="settingsBtn">⚙️</button>
       </div>
-      <select id="sortSelect" class="btn" aria-label="Sort">
-        <option value="updatedDesc" data-i18n="sort.updatedDesc">最近更新</option>
-        <option value="titleAsc" data-i18n="sort.titleAsc">書名（A-Z）</option>
-        <option value="seriesAsc" data-i18n="sort.seriesAsc">系列 / 冊數</option>
-        <option value="dateDesc" data-i18n="sort.dateDesc">入藏日期（新→舊）</option>
-        <option value="priceDesc" data-i18n="sort.priceDesc">定價 / 金額（高→低）</option>
+      <div class="mobile-more-wrap">
+        <button type="button" class="icon-btn" onclick="toggleMoreMenu(event)" id="moreMenuBtn" aria-label="更多">⋯</button>
+        <div class="more-popover" id="morePopover">
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openGuideModal();" id="mGuideBtn">📖 使用導覽</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); pickRandomItem();" id="mRandomBtn">🎲 隨機</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openStatsModal();" id="mStatsBtn">📊 統計</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openShareModal();" id="mShareBtn">🏆 分享</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openFeedbackModal();" id="mFeedbackBtn">✉️ 問題回報</button>
+          <button type="button" class="more-item-btn" onclick="closeMoreMenu(); openSettingsModal();" id="mSettingsBtn">⚙️ 設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="search-bar" id="searchBar">
+    <input type="search" id="searchInput" oninput="currentPageNum = 1; renderShelf();" />
+    <button type="button" class="icon-btn" onclick="clearSearchInput()" title="清除搜尋">✕</button>
+  </div>
+  <div class="controls-row">
+    <div class="media-bar" id="mediaFilterBar"></div>
+    <div class="dino-lane-wrap" id="dinoLaneWrap" onclick="syncAutoLocationWeather(true)" title="點擊重抓自動定位即時天氣">
+      <canvas id="dinoCanvas"></canvas>
+      <span class="weather-badge" id="weatherBadge">☀️</span>
+    </div>
+    <div class="right-controls">
+      <div class="sort-group">
+        <select class="sort-select" id="sortFieldSelect" onchange="onSortChange()" aria-label="排序依據">
+          <option value="default">預設</option>
+          <option value="rating">評分</option>
+        </select>
+        <button type="button" class="sort-dir-btn" id="sortDirBtn" onclick="toggleSortDir()" title="切換遞增／遞減">▼</button>
+      </div>
+      <div class="view-switcher" aria-label="切換版式">
+        <button type="button" class="view-btn active" id="viewBtnLarge" onclick="setViewMode('large')" title="大圖">▦</button>
+        <button type="button" class="view-btn" id="viewBtnSmall" onclick="setViewMode('small')" title="小圖">⊞</button>
+        <button type="button" class="view-btn" id="viewBtnList" onclick="setViewMode('list')" title="條列">☰</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" id="categoryTabs"></div>
+</header>
+
+
+
+  
+  <main id="shelfContainer" class="shelf-grid view-large"></main>
+<div id="paginationContainer" class="pagination-bar"></div>
+
+<div class="fab-wrap">
+  <button type="button" class="fab" id="primaryActionBtn" onclick="handlePrimaryFab()">📷 掃描條碼</button>
+  <button type="button" class="fab secondary" id="albumFabBtn" onclick="openAlbumAsItem()">🖼️ 相簿加</button>
+  <button type="button" class="fab secondary" id="addFabBtn" onclick="openEditModal(null, { mediaType: getDefaultNewMediaType() })">＋ 新增</button>
+</div>
+
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImageFileForMode(event)" />
+<input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
+<input type="file" id="perkPhotoInput" accept="image/*" style="display:none" onchange="handlePerkPhotoPicked(event)" />
+
+<div class="lightbox" id="lightboxModal" onclick="closeLightbox(event)">
+  <button type="button" class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="預覽圖" />
+  <div class="lightbox-cap" id="lightboxCap"></div>
+</div>
+<div class="toast" id="toastMsg"></div>
+
+<div class="modal" id="guideModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="guideModalTitle">📖 使用導覽說明</div>
+      <button type="button" class="close-btn" onclick="closeModal('guideModal')">✕</button>
+    </div>
+    <div id="guideBody"></div>
+    <button type="button" class="btn btn-primary" onclick="dismissGuideModal()" id="guideConfirmBtn">開始使用</button>
+  </div>
+</div>
+
+<div class="modal" id="changelogModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="changelogModalTitle">✨ 版本更新亮點</div>
+      <button type="button" class="close-btn" onclick="dismissChangelog()">✕</button>
+    </div>
+    <div id="changelogBody"></div>
+    <button type="button" class="btn btn-primary" onclick="dismissChangelog()" id="changelogConfirmBtn">知道了，開始使用</button>
+  </div>
+</div>
+
+<div class="modal" id="feedbackModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="feedbackModalTitle">✉️ 問題回報 / 建議</div>
+      <button type="button" class="close-btn" onclick="closeModal('feedbackModal')">✕</button>
+    </div>
+    <form id="feedbackForm">
+      <div class="form-row">
+        <label for="feedbackCategory">類別</label>
+        <select id="feedbackCategory">
+          <option value="bug">🐛 問題回報</option>
+          <option value="feature">💡 功能建議</option>
+          <option value="data">📚 書目／OCR 修正</option>
+          <option value="other">💬 其他</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="feedbackContact">聯絡方式（選填）</label>
+        <input type="text" id="feedbackContact" placeholder="Email 或 Telegram 帳號" />
+      </div>
+      <div class="form-row">
+        <label for="feedbackTitleInput">主旨 *</label>
+        <input type="text" id="feedbackTitleInput" required placeholder="例如：希望新增特典來源篩選" />
+      </div>
+      <div class="form-row">
+        <label for="feedbackMessage">詳細內容 *</label>
+        <textarea id="feedbackMessage" rows="5" required placeholder="請描述遇到的狀況或期望的功能..."></textarea>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-outline" id="copyFeedbackDraftBtn">📋 複製備援草稿</button>
+        <button type="submit" class="btn btn-primary" id="submitFeedbackBtn">📨 送出回饋</button>
+      </div>
+      <div id="feedbackStatusNote" class="status-note"></div>
+    </form>
+  </div>
+</div>
+
+<div class="modal" id="dashboardModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="dashHeaderTitle">🏠 個人儀表板總覽</div>
+      <div class="modal-header-actions">
+        <button type="button" class="edit-trigger-btn" onclick="goHomeReset()" id="dashHomeBtn">回首頁</button>
+        <button type="button" class="close-btn" onclick="closeModal('dashboardModal')">✕</button>
+      </div>
+    </div>
+    <div id="dashboardContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="detailModalTitle">📖 收藏詳情</div>
+      <div class="modal-header-actions">
+        <button type="button" class="edit-trigger-btn subtle" id="detailBackSeriesBtn" style="display:none;">← 回系列</button>
+        <button type="button" class="edit-trigger-btn subtle" id="detailCloneBtn" title="複製這筆資訊建立下一筆">📄 複製</button>
+        <button type="button" class="edit-trigger-btn" id="detailEditBtn">✏️ 編輯</button>
+        <button type="button" class="close-btn" onclick="closeModal('detailModal')">✕</button>
+      </div>
+    </div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="scannerModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">📷 ISBN</div>
+      <button type="button" class="close-btn" onclick="closeScanner()">✕</button>
+    </div>
+    <div id="scannerWrap">
+      <video id="scannerVideo" playsinline></video>
+      <div class="scan-guide"></div>
+    </div>
+    <p id="scanStatus" style="font-size:13px; color:var(--sub); text-align:center; margin:8px 0;">對準條碼或手動輸入 ISBN</p>
+    <div class="grid-2" style="margin-top:12px;">
+      <input type="text" id="manualIsbnInput" placeholder="ISBN" style="padding:10px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--text);" />
+      <button type="button" class="btn btn-primary" onclick="lookupManualIsbn()">查詢 ISBN</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="editModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">編輯收藏紀錄</div>
+      <button type="button" class="close-btn" onclick="closeModal('editModal')">✕</button>
+    </div>
+
+    <div class="dup-alert" id="duplicateIsbnBox" style="display:none;">
+      <div class="dup-alert-title">⚠️ 書庫中已有相同或相似紀錄！</div>
+      <div id="duplicateBookSummary"></div>
+      <button type="button" class="dup-btn" id="openExistingBookBtn">查看既有紀錄</button>
+    </div>
+
+    <input type="hidden" id="bookId" />
+
+    <div class="form-row">
+      <label>收藏類型</label>
+      <select id="itemMediaType" onchange="onMediaTypeChange()">
+        <option value="book">📚 書籍</option>
+        <option value="movie">🎬 電影</option>
+        <option value="anime">✨ 動漫</option>
+        <option value="series">📺 影集</option>
       </select>
-      <button class="btn" id="btnBonusWall" data-i18n="nav.bonusWall">特典牆</button>
-      <button class="btn" id="btnStats" data-i18n="nav.stats">館藏統計</button>
-      <button class="btn" id="btnSettings" data-i18n="nav.settings">設定與備份</button>
     </div>
-  </header>
 
-  <section class="filter-bar">
-    <div class="chip-row" id="categoryChips"></div>
-    <div class="chip-row" id="statusChips"></div>
-  </section>
-
-  <main class="shelf-container">
-    <div id="shelfGrid" class="shelf-grid"></div>
-    <div id="emptyState" class="guide-step" style="display:none; text-align:center;">
-      <p data-i18n="shelf.empty">目前尚無符合條件的典藏項目，點擊右下角「＋」開始建檔。</p>
+    <div class="edit-top">
+      <div>
+        <div class="edit-cover" onclick="triggerAlbumForCover()">
+          <img id="editCoverPreview" style="display:none" />
+          <span id="editCoverPlaceholder" style="font-size:12px; color:var(--sub); text-align:center; padding:6px;">封面/海報</span>
+        </div>
+        <div class="cover-actions">
+          <button type="button" class="mini-action-btn" onclick="triggerAlbumForCover()">🖼️ 相簿</button>
+          <button type="button" class="mini-action-btn" onclick="triggerCameraForCover()">📷 裁切</button>
+          <button type="button" class="mini-action-btn" id="ocrBtn" onclick="scanCoverOcr()">🔍 OCR</button>
+        </div>
+      </div>
+      <div style="flex:1; min-width:0;">
+        <div class="form-row">
+          <label>書名 / 片名 *</label>
+          <input type="text" id="bookTitle" oninput="checkSimilarTitle()" placeholder="中文譯名或主名稱" />
+        </div>
+        <div class="form-row">
+          <label>原文名（選填）</label>
+          <input type="text" id="bookOriginalTitle" placeholder="日文 / 英文 / 德文原名" />
+        </div>
+        <div class="form-row">
+          <label>作者 / 導演 / 製作</label>
+          <input type="text" id="bookAuthor" placeholder="作者 / 導演 / 製作團隊" />
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>出版社 / 平台</label>
+          <input type="text" id="bookPublisher" list="publisherSuggestions" placeholder="出版社 / 發行商 / 平台" />
+          <datalist id="publisherSuggestions"></datalist>
+        </div>
+      </div>
     </div>
-  </main>
+    <div id="lookupStatusText" class="status-note"></div>
 
-  <button class="fab" id="fabAdd" title="Add" aria-label="Add">＋</button>
+    <div id="candidateCoversBox" class="form-row" style="display:none;">
+      <label>🖼️ 候選封面（外部查詢＋本機相簿／裁切）</label>
+      <div class="candidate-strip" id="candidateCoversList"></div>
+    </div>
 
-  <!-- 詳情 Modal -->
-  <div class="modal-backdrop" id="detailModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="detail.heading">書目詳情</h2>
-        <button class="btn btn-sm" data-close="detailModal" data-i18n="action.close">關閉</button>
+    <div class="grid-2">
+      <div class="form-row">
+        <label>系列／季數</label>
+        <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="單行本/單部可留空" />
+        <datalist id="seriesSuggestions"></datalist>
       </div>
-      <div id="detailContent"></div>
-      <div class="modal-footer">
-        <button class="btn" id="btnShareCard" data-i18n="action.shareCard">分享卡</button>
-        <button class="btn" id="btnEditFromDetail" data-i18n="action.edit">編輯</button>
-        <button class="btn btn-danger" id="btnDeleteFromDetail" data-i18n="action.delete">刪除</button>
+      <div class="form-row">
+        <label>集數／季號</label>
+        <input type="number" id="bookVolume" placeholder="1" min="1" />
       </div>
     </div>
-  </div>
 
-  <!-- 新增／編輯 Modal -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 id="editModalTitle" data-i18n="edit.newHeading">新增書目</h2>
-        <button class="btn btn-sm" data-close="editModal" data-i18n="action.close">關閉</button>
+    <div class="grid-2">
+      <div class="form-row">
+        <label>狀態</label>
+        <select id="bookStatus" onchange="onStatusChange()">
+          <option value="finished">✅ 已完成</option>
+          <option value="reading">📖 進行中</option>
+          <option value="preorder">📦 待進貨／預購中</option>
+          <option value="buy">🔥 待搶購／想買</option>
+          <option value="wishlist">📌 待看／待讀</option>
+        </select>
       </div>
-      <form id="editForm" class="form-grid">
-        <input type="hidden" id="fieldId" />
+      <div class="form-row">
+        <label>完成／觀看日期</label>
+        <input type="date" id="bookDate" />
+      </div>
+    </div>
 
-        <div class="form-field full">
-          <label for="fieldIsbn" data-i18n="field.isbn">ISBN / 國際標準書號</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="fieldIsbn" style="flex:1 1 200px;" placeholder="978..." />
-            <button type="button" class="btn" id="btnIsbnLookup" data-i18n="action.isbnLookup">雙來源查詢</button>
-            <button type="button" class="btn" id="btnOcrScan" data-i18n="action.ocrScan">OCR 掃描</button>
-            <input type="file" id="ocrFileInput" accept="image/*" style="display:none;" />
+    <div class="grid-2" id="bookPagesRow">
+      <div class="form-row">
+        <label>目前已讀頁數</label>
+        <input type="number" id="bookCurrentPage" placeholder="0" min="0" />
+      </div>
+      <div class="form-row">
+        <label>書籍總頁數</label>
+        <input type="number" id="bookTotalPage" placeholder="320" min="1" />
+      </div>
+    </div>
+
+    <div class="sub-panel" id="bookAcquisitionPanel">
+      <div class="sub-panel-title">📘 書籍獲取與版本收藏</div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>獲取方式</label>
+          <select id="bookAcquisition" onchange="onBookAcquisitionChange()">
+            <option value="bought">🛒 買的（購買）</option>
+            <option value="borrowed">🤝 借的（借閱）</option>
+          </select>
+        </div>
+        <div class="form-row" id="borrowSourceRow" style="display:none;">
+          <label>借閱來源</label>
+          <input type="text" id="bookBorrowSource" placeholder="圖書館、朋友" />
+        </div>
+        <div class="form-row" id="bookPriceRow">
+          <label>入手價格（NT$）</label>
+          <input type="number" id="bookPrice" placeholder="380" min="0" />
+        </div>
+      </div>
+      <div class="grid-2" id="bookPurchaseDateRow">
+        <div class="form-row">
+          <label>購入日期</label>
+          <input type="date" id="bookPurchaseDate" />
+        </div>
+        <div class="form-row">
+          <label>是否初版</label>
+          <select id="bookFirstEdition">
+            <option value="">未確認</option>
+            <option value="初版">初版（首刷）</option>
+            <option value="非初版">非初版（再刷）</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" id="bookEditionRow" style="margin-bottom:0;">
+        <label>版本形式</label>
+        <select id="bookEdition">
+          <option value="">未註明</option>
+          <option value="平裝版">平裝版</option>
+          <option value="精裝版">精裝版</option>
+          <option value="特裝版">特裝版</option>
+          <option value="首刷限定版">首刷限定版</option>
+          <option value="其他">其他</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sub-panel" id="moviePanel" style="display:none;">
+      <div class="sub-panel-title">🎬 電影長度與影院紀錄</div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label>影片長度（分鐘）</label>
+          <input type="number" id="movieDuration" placeholder="138" min="1" />
+        </div>
+        <div class="form-row">
+          <label>觀看場所</label>
+          <select id="movieVenueType" onchange="onMovieVenueChange()">
+            <option value="theater">🎟️ 實體電影院</option>
+            <option value="streaming">📺 串流 / 居家</option>
+          </select>
+        </div>
+      </div>
+      <div id="theaterDetailFields">
+        <div class="grid-2">
+          <div class="form-row">
+            <label>電影院名稱</label>
+            <input type="text" id="movieTheaterName" list="theaterSuggestions" placeholder="威秀、秀泰、光點" />
+            <datalist id="theaterSuggestions"></datalist>
           </div>
-          <small id="ocrStatus" style="color:var(--muted);"></small>
-        </div>
-
-        <div class="form-field">
-          <label for="fieldTitle" data-i18n="field.title">書名 / 題名</label>
-          <input id="fieldTitle" required />
-        </div>
-        <div class="form-field">
-          <label for="fieldOriginalTitle" data-i18n="field.originalTitle">原文題名</label>
-          <input id="fieldOriginalTitle" />
-        </div>
-        <div class="form-field">
-          <label for="fieldAuthor" data-i18n="field.author">著譯者</label>
-          <input id="fieldAuthor" />
-        </div>
-        <div class="form-field">
-          <label for="fieldPublisher" data-i18n="field.publisher">出版者</label>
-          <input id="fieldPublisher" />
-        </div>
-        <div class="form-field">
-          <label for="fieldSeries" data-i18n="field.series">系列 / 叢書名</label>
-          <input id="fieldSeries" />
-        </div>
-        <div class="form-field">
-          <label for="fieldVolume" data-i18n="field.volume">冊次 / 集數</label>
-          <input id="fieldVolume" placeholder="1" />
-        </div>
-        <div class="form-field">
-          <label for="fieldCategory" data-i18n="field.category">類別</label>
-          <select id="fieldCategory">
-            <option value="manga" data-i18n="cat.manga">漫畫</option>
-            <option value="novel" data-i18n="cat.novel">小說 / 文學</option>
-            <option value="artbook" data-i18n="cat.artbook">畫冊 / 設定集</option>
-            <option value="cinema" data-i18n="cat.cinema">電影 / 影音</option>
-            <option value="other" data-i18n="cat.other">其他典藏</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fieldEdition" data-i18n="field.edition">版本 / 刷次</label>
-          <select id="fieldEdition">
-            <option value="first" data-i18n="edition.first">初版（首刷）</option>
-            <option value="limited" data-i18n="edition.limited">首刷限定 / 特裝版</option>
-            <option value="reprint" data-i18n="edition.reprint">再版 / 刷次</option>
-            <option value="paperback" data-i18n="edition.paperback">平裝</option>
-            <option value="hardcover" data-i18n="edition.hardcover">精裝</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fieldAcquire" data-i18n="field.acquire">取得方式</label>
-          <select id="fieldAcquire">
-            <option value="purchase" data-i18n="acquire.purchase">購入典藏</option>
-            <option value="borrow" data-i18n="acquire.borrow">借閱（館藏 / 親友）</option>
-            <option value="gift" data-i18n="acquire.gift">受贈</option>
-            <option value="cinema" data-i18n="acquire.cinema">院線 / 串流觀影</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fieldPrice" data-i18n="field.price">購置金額</label>
-          <input id="fieldPrice" type="number" step="0.01" min="0" />
-        </div>
-        <div class="form-field">
-          <label for="fieldDate" data-i18n="field.date">入藏 / 觀影日期</label>
-          <input id="fieldDate" type="date" />
-        </div>
-        <div class="form-field">
-          <label for="fieldStatus" data-i18n="field.status">閱讀狀態</label>
-          <select id="fieldStatus">
-            <option value="unread" data-i18n="status.unread">未讀 / 待看</option>
-            <option value="reading" data-i18n="status.reading">閱覽中</option>
-            <option value="done" data-i18n="status.done">已閱畢</option>
-          </select>
-        </div>
-
-        <div class="form-field full">
-          <label data-i18n="field.cover">封面候選列（外部查詢結果與本機圖片合併）</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="file" id="coverFileInput" accept="image/*" />
-            <input id="fieldCoverUrl" type="url" data-i18n-placeholder="field.coverUrlPh" placeholder="或貼上封面網址" style="flex:1 1 200px;" />
-          </div>
-          <div class="candidate-strip" id="coverCandidateStrip"></div>
-        </div>
-
-        <div class="form-field full">
-          <label data-i18n="field.bonus">特典 / 附錄（可多筆，維持原比例不裁切）</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="bonusNameInput" data-i18n-placeholder="field.bonusNamePh" placeholder="特典名稱（如：首刷明信片、膠捲卡）" style="flex:1 1 200px;" />
-            <input id="bonusSourceInput" data-i18n-placeholder="field.bonusSourcePh" placeholder="來源（如：首刷附錄、書店限定）" style="flex:1 1 180px;" />
-            <input type="file" id="bonusFileInput" accept="image/*" />
-            <button type="button" class="btn" id="btnAddBonus" data-i18n="action.addBonus">加入特典</button>
-          </div>
-          <div id="editBonusList" class="bonus-list"></div>
-        </div>
-
-        <div class="form-field full">
-          <label for="fieldNotes" data-i18n="field.notes">備註 / 館藏心得</label>
-          <textarea id="fieldNotes" rows="3"></textarea>
-        </div>
-
-        <div class="modal-footer full">
-          <button type="button" class="btn" data-close="editModal" data-i18n="action.cancel">取消</button>
-          <button type="submit" class="btn btn-primary" data-i18n="action.save">儲存書目</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 統計與預算 Modal -->
-  <div class="modal-backdrop" id="statsModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="nav.stats">館藏統計</h2>
-        <button class="btn btn-sm" data-close="statsModal" data-i18n="action.close">關閉</button>
-      </div>
-      <div id="statsContent"></div>
-    </div>
-  </div>
-
-  <!-- 特典牆 Modal -->
-  <div class="modal-backdrop" id="bonusWallModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="nav.bonusWall">特典牆</h2>
-        <button class="btn btn-sm" data-close="bonusWallModal" data-i18n="action.close">關閉</button>
-      </div>
-      <div id="bonusWallContent" class="bonus-list"></div>
-    </div>
-  </div>
-
-  <!-- 設定與備份 Modal -->
-  <div class="modal-backdrop" id="settingsModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="nav.settings">設定與備份</h2>
-        <button class="btn btn-sm" data-close="settingsModal" data-i18n="action.close">關閉</button>
-      </div>
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="langSelect" data-i18n="settings.language">介面語言</label>
-          <select id="langSelect">
-            <option value="zh-Hant">繁體中文（書目專有名詞）</option>
-            <option value="en">English (Bibliographic)</option>
-            <option value="ja">日本語（書誌用語）</option>
-            <option value="de">Deutsch (Bibliografisch)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="themeSelect" data-i18n="settings.theme">外觀主題</label>
-          <select id="themeSelect">
-            <option value="light" data-i18n="theme.light">淺色紙感</option>
-            <option value="dark" data-i18n="theme.dark">深色書房</option>
-          </select>
-        </div>
-        <div class="form-field full">
-          <label for="workerEndpointInput" data-i18n="settings.workerUrl">問題回報端點網址（Cloudflare Workers，選填）</label>
-          <input id="workerEndpointInput" type="url" placeholder="https://feedback-relay.your-subdomain.workers.dev" />
-          <small style="color:var(--muted);" data-i18n="settings.workerHint">留空時會使用本機草稿與一鍵複製備援；信箱與金鑰僅存於後端環境變數。</small>
-        </div>
-        <div class="form-field full">
-          <label data-i18n="settings.backup">資料備份與還原（IndexedDB 本機儲存）</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn" id="btnExportJson" data-i18n="action.export">匯出 JSON 備份</button>
-            <button type="button" class="btn" id="btnImportJson" data-i18n="action.import">匯入 JSON 備份</button>
-            <input type="file" id="importFileInput" accept="application/json,.json" style="display:none;" />
+          <div class="form-row">
+            <label>電影花費（NT$）</label>
+            <input type="number" id="movieCost" placeholder="320" min="0" />
           </div>
         </div>
-        <div class="form-field full">
-          <label data-i18n="settings.helpAndFeedback">導覽與意見回饋</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn" id="btnOpenGuide" data-i18n="action.openGuide">📖 使用導覽說明</button>
-            <button type="button" class="btn" id="btnOpenFeedback" data-i18n="action.openFeedback">✉️ 問題回報 / 建議</button>
-          </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>購票／消費日期</label>
+          <input type="date" id="moviePurchaseDate" />
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- 首次使用導覽 Modal -->
-  <div class="modal-backdrop" id="guideModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="guide.heading">使用導覽說明</h2>
-        <button class="btn btn-sm" data-close="guideModal" data-i18n="action.close">關閉</button>
+    <div class="sub-panel" id="perkPanel">
+      <div class="sub-panel-title">
+        <span>🎁 特典／海報／周邊（可多筆）</span>
+        <button type="button" class="mini-action-btn" onclick="addPerkRow()">＋ 新增一筆</button>
       </div>
-      <div id="guideBody"></div>
-      <div class="modal-footer">
-        <button class="btn" id="btnGuidePrev" data-i18n="guide.prev">上一步</button>
-        <button class="btn btn-primary" id="btnGuideNext" data-i18n="guide.next">下一步</button>
+      <div class="perk-edit-list" id="perkEditList"></div>
+      <div style="font-size:11px; color:var(--sub);">點擊左側小框可上傳照片，展示時會完整呈現不裁切。</div>
+    </div>
+
+    <div class="grid-2" id="episodeProgressRow" style="display:none;">
+      <div class="form-row">
+        <label>目前看到第幾集</label>
+        <input type="number" id="currentEpisode" placeholder="0" min="0" />
+      </div>
+      <div class="form-row">
+        <label>總集數</label>
+        <input type="number" id="totalEpisode" placeholder="12" min="1" />
       </div>
     </div>
-  </div>
 
-  <!-- 單向問題回報 / 建議 Modal -->
-  <div class="modal-backdrop" id="feedbackModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <h2 data-i18n="feedback.heading">問題回報與建議</h2>
-        <button class="btn btn-sm" data-close="feedbackModal" data-i18n="action.close">關閉</button>
+    <div class="form-row">
+      <label>誠品參考分類（可複選，亦可自行新增）</label>
+      <div class="tag-selector" id="categoryChipPicker"></div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="文學小說 / 心理勵志 / 漫畫..." style="flex:1;" />
+        <button type="button" class="icon-btn" style="padding:0 14px; font-weight:600;" onclick="addCustomCategoryTag()">＋</button>
       </div>
-      <div class="notice-banner" data-i18n="feedback.notice">此為單向回饋通道，不需要回信；不會自動附帶您的私人書單或金額。</div>
-      <form id="feedbackForm" class="form-grid">
-        <div class="form-field">
-          <label for="fbCategory" data-i18n="feedback.category">類別</label>
-          <select id="fbCategory">
-            <option value="bug" data-i18n="feedback.catBug">異常回報</option>
-            <option value="feature" data-i18n="feedback.catFeature">功能建議</option>
-            <option value="i18n" data-i18n="feedback.catI18n">譯名 / 專有名詞</option>
-            <option value="other" data-i18n="feedback.catOther">其他</option>
+      <datalist id="categorySuggestions"></datalist>
+    </div>
+
+    <div class="form-row" id="isbnFieldRow">
+      <label>ISBN</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="bookIsbn" placeholder="978..." style="flex:1;" />
+        <button type="button" class="icon-btn" style="padding:0 12px; font-weight:600;" onclick="reLookupFromFormIsbn()">查詢</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>星等評價</label>
+      <div class="star-picker" id="starPicker">
+        <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>心得與推薦</label>
+      <textarea id="bookReview" rows="4"></textarea>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="saveBook()">💾 儲存紀錄</button>
+    <button type="button" class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除</button>
+  </div>
+</div
+
+
+
+
+  <div class="modal" id="statsModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">📊 統計、預算與特典牆</div>
+      <button type="button" class="close-btn" onclick="closeModal('statsModal')">✕</button>
+    </div>
+    <div class="media-bar" style="margin-bottom:12px;">
+      <button type="button" class="media-pill active" id="statsTabOverview" onclick="switchStatsView('overview')">📈 消費與預算</button>
+      <button type="button" class="media-pill" id="statsTabPerks" onclick="switchStatsView('perks')">🎁 特典牆</button>
+    </div>
+    <div id="statsContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="cropModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">✂️ 裁切</div>
+      <button type="button" class="close-btn" onclick="closeModal('cropModal')">✕</button>
+    </div>
+    <div id="cropStage"><canvas id="cropCanvas"></canvas></div>
+    <div class="grid-2">
+      <button type="button" class="btn btn-outline" onclick="closeModal('cropModal')">取消</button>
+      <button type="button" class="btn btn-primary" onclick="applyCrop()">確認裁切</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="seriesModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="seriesModalTitle">系列名稱</div>
+        <div style="font-size:12px; color:var(--sub);" id="seriesModalAuthor"></div>
+      </div>
+      <button type="button" class="close-btn" onclick="closeModal('seriesModal')">✕</button>
+    </div>
+    <button type="button" class="btn btn-outline" style="margin-bottom:12px;" id="addNextVolumeBtn">＋ 新增下一集</button>
+    <div id="seriesListContainer"></div>
+  </div>
+</div>
+
+<div class="modal" id="shareModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title">🏆 金選分享</div>
+      <button type="button" class="close-btn" onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <div class="form-row" style="margin:0;">
+        <label>年份</label>
+        <select id="shareYearFilter" onchange="renderSharePreview()"></select>
+      </div>
+      <div class="form-row" style="margin:0;">
+        <label>類型</label>
+        <select id="shareMediaFilter" onchange="renderSharePreview()">
+          <option value="ALL">全部</option>
+          <option value="book">📚 書籍</option>
+          <option value="movie">🎬 電影</option>
+          <option value="anime">✨ 動漫</option>
+          <option value="series">📺 影集</option>
+        </select>
+      </div>
+    </div>
+    <div id="shareCardCapture" class="share-card">
+      <h3 id="shareCardHeading">🏆 年度金選</h3>
+      <p class="sub" id="shareCardSub"></p>
+      <div id="shareBooksList"></div>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="exportShareImage()">📸 匯出圖片</button>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <div class="modal-title" id="settingsModalTitle">⚙️ 設定與備份</div>
+      <button type="button" class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+    </div>
+    <div class="media-bar" style="margin-bottom:14px;">
+      <button type="button" class="media-pill active" id="settingsTabPrefs" onclick="switchSettingsTab('prefs')">🎨 外觀與語言</button>
+      <button type="button" class="media-pill" id="settingsTabBackup" onclick="switchSettingsTab('backup')">💾 備份與更新</button>
+    </div>
+
+    <div id="settingsPrefsPane">
+      <div class="grid-2">
+        <div class="form-row">
+          <label id="prefLangLabel">介面語言</label>
+          <select id="prefLang" onchange="previewLivePrefs()">
+            <option value="zh-Hant">繁體中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="de">Deutsch</option>
           </select>
         </div>
-        <div class="form-field">
-          <label for="fbContact" data-i18n="feedback.contact">聯絡方式（選填）</label>
-          <input id="fbContact" />
+        <div class="form-row">
+          <label>Icon</label>
+          <select id="prefIcon" onchange="previewLivePrefs()">
+            <option value="📚">📚</option><option value="🎬">🎬</option><option value="✨">✨</option>
+            <option value="🧸">🧸</option><option value="🌙">🌙</option><option value="🏠">🏠</option>
+          </select>
         </div>
-        <div class="form-field full">
-          <label for="fbTitle" data-i18n="feedback.title">主旨</label>
-          <input id="fbTitle" required />
-        </div>
-        <div class="form-field full">
-          <label for="fbMessage" data-i18n="feedback.message">詳細內容</label>
-          <textarea id="fbMessage" rows="4" required></textarea>
-        </div>
-        <div class="form-field full">
-          <label><input type="checkbox" id="fbIncludeEnv" checked /> <span data-i18n="feedback.includeEnv">附帶環境資訊（語系、版號、螢幕寬度）</span></label>
-        </div>
-        <div class="modal-footer full">
-          <button type="button" class="btn" id="btnCopyFeedback" data-i18n="action.copy">複製內容</button>
-          <button type="submit" class="btn btn-primary" data-i18n="action.send">送出回饋</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- 圖片燈箱 -->
-  <div class="modal-backdrop" id="lightboxModal">
-    <div class="modal-card" style="max-width:920px; text-align:center;">
-      <div class="modal-head">
-        <h2 id="lightboxTitle">Preview</h2>
-        <button class="btn btn-sm" data-close="lightboxModal" data-i18n="action.close">關閉</button>
       </div>
-      <div class="bonus-frame-unclipped"><img id="lightboxImg" alt="Preview" /></div>
+      <div class="form-row">
+        <label id="prefTitleLabel">自訂標題</label>
+        <input type="text" id="prefTitle" oninput="previewLivePrefs()" />
+      </div>
+      <div class="grid-2">
+        <div class="form-row">
+          <label id="prefFontLabel">字型大小</label>
+          <select id="prefFontSize" onchange="previewLivePrefs()">
+            <option value="sm">S</option><option value="md">M</option><option value="lg">L</option><option value="xl">XL</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label id="prefThemeLabel">背景主題</label>
+          <select id="prefTheme" onchange="previewLivePrefs()">
+            <option value="default">Paper</option><option value="white">White</option><option value="warm">Warm</option><option value="dark">Dark</option>
+          </select>
+        </div>
+      </div>
+      <div class="font-preview-box" id="fontSizePreviewBox">Aa 123 · 閱讀與影音收藏庫</div>
+      <div class="form-row">
+        <label id="prefPageSizeLabel">每頁筆數</label>
+        <select id="prefPageSize">
+          <option value="12">12</option><option value="24">24</option><option value="36">36</option><option value="48">48</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="prefFeedbackEndpoint">問題回報端點網址（Cloudflare Workers，選填）</label>
+        <input type="url" id="prefFeedbackEndpoint" placeholder="https://archive-feedback-relay.pompomdigima.workers.dev" />
+        <small style="color:var(--sub);">留空時會自動使用預設端點；送出失敗可使用備援草稿。</small>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-outline" onclick="resetDefaultPrefs()" id="resetPrefsBtn">↺ 重設外觀</button>
+        <button type="button" class="btn btn-primary" onclick="savePreferences()" id="savePrefsBtn">✅ 儲存設定</button>
+      </div>
+    </div>
+
+    <div id="settingsBackupPane" style="display:none;">
+      <div id="backupWarningBox" class="backup-warn" style="display:none;"></div>
+      <div id="lastBackupHint" style="font-size:12px; color:var(--sub); margin-bottom:10px;"></div>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="syncAutoLocationWeather(true)">🌤️ 重抓自動定位天氣</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="closeModal('settingsModal'); openGuideModal();">📖 重新查看使用導覽</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="closeModal('settingsModal'); openChangelogModal(true);" id="viewChangelogBtn">✨ 查看目前版本更新日誌</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="closeModal('settingsModal'); openFeedbackModal();">✉️ 開啟問題回報／建議對話框</button>
+      <button type="button" class="btn btn-primary" style="margin-bottom:10px;" onclick="exportBackupJson()" id="exportJsonBtn">⬇️ 匯出備份 (.json)</button>
+      <input type="file" id="importJsonInput" accept=".json" style="display:none" onchange="importBackupJson(event)" />
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()" id="importJsonBtn">⬆️ 匯入備份檔（預覽確認）</button>
     </div>
   </div>
+</div>
 
-  <div class="toast-host" id="toastHost"></div>
-<script>
-    const APP_VERSION = 'v2.8';
-    const DB_NAME = 'ArchiveCollectionDB';
-    const DB_VERSION = 1;
-    const STORE_BOOKS = 'books';
-    const PREF_KEYS = {
-      lang: 'archive_lang',
-      theme: 'archive_theme',
-      workerUrl: 'archive_worker_url',
-      guideSeen: 'archive_guide_seen_v28',
-      feedbackDrafts: 'archive_feedback_drafts'
+
+
+
+
+
+
+  <script>
+  const APP_VERSION = '2.8';
+  const VERSION_SEEN_KEY = 'vaultLastSeenVersion';
+  const GUIDE_SEEN_KEY = 'vaultGuideSeenV1';
+  const DB_NAME = 'MyPhysicalBookshelfDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'books';
+  const BUDGET_STORAGE_KEY = 'monthlyEntertainmentBudgetNT';
+  const PREFS_STORAGE_KEY = 'vaultUserPreferencesV2';
+  const FEEDBACK_ENDPOINT_KEY = 'vaultFeedbackEndpointV1';
+  const DEFAULT_FEEDBACK_ENDPOINT = 'https://archive-feedback-relay.pompomdigima.workers.dev';
+  const VIEW_STORAGE_KEY = 'vaultPreferredViewMode';
+  const SORT_FIELD_KEY = 'vaultSortField';
+  const SORT_DIR_KEY = 'vaultSortDir';
+  const LAST_BACKUP_KEY = 'vaultLastBackupIso';
+  const WEATHER_CACHE_KEY = 'vaultDinoWeatherCacheV1';
+
+  const CHANGELOG_MAP = {
+    '2.8': {
+      'zh-Hant': [
+        '新增「✉️ 問題回報 / 建議」對話框，預設寫死連至 Cloudflare Worker 單向回報端點，並保留失敗備援草稿。',
+        '擴充四語系專有名詞（繁中／英／日／德），同步介面、類型與狀態詞彙。',
+        'OCR 改為依使用者預設語言優先起步（chi_tra+eng / jpn+eng / deu+eng / eng），按需補載語系並在失敗時安全退回。',
+        '多語搜尋正規化支援德文 ß → ss、重音符號移除與日文全半形假名轉換。',
+        '候選封面合併列出外部查詢與本機相簿／裁切圖；匯入 JSON 新增備份提醒與同 ISBN／同書名＋集數合併詢問。',
+        '新增首次可看、設定頁可重看的「使用導覽說明」。'
+      ],
+      'en': [
+        'Added Feedback modal wired to the Cloudflare Worker relay with draft copy fallback.',
+        'Expanded 4-language terminology (zh-Hant, en, ja, de).',
+        'Dynamic OCR prioritizes user language first and falls back safely on error.',
+        'Search normalization handles German ß, diacritics, and full/half-width kana.',
+        'Merged external and local candidate covers; added import backup warning and duplicate merge prompts.',
+        'Added persistent user guide accessible on first run and in settings.'
+      ],
+      'ja': [
+        'Cloudflare Worker 連携のフィードバック画面と下書きコピー機能を追加しました。',
+        '4言語（繁體字・英語・日本語・ドイツ語）の用語対応を拡張しました。',
+        'OCR は利用者の言語設定を優先して読み込み、失敗時は安全にフォールバックします。',
+        '検索正規化で ß・発音区別符号・全角半角かなに対応しました。',
+        '候補表紙の統合表示、インポート時のバックアップ注意喚起と重複マージ確認を追加しました。',
+        '初回および設定画面から再表示できる利用ガイドを追加しました。'
+      ],
+      'de': [
+        'Feedback-Dialog mit Cloudflare-Worker-Endpunkt und Entwurf-Fallback ergänzt.',
+        'Viersprachige Fachbegriffe (zh-Hant, en, ja, de) erweitert.',
+        'Dynamisches OCR lädt zuerst die Sprache der Nutzenden und fällt bei Fehlern sicher zurück.',
+        'Suchnormalisierung unterstützt ß, Diakritika sowie Voll-/Halbbreite-Kana.',
+        'Kandidatencover zusammengeführt; Import-Hinweis und Merge-Abfrage für Duplikate ergänzt.',
+        'Benutzerführung für Erststart und Einstellungen hinzugefügt.'
+      ]
+    }
+  };
+
+  const GUIDE_MAP = {
+    'zh-Hant': [
+      '點選右下角「📷 掃描條碼」、「🖼️ 相簿加」或「＋ 新增」建立書籍、電影、動漫或影集紀錄。',
+      '編輯時支援多筆特典／海報（完整不裁切顯示、點擊放大）與外部＋本機候選封面切換。',
+      '系列作品會自動彙整，詳情頁提供「← 回系列」與底部同系列集數快捷列。',
+      '在「設定與備份」可切換四語系、主題、字型、端點網址與匯出／匯入 JSON 備份。',
+      '遇到 Bug 或想許願新功能，隨時點「✉️ 問題回報 / 建議」傳給開發者。'
+    ],
+    'en': [
+      'Use Scan ISBN, Album, or Add to record books, movies, anime, and series.',
+      'Attach multiple perks (uncropped lightbox) and pick from merged external/local cover candidates.',
+      'Series entries group automatically with Back to Series and sibling volume quick strip.',
+      'Switch language (zh-Hant/en/ja/de), theme, font scale, endpoint, and JSON backup in Settings.',
+      'Send bug reports or feature requests anytime via the Feedback dialog.'
+    ],
+    'ja': [
+      'ISBNスキャン・アルバム・追加から書籍・映画・アニメ・ドラマを登録できます。',
+      '特典は複数登録・原寸表示に対応し、外部取得と端末の候補表紙をまとめて選択できます。',
+      'シリーズ作品は自動整理され、詳細画面からシリーズ一覧や他巻へすぐ移動できます。',
+      '設定から4言語・テーマ・文字サイズ・エンドポイント・JSONバックアップを管理できます。',
+      '要望や不具合は「問題回報 / 建議」からいつでも送信できます。'
+    ],
+    'de': [
+      'Über ISBN-Scan, Album oder Neu Bücher, Filme, Anime und Serien erfassen.',
+      'Mehrere Extras (ungeschnittenes Lightbox-Zoom) und kombinierte Cover-Kandidaten nutzen.',
+      'Reihen werden gebündelt; Detailansicht bietet Rücksprung und Folgenleiste.',
+      'In den Einstellungen Sprache (zh-Hant/en/ja/de), Theme, Schrift, Endpunkt und JSON-Backup verwalten.',
+      'Fehler oder Wünsche jederzeit über den Feedback-Dialog senden.'
+    ]
+  };
+
+  const DEFAULT_CATEGORIES = [
+    '文學小說', '翻譯文學', '華文創作', '推理懸疑', '科幻奇幻',
+    '漫畫', '輕小說', '圖像小說', '商業理財', '心理勵志',
+    '社會科學', '歷史地理', '自然科普', '藝術設計', '影視戲劇',
+    '生活風格', '飲食料理', '旅遊', '語言學習', '童書／繪本',
+    '耽美 (BL)', '百合 (GL)', '未分類'
+  ];
+
+  const SYNONYM_MAP = {
+    'bl': '耽美 (BL)', '耽美': '耽美 (BL)', 'boys love': '耽美 (BL)',
+    'gl': '百合 (GL)', '百合': '百合 (GL)',
+    '文學': '文學小說', 'literature': '文學小說',
+    '推理': '推理懸疑', '懸疑': '推理懸疑', '偵探': '推理懸疑', 'mystery': '推理懸疑',
+    '科幻': '科幻奇幻', '奇幻': '科幻奇幻', 'sci-fi': '科幻奇幻', 'fantasy': '科幻奇幻',
+    '心理成長': '心理勵志', '自我成長': '心理勵志', '心理學': '心理勵志',
+    '歷史': '歷史地理', '科學科普': '自然科普', '美食': '飲食料理', '音樂': '藝術設計'
+  };
+
+  const I18N = {
+    'zh-Hant': {
+      defaultTitle: '閱讀與影音收藏庫', all: '全部', book: '📚 書籍', movie: '🎬 電影', anime: '✨ 動漫', series: '📺 影集',
+      finished: '✅ 已完成', reading: '📖 進行中', preorder: '📦 待進貨', buy: '🔥 待搶購', wishlist: '📌 待看/待讀',
+      sortDefault: '預設', sortRating: '評分', statsBtn: '📊 統計', shareBtn: '🏆 分享',
+      scanFab: '📷 掃描條碼', albumFab: '🖼️ 相簿加', addFab: '＋ 新增',
+      searchPlaceholder: '搜尋書名、原文名、作者、影院、特典或筆記...', homeBtn: '回首頁', gotIt: '知道了，開始使用',
+      settingsTitle: '⚙️ 設定與備份', tabPrefs: '🎨 外觀與語言', tabBackup: '💾 備份與更新',
+      langLabel: '介面語言', titleLabel: '自訂標題', fontLabel: '字型大小', themeLabel: '背景主題',
+      pageSizeLabel: '每頁筆數', resetPrefs: '↺ 重設外觀', savePrefs: '✅ 儲存設定',
+      viewChangelog: '✨ 查看目前版本更新日誌', exportJson: '⬇️ 匯出備份 (.json)', importJson: '⬆️ 匯入備份檔（預覽確認）', lastBackup: '上次備份：'
+    },
+    'en': {
+      defaultTitle: 'Reading & Media Vault', all: 'All', book: '📚 Books', movie: '🎬 Movies', anime: '✨ Anime', series: '📺 Series',
+      finished: '✅ Finished', reading: '📖 In Progress', preorder: '📦 Preorder', buy: '🔥 To Buy', wishlist: '📌 Wishlist',
+      sortDefault: 'Default', sortRating: 'Rating', statsBtn: '📊 Stats', shareBtn: '🏆 Share',
+      scanFab: '📷 Scan ISBN', albumFab: '🖼️ Album', addFab: '＋ Add',
+      searchPlaceholder: 'Search title, original title, creator, perks...', homeBtn: 'Home', gotIt: 'Got it',
+      settingsTitle: '⚙️ Settings & Backup', tabPrefs: '🎨 Look & Language', tabBackup: '💾 Backup & Updates',
+      langLabel: 'Language', titleLabel: 'Custom Title', fontLabel: 'Font Size', themeLabel: 'Theme',
+      pageSizeLabel: 'Items / Page', resetPrefs: '↺ Reset Look', savePrefs: '✅ Save Settings',
+      viewChangelog: '✨ View Release Notes', exportJson: '⬇️ Export Backup (.json)', importJson: '⬆️ Import Backup', lastBackup: 'Last backup: '
+    },
+    'ja': {
+      defaultTitle: '読書・映像コレクション', all: 'すべて', book: '📚 書籍', movie: '🎬 映画', anime: '✨ アニメ', series: '📺 ドラマ',
+      finished: '✅ 完了', reading: '📖 進行中', preorder: '📦 予約・入荷待ち', buy: '🔥 購入予定', wishlist: '📌 気になる',
+      sortDefault: '標準', sortRating: '評価', statsBtn: '📊 統計', shareBtn: '🏆 共有',
+      scanFab: '📷 ISBNスキャン', albumFab: '🖼️ アルバム追加', addFab: '＋ 追加',
+      searchPlaceholder: 'タイトル・原題・著者・劇場・特典・メモを検索...', homeBtn: 'ホーム', gotIt: '了解して開始',
+      settingsTitle: '⚙️ 設定とバックアップ', tabPrefs: '🎨 表示・言語', tabBackup: '💾 バックアップ・更新',
+      langLabel: '表示言語', titleLabel: 'カスタムタイトル', fontLabel: '文字サイズ', themeLabel: 'テーマ',
+      pageSizeLabel: '表示件数', resetPrefs: '↺ 表示リセット', savePrefs: '✅ 設定を保存',
+      viewChangelog: '✨ 更新履歴を見る', exportJson: '⬇️ バックアップ書き出し (.json)', importJson: '⬆️ バックアップ読み込み', lastBackup: '最終バックアップ：'
+    },
+    'de': {
+      defaultTitle: 'Lese- & Medienarchiv', all: 'Alle', book: '📚 Bücher', movie: '🎬 Filme', anime: '✨ Anime', series: '📺 Serien',
+      finished: '✅ Abgeschlossen', reading: '📖 Laufend', preorder: '📦 Vorbestellt', buy: '🔥 Kaufen', wishlist: '📌 Merkliste',
+      sortDefault: 'Standard', sortRating: 'Bewertung', statsBtn: '📊 Statistik', shareBtn: '🏆 Teilen',
+      scanFab: '📷 ISBN scannen', albumFab: '🖼️ Aus Album', addFab: '＋ Neu',
+      searchPlaceholder: 'Titel, Originaltitel, Autor, Kino, Extras, Notizen...', homeBtn: 'Start', gotIt: 'Verstanden',
+      settingsTitle: '⚙️ Einstellungen & Backup', tabPrefs: '🎨 Design & Sprache', tabBackup: '💾 Backup & Updates',
+      langLabel: 'Sprache', titleLabel: 'Eigener Titel', fontLabel: 'Schriftgröße', themeLabel: 'Design',
+      pageSizeLabel: 'Einträge / Seite', resetPrefs: '↺ Design zurücksetzen', savePrefs: '✅ Speichern',
+      viewChangelog: '✨ Versionshinweise anzeigen', exportJson: '⬇️ Backup exportieren (.json)', importJson: '⬆️ Backup importieren', lastBackup: 'Letztes Backup: '
+    }
+  };
+
+  let db = null, allBooks = [];
+  let currentMediaFilter = 'ALL', currentTab = 'ALL', currentPageNum = 1;
+  let currentViewMode = localStorage.getItem(VIEW_STORAGE_KEY) || 'large';
+  let currentSortField = localStorage.getItem(SORT_FIELD_KEY) || 'default';
+  let currentSortDir = localStorage.getItem(SORT_DIR_KEY) || 'desc';
+  let currentRating = 5, currentCoverDataUrl = '';
+  let currentPerksList = [], activePerkPhotoIndex = -1;
+  let selectedCategories = [], candidateCovers = [], codeReader = null, imagePickMode = 'album_cover';
+  let statsActiveTab = 'overview', selectedStatsMonth = new Date().toISOString().slice(0, 7), selectedPerkMedia = 'ALL';
+  let detailReturnSeries = null;
+  let ocrLoadedLangs = new Set();
+  let feedbackSubmitting = false;
+
+  const DEFAULT_PREFS = { lang: 'zh-Hant', icon: '📚', title: '', fontSize: 'md', theme: 'default', pageSize: 24 };
+
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._timer); el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+  function getPrefs() { try { return { ...DEFAULT_PREFS, ...(JSON.parse(localStorage.getItem(PREFS_STORAGE_KEY)) || {}) }; } catch { return { ...DEFAULT_PREFS }; } }
+  function t(key) { const lang = getPrefs().lang || 'zh-Hant'; return (I18N[lang] && I18N[lang][key]) || I18N['zh-Hant'][key] || key; }
+  function getDisplayTitle() { const p = getPrefs(); return (p.title && p.title.trim()) ? p.title.trim() : t('defaultTitle'); }
+  function getMediaLabel(mType) { return t(mType) || '📚 書籍'; }
+  function getStatusLabel(status) { return t(status) || t('finished'); }
+
+  function normalizeEndpointUrl(url) {
+    const cleaned = String(url || '').trim().replace(/\/+$/, '');
+    return cleaned || DEFAULT_FEEDBACK_ENDPOINT;
+  }
+  function getFeedbackEndpoint() {
+    const saved = (localStorage.getItem(FEEDBACK_ENDPOINT_KEY) || '').trim();
+    return normalizeEndpointUrl(saved || DEFAULT_FEEDBACK_ENDPOINT);
+  }
+
+  function normalizeCategory(raw) { const c = (raw || '').trim(); if (!c) return ''; return SYNONYM_MAP[c.toLowerCase()] || SYNONYM_MAP[c] || c; }
+  function getBookCategories(book) { const list = Array.isArray(book.categories) && book.categories.length > 0 ? book.categories : (book.category ? [book.category] : []); return [...new Set(list.map(normalizeCategory).filter(Boolean))]; }
+  function getItemPerksList(item) {
+    if (Array.isArray(item.perksList) && item.perksList.length > 0) return item.perksList.filter(p => p && (p.name || p.photo || p.source));
+    const oldText = (item.perks || item.moviePerks || '').trim(), oldPhoto = item.perkPhoto || item.moviePerkPhoto || '';
+    return (oldText || oldPhoto) ? [{ name: oldText || '特典', source: '', photo: oldPhoto }] : [];
+  }
+  function getItemSpendAmount(item) {
+    const mType = getMediaType(item);
+    if (mType === 'book') return item.acquisition === 'borrowed' ? 0 : (Number(item.bookPrice) || 0);
+    if (mType === 'movie') return item.movieVenueType === 'streaming' ? 0 : (Number(item.movieCost) || 0);
+    return Number(item.price) || 0;
+  }
+  function getItemSpendDate(item) {
+    const mType = getMediaType(item);
+    if (mType === 'book') return item.bookPurchaseDate || item.purchaseDate || item.date || '';
+    if (mType === 'movie') return item.moviePurchaseDate || item.purchaseDate || item.date || '';
+    return item.purchaseDate || item.date || '';
+  }
+  function getMonthlyBudget() { const s = Number(localStorage.getItem(BUDGET_STORAGE_KEY)); return s > 0 ? s : 2000; }
+
+  function updateSortControlsUi() {
+    const fieldEl = document.getElementById('sortFieldSelect'), dirBtn = document.getElementById('sortDirBtn');
+    fieldEl.options[0].textContent = t('sortDefault'); fieldEl.options[1].textContent = t('sortRating');
+    fieldEl.value = currentSortField; dirBtn.textContent = currentSortDir === 'asc' ? '▲' : '▼'; dirBtn.disabled = currentSortField === 'default';
+  }
+  function applyVisualState(prefsObj) {
+    const p = prefsObj || getPrefs();
+    document.documentElement.lang = p.lang || 'zh-Hant';
+    document.getElementById('headerIcon').textContent = p.icon || '📚';
+    const dispTitle = (p.title && p.title.trim()) ? p.title.trim() : t('defaultTitle');
+    document.getElementById('headerTitleText').textContent = dispTitle; document.title = dispTitle;
+    document.body.classList.remove('theme-white', 'theme-warm', 'theme-dark', 'font-sm', 'font-md', 'font-lg', 'font-xl');
+    if (p.theme === 'white') document.body.classList.add('theme-white');
+    if (p.theme === 'warm') document.body.classList.add('theme-warm');
+    if (p.theme === 'dark') document.body.classList.add('theme-dark');
+    document.body.classList.add(`font-${p.fontSize || 'md'}`);
+    document.getElementById('searchInput').placeholder = t('searchPlaceholder');
+    document.getElementById('statsBtn').textContent = t('statsBtn'); document.getElementById('shareBtn').textContent = t('shareBtn');
+    document.getElementById('mStatsBtn').textContent = t('statsBtn'); document.getElementById('mShareBtn').textContent = t('shareBtn');
+    document.getElementById('albumFabBtn').textContent = t('albumFab'); document.getElementById('addFabBtn').textContent = t('addFab');
+    document.getElementById('dashHomeBtn').textContent = t('homeBtn'); document.getElementById('changelogConfirmBtn').textContent = t('gotIt');
+    document.getElementById('settingsModalTitle').textContent = t('settingsTitle'); document.getElementById('settingsTabPrefs').textContent = t('tabPrefs');
+    document.getElementById('settingsTabBackup').textContent = t('tabBackup'); document.getElementById('fontSizePreviewBox').textContent = `Aa 123 · ${dispTitle}`;
+    updateSortControlsUi();
+  }
+  function applyPreferences() { applyVisualState(getPrefs()); }
+  function previewLivePrefs() {
+    applyVisualState({ lang: document.getElementById('prefLang').value || 'zh-Hant', icon: document.getElementById('prefIcon').value || '📚', title: document.getElementById('prefTitle').value.trim(), fontSize: document.getElementById('prefFontSize').value || 'md', theme: document.getElementById('prefTheme').value || 'default', pageSize: Number(document.getElementById('prefPageSize').value) || 24 });
+    renderMediaFilterBar(); renderTabs(); renderShelf();
+  }
+
+  function openLightbox(src, caption = '') { if (!src) return; document.getElementById('lightboxImg').src = src; document.getElementById('lightboxCap').textContent = caption || ''; document.getElementById('lightboxModal').classList.add('open'); }
+  function closeLightbox(e) { if (e && e.target && e.target.id === 'lightboxImg') return; document.getElementById('lightboxModal').classList.remove('open'); }
+  function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('morePopover').classList.toggle('open'); }
+  function closeMoreMenu() { document.getElementById('morePopover').classList.remove('open'); }
+  document.addEventListener('click', (e) => { const w = document.querySelector('.mobile-more-wrap'); if (w && !w.contains(e.target)) closeMoreMenu(); });
+
+  function openGuideModal() {
+    const lang = getPrefs().lang || 'zh-Hant';
+    const items = GUIDE_MAP[lang] || GUIDE_MAP['zh-Hant'];
+    document.getElementById('guideBody').innerHTML = `<ol class="guide-list">${items.map(s => `<li>${escapeHtml(s)}</li>`).join('')}</ol>`;
+    document.getElementById('guideModal').classList.add('open');
+  }
+  function dismissGuideModal() { localStorage.setItem(GUIDE_SEEN_KEY, '1'); closeModal('guideModal'); }
+
+  function checkFirstRunModals() {
+    if (localStorage.getItem(GUIDE_SEEN_KEY) !== '1') { openGuideModal(); return; }
+    if (localStorage.getItem(VERSION_SEEN_KEY) !== APP_VERSION) openChangelogModal(false);
+  }
+  function openChangelogModal(manual = false) {
+    const lang = getPrefs().lang || 'zh-Hant';
+    const pack = CHANGELOG_MAP[APP_VERSION] || {};
+    const notes = pack[lang] || pack['zh-Hant'] || [];
+    document.getElementById('changelogModalTitle').textContent = `✨ v${APP_VERSION} ${manual ? '更新日誌' : '新功能亮點'}`;
+    document.getElementById('changelogBody').innerHTML = `<ul class="changelog-list">${notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`;
+    document.getElementById('changelogModal').classList.add('open');
+  }
+  function dismissChangelog() { localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION); closeModal('changelogModal'); }
+
+  function openFeedbackModal() {
+    document.getElementById('feedbackStatusNote').textContent = `端點：${getFeedbackEndpoint()}`;
+    document.getElementById('feedbackModal').classList.add('open');
+  }
+  function buildFeedbackDraftText() {
+    const cat = document.getElementById('feedbackCategory').value;
+    const contact = (document.getElementById('feedbackContact').value || '').trim();
+    const title = (document.getElementById('feedbackTitleInput').value || '').trim();
+    const msg = (document.getElementById('feedbackMessage').value || '').trim();
+    return `[v${APP_VERSION}][${cat}] ${title}\n${msg}\n聯絡：${contact || '無'}\n網址：${location.href}`;
+  }
+  document.getElementById('copyFeedbackDraftBtn').addEventListener('click', () => {
+    const text = buildFeedbackDraftText();
+    if (!text.trim()) { showToast('尚無草稿內容'); return; }
+    copyText(text, '已複製備援草稿');
+  });
+  document.getElementById('feedbackForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (feedbackSubmitting) return;
+    const title = (document.getElementById('feedbackTitleInput').value || '').trim();
+    const message = (document.getElementById('feedbackMessage').value || '').trim();
+    if (!title || !message) { showToast('請填寫主旨與詳細內容'); return; }
+    const payload = {
+      version: APP_VERSION,
+      category: document.getElementById('feedbackCategory').value,
+      contact: (document.getElementById('feedbackContact').value || '').trim(),
+      title,
+      message,
+      lang: getPrefs().lang || 'zh-Hant',
+      pageUrl: location.href,
+      submittedAt: new Date().toISOString()
     };
-
-    const I18N = {
-      'zh-Hant': {
-        'app.title': '典藏書目與特典庫',
-        'search.placeholder': '搜尋書名、原文名、著譯者、ISBN…',
-        'sort.updatedDesc': '最近更新',
-        'sort.titleAsc': '題名（A-Z）',
-        'sort.seriesAsc': '叢書 / 冊次',
-        'sort.dateDesc': '入藏日期（新→舊）',
-        'sort.priceDesc': '定價 / 金額（高→低）',
-        'nav.bonusWall': '特典牆',
-        'nav.stats': '館藏統計',
-        'nav.settings': '設定與備份',
-        'shelf.empty': '目前尚無符合條件的典藏項目，點擊右下角「＋」開始建檔。',
-        'detail.heading': '書目詳情',
-        'edit.newHeading': '新增書目',
-        'edit.editHeading': '編輯書目',
-        'field.isbn': 'ISBN / 國際標準書號',
-        'field.title': '書名 / 題名',
-        'field.originalTitle': '原文題名',
-        'field.author': '著譯者',
-        'field.publisher': '出版者',
-        'field.series': '系列 / 叢書名',
-        'field.volume': '冊次 / 集數',
-        'field.category': '類別',
-        'field.edition': '版本 / 刷次',
-        'field.acquire': '取得方式',
-        'field.price': '購置金額',
-        'field.date': '入藏 / 觀影日期',
-        'field.status': '閱覽狀態',
-        'field.cover': '封面候選列（外部查詢結果與本機圖片合併）',
-        'field.coverUrlPh': '或貼上封面網址',
-        'field.bonus': '特典 / 附錄（可多筆，維持原比例不裁切）',
-        'field.bonusNamePh': '特典名稱（如：首刷明信片、膠捲卡）',
-        'field.bonusSourcePh': '來源（如：首刷附錄、書店限定）',
-        'field.notes': '備註 / 館藏心得',
-        'cat.all': '全部典藏',
-        'cat.manga': '漫畫',
-        'cat.novel': '小說 / 文學',
-        'cat.artbook': '畫冊 / 設定集',
-        'cat.cinema': '電影 / 影音',
-        'cat.other': '其他典藏',
-        'edition.first': '初版（首刷）',
-        'edition.limited': '首刷限定 / 特裝版',
-        'edition.reprint': '再版 / 刷次',
-        'edition.paperback': '平裝',
-        'edition.hardcover': '精裝',
-        'acquire.purchase': '購入典藏',
-        'acquire.borrow': '借閱（館藏 / 親友）',
-        'acquire.gift': '受贈',
-        'acquire.cinema': '院線 / 串流觀影',
-        'status.all': '全部狀態',
-        'status.unread': '未讀 / 待看',
-        'status.reading': '閱覽中',
-        'status.done': '已閱畢',
-        'action.close': '關閉',
-        'action.cancel': '取消',
-        'action.save': '儲存書目',
-        'action.edit': '編輯',
-        'action.delete': '刪除',
-        'action.shareCard': '分享卡',
-        'action.isbnLookup': '雙來源查詢',
-        'action.ocrScan': 'OCR 掃描',
-        'action.addBonus': '加入特典',
-        'action.export': '匯出 JSON 備份',
-        'action.import': '匯入 JSON 備份',
-        'action.openGuide': '📖 使用導覽說明',
-        'action.openFeedback': '✉️ 問題回報 / 建議',
-        'action.copy': '複製內容',
-        'action.send': '送出回饋',
-        'settings.language': '介面語言',
-        'settings.theme': '外觀主題',
-        'settings.workerUrl': '問題回報端點網址（Cloudflare Workers，選填）',
-        'settings.workerHint': '留空時會使用本機草稿與一鍵複製備援；信箱與金鑰僅存於後端環境變數。',
-        'settings.backup': '資料備份與還原（IndexedDB 本機儲存）',
-        'settings.helpAndFeedback': '導覽與意見回饋',
-        'theme.light': '淺色紙感',
-        'theme.dark': '深色書房',
-        'guide.heading': '使用導覽說明',
-        'guide.prev': '上一步',
-        'guide.next': '下一步',
-        'guide.finish': '完成導覽',
-        'feedback.heading': '問題回報與建議',
-        'feedback.notice': '此為單向回饋通道，不需要回信；不會自動附帶您的私人書單或金額。',
-        'feedback.category': '類別',
-        'feedback.catBug': '異常回報',
-        'feedback.catFeature': '功能建議',
-        'feedback.catI18n': '譯名 / 專有名詞',
-        'feedback.catOther': '其他',
-        'feedback.contact': '聯絡方式（選填）',
-        'feedback.title': '主旨',
-        'feedback.message': '詳細內容',
-        'feedback.includeEnv': '附帶環境資訊（語系、版號、螢幕寬度）'
-      },
-      'en': {
-        'app.title': 'Bibliographic & Bonus Archive',
-        'search.placeholder': 'Search title, original title, creator, ISBN…',
-        'sort.updatedDesc': 'Recently Updated',
-        'sort.titleAsc': 'Title (A–Z)',
-        'sort.seriesAsc': 'Series / Volume',
-        'sort.dateDesc': 'Accession Date (Newest)',
-        'sort.priceDesc': 'Price / Valuation (High–Low)',
-        'nav.bonusWall': 'Bonus Wall',
-        'nav.stats': 'Collection Metrics',
-        'nav.settings': 'Settings & Backup',
-        'shelf.empty': 'No matching holdings found. Tap “＋” to catalog an item.',
-        'detail.heading': 'Record Details',
-        'edit.newHeading': 'New Bibliographic Record',
-        'edit.editHeading': 'Edit Bibliographic Record',
-        'field.isbn': 'ISBN / Standard Identifier',
-        'field.title': 'Title',
-        'field.originalTitle': 'Original Title',
-        'field.author': 'Author / Translator',
-        'field.publisher': 'Imprint / Publisher',
-        'field.series': 'Series / Monograph',
-        'field.volume': 'Volume / Issue',
-        'field.category': 'Classification',
-        'field.edition': 'Edition / Printing',
-        'field.acquire': 'Provenance',
-        'field.price': 'Acquisition Cost',
-        'field.date': 'Accession / Screening Date',
-        'field.status': 'Reading Status',
-        'field.cover': 'Cover Candidates (External Lookup + Local Assets)',
-        'field.coverUrlPh': 'Or paste cover URL',
-        'field.bonus': 'Bonus / Supplements (Multi-entry, uncropped)',
-        'field.bonusNamePh': 'Bonus title (e.g. First-printing postcard)',
-        'field.bonusSourcePh': 'Provenance (e.g. First edition, Bookseller)',
-        'field.notes': 'Curatorial Notes',
-        'cat.all': 'All Holdings',
-        'cat.manga': 'Manga',
-        'cat.novel': 'Fiction / Literature',
-        'cat.artbook': 'Artbook / Compendium',
-        'cat.cinema': 'Cinema / Moving Image',
-        'cat.other': 'Other Holdings',
-        'edition.first': 'First Edition (Editio Princeps)',
-        'edition.limited': 'Limited / Collector Edition',
-        'edition.reprint': 'Reprint / Impression',
-        'edition.paperback': 'Paperback',
-        'edition.hardcover': 'Hardcover',
-        'acquire.purchase': 'Purchased',
-        'acquire.borrow': 'Borrowed (Library / Peer)',
-        'acquire.gift': 'Donated / Gift',
-        'acquire.cinema': 'Theatrical / Streaming',
-        'status.all': 'All Statuses',
-        'status.unread': 'Unexamined',
-        'status.reading': 'In Progress',
-        'status.done': 'Completed',
-        'action.close': 'Close',
-        'action.cancel': 'Cancel',
-        'action.save': 'Save Record',
-        'action.edit': 'Edit',
-        'action.delete': 'Delete',
-        'action.shareCard': 'Share Card',
-        'action.isbnLookup': 'Dual Lookup',
-        'action.ocrScan': 'OCR Scan',
-        'action.addBonus': 'Add Bonus',
-        'action.export': 'Export JSON Backup',
-        'action.import': 'Import JSON Backup',
-        'action.openGuide': '📖 User Guide',
-        'action.openFeedback': '✉️ Feedback / Issue',
-        'action.copy': 'Copy Payload',
-        'action.send': 'Send Feedback',
-        'settings.language': 'Interface Language',
-        'settings.theme': 'Theme',
-        'settings.workerUrl': 'Feedback Relay Endpoint (Cloudflare Workers, optional)',
-        'settings.workerHint': 'When empty, local drafts and clipboard fallback are used; credentials stay in Worker secrets.',
-        'settings.backup': 'Backup & Restore (IndexedDB Local Storage)',
-        'settings.helpAndFeedback': 'Guide & Feedback',
-        'theme.light': 'Archival Light',
-        'theme.dark': 'Reading Room Dark',
-        'guide.heading': 'User Guide',
-        'guide.prev': 'Previous',
-        'guide.next': 'Next',
-        'guide.finish': 'Finish Guide',
-        'feedback.heading': 'Feedback & Issue Report',
-        'feedback.notice': 'One-way relay with no reply expected; holdings and prices are never attached automatically.',
-        'feedback.category': 'Category',
-        'feedback.catBug': 'Defect Report',
-        'feedback.catFeature': 'Feature Proposal',
-        'feedback.catI18n': 'Terminology / I18n',
-        'feedback.catOther': 'Other',
-        'feedback.contact': 'Contact (Optional)',
-        'feedback.title': 'Subject',
-        'feedback.message': 'Details',
-        'feedback.includeEnv': 'Attach environment metadata (locale, version, viewport)'
-      },
-      'ja': {
-        'app.title': '書誌・特典アーカイブ',
-        'search.placeholder': '書名・原題・著訳者・ISBNを検索…',
-        'sort.updatedDesc': '更新日時順',
-        'sort.titleAsc': '書名（昇順）',
-        'sort.seriesAsc': '叢書・巻次順',
-        'sort.dateDesc': '受入日（新しい順）',
-        'sort.priceDesc': '定価・取得額（高い順）',
-        'nav.bonusWall': '特典一覧',
-        'nav.stats': '蔵書統計',
-        'nav.settings': '設定・バックアップ',
-        'shelf.empty': '該当する蔵書がありません。右下の「＋」から登録してください。',
-        'detail.heading': '書誌詳細',
-        'edit.newHeading': '書誌新規登録',
-        'edit.editHeading': '書誌編集',
-        'field.isbn': 'ISBN / 標準図書番号',
-        'field.title': '書名・表題',
-        'field.originalTitle': '原題',
-        'field.author': '著訳者',
-        'field.publisher': '出版社・版元',
-        'field.series': '叢書・シリーズ名',
-        'field.volume': '巻次・号数',
-        'field.category': '分類',
-        'field.edition': '版次・刷次',
-        'field.acquire': '入手形態',
-        'field.price': '取得価格',
-        'field.date': '受入日・鑑賞日',
-        'field.status': '読了状況',
-        'field.cover': '書影候補（外部検索＋端末画像）',
-        'field.coverUrlPh': 'または書影URLを入力',
-        'field.bonus': '特典・付録（複数登録・トリミングなし）',
-        'field.bonusNamePh': '特典名称（例：初版ポストカード）',
-        'field.bonusSourcePh': '入手元（例：初版付録・書店限定）',
-        'field.notes': '書誌メモ・所感',
-        'cat.all': '全蔵書',
-        'cat.manga': '漫画',
-        'cat.novel': '小説・文学',
-        'cat.artbook': '画集・設定資料集',
-        'cat.cinema': '映像・映画',
-        'cat.other': 'その他資料',
-        'edition.first': '初版（第1刷）',
-        'edition.limited': '限定版・特装版',
-        'edition.reprint': '重版・増刷',
-        'edition.paperback': '並製・文庫',
-        'edition.hardcover': '上製・ハードカバー',
-        'acquire.purchase': '購入蔵書',
-        'acquire.borrow': '借用（図書館・知人）',
-        'acquire.gift': '寄贈・受贈',
-        'acquire.cinema': '劇場・配信鑑賞',
-        'status.all': '全状況',
-        'status.unread': '未読・未見',
-        'status.reading': '読書中',
-        'status.done': '読了・鑑賞済',
-        'action.close': '閉じる',
-        'action.cancel': 'キャンセル',
-        'action.save': '保存する',
-        'action.edit': '編集',
-        'action.delete': '削除',
-        'action.shareCard': '共有カード',
-        'action.isbnLookup': '二元照会',
-        'action.ocrScan': 'OCR読取',
-        'action.addBonus': '特典追加',
-        'action.export': 'JSON書出',
-        'action.import': 'JSON取込',
-        'action.openGuide': '📖 利用ガイド',
-        'action.openFeedback': '✉️ 報告・提案',
-        'action.copy': '内容コピー',
-        'action.send': '送信する',
-        'settings.language': '表示言語',
-        'settings.theme': 'テーマ',
-        'settings.workerUrl': '報告受付エンドポイント（Cloudflare Workers・任意）',
-        'settings.workerHint': '未設定時は下書き保存とコピー代替を使用します。認証情報はWorker側に保持されます。',
-        'settings.backup': 'バックアップ・復元（IndexedDB）',
-        'settings.helpAndFeedback': 'ガイド・フィードバック',
-        'theme.light': '紙面ライト',
-        'theme.dark': '書斎ダーク',
-        'guide.heading': '利用ガイド',
-        'guide.prev': '前へ',
-        'guide.next': '次へ',
-        'guide.finish': '完了',
-        'feedback.heading': '不具合報告・改善提案',
-        'feedback.notice': '片道送信のため返信は不要です。蔵書データや金額は自動添付されません。',
-        'feedback.category': '種別',
-        'feedback.catBug': '不具合報告',
-        'feedback.catFeature': '機能提案',
-        'feedback.catI18n': '訳語・用語修正',
-        'feedback.catOther': 'その他',
-        'feedback.contact': '連絡先（任意）',
-        'feedback.title': '件名',
-        'feedback.message': '詳細',
-        'feedback.includeEnv': '環境情報を付与（言語・版数・画面幅）'
-      },
-      'de': {
-        'app.title': 'Bibliografisches & Beilagen-Archiv',
-        'search.placeholder': 'Titel, Originaltitel, Autor, ISBN suchen…',
-        'sort.updatedDesc': 'Zuletzt aktualisiert',
-        'sort.titleAsc': 'Titel (A–Z)',
-        'sort.seriesAsc': 'Reihe / Band',
-        'sort.dateDesc': 'Eingangsdatum (neu)',
-        'sort.priceDesc': 'Preis / Schätzwert (absteigend)',
-        'nav.bonusWall': 'Beilagenwand',
-        'nav.stats': 'Bestandsstatistik',
-        'nav.settings': 'Einstellungen & Backup',
-        'shelf.empty': 'Keine passenden Einträge vorhanden. Mit „＋“ erfassen.',
-        'detail.heading': 'Titelaufnahme',
-        'edit.newHeading': 'Neue Titelaufnahme',
-        'edit.editHeading': 'Titelaufnahme bearbeiten',
-        'field.isbn': 'ISBN / Standardkennung',
-        'field.title': 'Hauptsachtitel',
-        'field.originalTitle': 'Originaltitel',
-        'field.author': 'Verfasser / Übersetzer',
-        'field.publisher': 'Verlag / Offizin',
-        'field.series': 'Schriftenreihe / Bandreihe',
-        'field.volume': 'Band / Heftnummer',
-        'field.category': 'Sachgruppe',
-        'field.edition': 'Ausgabe / Auflage',
-        'field.acquire': 'Provenienz',
-        'field.price': 'Erwerbungspreis',
-        'field.date': 'Eingangs- / Sichtungsdatum',
-        'field.status': 'Lektürestatus',
-        'field.cover': 'Einbandkandidaten (Extern + Lokal)',
-        'field.coverUrlPh': 'Oder Einband-URL einfügen',
-        'field.bonus': 'Beilagen / Zugaben (mehrfach, unbeschnitten)',
-        'field.bonusNamePh': 'Bezeichnung (z. B. Erstauflagen-Karte)',
-        'field.bonusSourcePh': 'Provenienz (z. B. Buchhandelsgabe)',
-        'field.notes': 'Katalognotizen',
-        'cat.all': 'Gesamtbestand',
-        'cat.manga': 'Manga',
-        'cat.novel': 'Belletristik',
-        'cat.artbook': 'Kunstband / Kompendium',
-        'cat.cinema': 'Film / Bewegtbild',
-        'cat.other': 'Sonstige Bestände',
-        'edition.first': 'Erstausgabe (Editio Princeps)',
-        'edition.limited': 'Vorzugs- / Sonderdruck',
-        'edition.reprint': 'Nachdruck / Folgeauflage',
-        'edition.paperback': 'Broschur',
-        'edition.hardcover': 'Leinen / Hardcover',
-        'acquire.purchase': 'Ankauf',
-        'acquire.borrow': 'Entleihung (Bibliothek / Privat)',
-        'acquire.gift': 'Geschenk / Stiftung',
-        'acquire.cinema': 'Kino / Streaming',
-        'status.all': 'Alle Stati',
-        'status.unread': 'Ungelesen',
-        'status.reading': 'In Lektüre',
-        'status.done': 'Abgeschlossen',
-        'action.close': 'Schließen',
-        'action.cancel': 'Abbrechen',
-        'action.save': 'Eintrag sichern',
-        'action.edit': 'Bearbeiten',
-        'action.delete': 'Löschen',
-        'action.shareCard': 'Teilkarte',
-        'action.isbnLookup': 'Doppelabfrage',
-        'action.ocrScan': 'OCR-Scan',
-        'action.addBonus': 'Beilage hinzufügen',
-        'action.export': 'JSON exportieren',
-        'action.import': 'JSON importieren',
-        'action.openGuide': '📖 Benutzerführung',
-        'action.openFeedback': '✉️ Rückmeldung',
-        'action.copy': 'Inhalt kopieren',
-        'action.send': 'Absenden',
-        'settings.language': 'Oberflächensprache',
-        'settings.theme': 'Darstellung',
-        'settings.workerUrl': 'Rückmelde-Endpunkt (Cloudflare Workers, optional)',
-        'settings.workerHint': 'Leer = lokaler Entwurf & Zwischenablage; Zugangsdaten bleiben im Worker.',
-        'settings.backup': 'Sicherung & Wiederherstellung (IndexedDB)',
-        'settings.helpAndFeedback': 'Führung & Rückmeldung',
-        'theme.light': 'Archiv Hell',
-        'theme.dark': 'Lesesaal Dunkel',
-        'guide.heading': 'Benutzerführung',
-        'guide.prev': 'Zurück',
-        'guide.next': 'Weiter',
-        'guide.finish': 'Abschließen',
-        'feedback.heading': 'Fehlermeldung & Vorschlag',
-        'feedback.notice': 'Einweg-Kanal ohne Antwortpflicht; Bestände und Preise werden nicht automatisch angehängt.',
-        'feedback.category': 'Kategorie',
-        'feedback.catBug': 'Fehlermeldung',
-        'feedback.catFeature': 'Funktionswunsch',
-        'feedback.catI18n': 'Terminologie / I18n',
-        'feedback.catOther': 'Sonstiges',
-        'feedback.contact': 'Kontakt (optional)',
-        'feedback.title': 'Betreff',
-        'feedback.message': 'Beschreibung',
-        'feedback.includeEnv': 'Umgebungsdaten anhängen (Sprache, Version, Breite)'
-      }
-    };
-
-    const state = {
-      lang: 'zh-Hant',
-      theme: 'light',
-      workerUrl: '',
-      books: [],
-      category: 'all',
-      status: 'all',
-      query: '',
-      sort: 'updatedDesc',
-      activeBookId: null,
-      editingBonuses: [],
-      coverCandidates: [],
-      selectedCover: '',
-      guideStep: 0,
-      db: null
-    };
-
-    function detectBrowserLang() {
-      const saved = localStorage.getItem(PREF_KEYS.lang);
-      if (saved && I18N[saved]) return saved;
-      const list = Array.isArray(navigator.languages) && navigator.languages.length
-        ? navigator.languages
-        : [navigator.language || 'en'];
-      for (const raw of list) {
-        const l = String(raw).toLowerCase();
-        if (l.startsWith('zh')) return 'zh-Hant';
-        if (l.startsWith('ja')) return 'ja';
-        if (l.startsWith('de')) return 'de';
-      }
-      return 'en';
+    const endpoint = getFeedbackEndpoint();
+    const btn = document.getElementById('submitFeedbackBtn');
+    const noteEl = document.getElementById('feedbackStatusNote');
+    feedbackSubmitting = true; btn.disabled = true; noteEl.textContent = '傳送中…';
+    try {
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      let data = null; try { data = await res.json(); } catch { data = null; }
+      if (!res.ok || (data && data.ok === false)) throw new Error(data?.error || `HTTP ${res.status}`);
+      noteEl.textContent = '已送出至回報中繼站。';
+      showToast('回饋已送出');
+      ev.target.reset();
+      setTimeout(() => closeModal('feedbackModal'), 700);
+    } catch (err) {
+      noteEl.textContent = `送出失敗（${err.message}），可點「複製備援草稿」手動傳送。`;
+      showToast('送出失敗，已保留草稿');
+    } finally {
+      feedbackSubmitting = false; btn.disabled = false;
     }
+  });
 
-    function t(key) {
-      return (I18N[state.lang] && I18N[state.lang][key]) || I18N['zh-Hant'][key] || key;
-    }
+  function setViewMode(mode) {
+    currentViewMode = mode; localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    document.getElementById('viewBtnLarge').classList.toggle('active', mode === 'large');
+    document.getElementById('viewBtnSmall').classList.toggle('active', mode === 'small');
+    document.getElementById('viewBtnList').classList.toggle('active', mode === 'list');
+    renderShelf();
+  }
+  function onSortChange() { currentSortField = document.getElementById('sortFieldSelect').value || 'default'; localStorage.setItem(SORT_FIELD_KEY, currentSortField); updateSortControlsUi(); currentPageNum = 1; renderShelf(); }
+  function toggleSortDir() { if (currentSortField === 'default') return; currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc'; localStorage.setItem(SORT_DIR_KEY, currentSortDir); updateSortControlsUi(); currentPageNum = 1; renderShelf(); }
+  function getMediaType(item) { return item && item.mediaType ? item.mediaType : 'book'; }
 
-    function kataToHira(str) {
-      return str.replace(/[\u30A1-\u30F6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-    }
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains(STORE_NAME)) e.target.result.createObjectStore(STORE_NAME, { keyPath: 'id' }); };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+  function loadAllBooks() { return new Promise((resolve) => { const req = db.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME).getAll(); req.onsuccess = () => { allBooks = req.result || []; resolve(allBooks); }; }); }
+  function putBook(book) { return new Promise((resolve) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).put(book); tx.oncomplete = resolve; }); }
+  function removeBook(id) { return new Promise((resolve) => { const tx = db.transaction(STORE_NAME, 'readwrite'); tx.objectStore(STORE_NAME).delete(id); tx.oncomplete = resolve; }); }
+  function escapeHtml(str) { if (!str) return ''; return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;'); }
 
-    function normalizeSearchText(str) {
-      if (!str) return '';
-      let s = String(str).toLowerCase().normalize('NFKC');
-      s = s.replace(/ß/g, 'ss')
-           .replace(/ä/g, 'ae')
-           .replace(/ö/g, 'oe')
-           .replace(/ü/g, 'ue');
-      s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      s = kataToHira(s);
-      return s.replace(/\s+/g, ' ').trim();
-    }
+  function kanaToHiragana(str) {
+    return str.replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+  }
+  function foldText(str) {
+    const nfkc = (str || '').normalize('NFKC').toLowerCase();
+    const kana = kanaToHiragana(nfkc);
+    const noDiacritics = kana.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return noDiacritics.replace(/ß/g, 'ss');
+  }
 
-    function toast(msg) {
-      const host = document.getElementById('toastHost');
-      const el = document.createElement('div');
-      el.className = 'toast';
-      el.textContent = msg;
-      host.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
-    }
 
-    function openDb() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(STORE_BOOKS)) {
-            const store = db.createObjectStore(STORE_BOOKS, { keyPath: 'id' });
-            store.createIndex('series', 'series', { unique: false });
-            store.createIndex('isbn', 'isbn', { unique: false });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
 
-    function dbGetAllBooks() {
-      return new Promise((resolve, reject) => {
-        const tx = state.db.transaction(STORE_BOOKS, 'readonly');
-        const req = tx.objectStore(STORE_BOOKS).getAll();
-        req.onsuccess = () => resolve(req.result || []);
-        req.onerror = () => reject(req.error);
-      });
-    }
 
-    function dbPutBook(book) {
-      return new Promise((resolve, reject) => {
-        const tx = state.db.transaction(STORE_BOOKS, 'readwrite');
-        tx.objectStore(STORE_BOOKS).put(book);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function dbDeleteBook(id) {
-      return new Promise((resolve, reject) => {
-        const tx = state.db.transaction(STORE_BOOKS, 'readwrite');
-        tx.objectStore(STORE_BOOKS).delete(id);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    function applyI18n() {
-      document.documentElement.lang = state.lang;
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        el.textContent = t(el.dataset.i18n);
-      });
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        el.placeholder = t(el.dataset.i18nPlaceholder);
-      });
-      renderChips();
-      renderShelf();
-    }
-
-    function renderChips() {
-      const cats = ['all', 'manga', 'novel', 'artbook', 'cinema', 'other'];
-      const statuses = ['all', 'unread', 'reading', 'done'];
-      const catHost = document.getElementById('categoryChips');
-      const stHost = document.getElementById('statusChips');
-
-      catHost.innerHTML = cats.map(c =>
-        `<button class="chip ${state.category === c ? 'active' : ''}" data-cat="${c}">${t('cat.' + c)}</button>`
-      ).join('');
-      stHost.innerHTML = statuses.map(s =>
-        `<button class="chip ${state.status === s ? 'active' : ''}" data-status="${s}">${t('status.' + s)}</button>`
-      ).join('');
-
-      catHost.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-        state.category = b.dataset.cat;
-        renderChips();
-        renderShelf();
-      }));
-      stHost.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
-        state.status = b.dataset.status;
-        renderChips();
-        renderShelf();
-      }));
-    }
-
-    function getFilteredBooks() {
-      const q = normalizeSearchText(state.query);
-      const list = state.books.filter(b => {
-        if (state.category !== 'all' && b.category !== state.category) return false;
-        if (state.status !== 'all' && b.status !== state.status) return false;
-        if (!q) return true;
-        const hay = normalizeSearchText([
-          b.title, b.originalTitle, b.author, b.publisher, b.series, b.isbn, b.notes
-        ].join(' '));
-        return hay.includes(q);
-      });
-      list.sort((a, b) => {
-        if (state.sort === 'titleAsc') return (a.title || '').localeCompare(b.title || '', state.lang);
-        if (state.sort === 'seriesAsc') return (a.series || '').localeCompare(b.series || '', state.lang) || (Number(a.volume) || 0) - (Number(b.volume) || 0);
-        if (state.sort === 'dateDesc') return String(b.date || '').localeCompare(String(a.date || ''));
-        if (state.sort === 'priceDesc') return (Number(b.price) || 0) - (Number(a.price) || 0);
-        return (b.updatedAt || 0) - (a.updatedAt || 0);
-      });
-      return list;
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
-    function renderShelf() {
-      const grid = document.getElementById('shelfGrid');
-      const empty = document.getElementById('emptyState');
-      const list = getFilteredBooks();
-      empty.style.display = list.length ? 'none' : 'block';
-      grid.innerHTML = list.map(b => {
-        const bonusCount = Array.isArray(b.bonuses) ? b.bonuses.length : 0;
-        const coverHtml = b.cover
-          ? `<img src="${escapeHtml(b.cover)}" alt="${escapeHtml(b.title)}" loading="lazy" />`
-          : `<span style="color:var(--muted); font-size:0.8rem;">No Cover</span>`;
-        return `
-          <article class="book-card" data-open-id="${escapeHtml(b.id)}">
-            <div class="cover-frame">${coverHtml}</div>
-            <div class="book-meta">
-              <h3 class="book-title">${escapeHtml(b.title || 'Untitled')}</h3>
-              <div class="book-sub">${escapeHtml([b.author, b.series && `${b.series} #${b.volume || ''}`].filter(Boolean).join(' · '))}</div>
-              <div class="badge-row">
-                <span class="badge">${escapeHtml(t('cat.' + (b.category || 'other')))}</span>
-                ${b.edition ? `<span class="badge">${escapeHtml(t('edition.' + b.edition))}</span>` : ''}
-                ${bonusCount ? `<span class="badge">${bonusCount}</span>` : ''}
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('[data-open-id]').forEach(card => {
-        card.addEventListener('click', () => openDetailModal(card.dataset.openId));
-      });
-    }
-  function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function onMediaTypeChange() {
+    const mType = document.getElementById('itemMediaType').value;
+    document.getElementById('bookPagesRow').style.display = mType === 'book' ? 'grid' : 'none';
+    document.getElementById('bookAcquisitionPanel').style.display = mType === 'book' ? 'block' : 'none';
+    document.getElementById('moviePanel').style.display = mType === 'movie' ? 'block' : 'none';
+    document.getElementById('episodeProgressRow').style.display = (mType === 'anime' || mType === 'series') ? 'grid' : 'none';
+    document.getElementById('isbnFieldRow').style.display = mType === 'book' ? 'block' : 'none';
+    onBookAcquisitionChange();
+    onMovieVenueChange();
+  }
+
+  function onBookAcquisitionChange() {
+    const acq = document.getElementById('bookAcquisition').value;
+    const isBorrowed = acq === 'borrowed';
+    document.getElementById('borrowSourceRow').style.display = isBorrowed ? 'block' : 'none';
+    document.getElementById('bookPriceRow').style.display = isBorrowed ? 'none' : 'block';
+    document.getElementById('bookPurchaseDateRow').style.display = isBorrowed ? 'none' : 'grid';
+    document.getElementById('bookEditionRow').style.display = isBorrowed ? 'none' : 'block';
+  }
+
+  function onMovieVenueChange() {
+    const isTheater = document.getElementById('movieVenueType').value === 'theater';
+    document.getElementById('theaterDetailFields').style.display = isTheater ? 'block' : 'none';
+  }
+
+  function updateCoverPreview() {
+    const img = document.getElementById('editCoverPreview');
+    const ph = document.getElementById('editCoverPlaceholder');
+    if (currentCoverDataUrl) {
+      img.src = currentCoverDataUrl;
+      img.style.display = 'block';
+      ph.style.display = 'none';
+    } else {
+      img.removeAttribute('src');
+      img.style.display = 'none';
+      ph.style.display = 'block';
     }
+  }
 
-    function openLightbox(src, title) {
-      document.getElementById('lightboxImg').src = src;
-      document.getElementById('lightboxTitle').textContent = title || 'Preview';
-      openModal('lightboxModal');
+  function renderCandidateCovers() {
+    const box = document.getElementById('candidateCoversBox');
+    const list = document.getElementById('candidateCoversList');
+    if (!candidateCovers.length) {
+      box.style.display = 'none';
+      list.innerHTML = '';
+      return;
     }
+    box.style.display = 'block';
+    list.innerHTML = candidateCovers.map((c, idx) => `
+      <div class="candidate-item ${c.url === currentCoverDataUrl ? 'active' : ''}" onclick="selectCandidateCover(${idx})" title="${escapeHtml(c.label || '候選封面')}">
+        <img src="${c.url}" loading="lazy" />
+        <span class="candidate-badge">${escapeHtml(c.label || '圖')}</span>
+      </div>`).join('');
+  }
 
-    function openDetailModal(id) {
-      const book = state.books.find(b => b.id === id);
-      if (!book) return;
-      state.activeBookId = id;
+  function selectCandidateCover(idx) {
+    const item = candidateCovers[idx];
+    if (!item) return;
+    currentCoverDataUrl = item.url;
+    updateCoverPreview();
+    renderCandidateCovers();
+  }
 
-      const siblings = book.series
-        ? state.books
-            .filter(b => b.series && b.series === book.series)
-            .sort((a, b) => (Number(a.volume) || 0) - (Number(b.volume) || 0))
-        : [];
+  function renderCategoryPicker() {
+    const allCats = getAllNormalizedCategories();
+    const picker = document.getElementById('categoryChipPicker');
+    picker.innerHTML = allCats.map(cat => {
+      const sel = selectedCategories.includes(cat);
+      return `<button type="button" class="tag-chip ${sel ? 'selected' : ''}" onclick="toggleCategoryChip('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`;
+    }).join('');
+    document.getElementById('categorySuggestions').innerHTML = allCats.map(c => `<option value="${escapeHtml(c)}"></option>`).join('');
+  }
 
-      const siblingHtml = siblings.length > 1
-        ? `<div class="series-bar">${siblings.map(s =>
-            `<button type="button" class="chip ${s.id === book.id ? 'active' : ''}" data-jump-id="${escapeHtml(s.id)}">#${escapeHtml(s.volume || '?')} ${escapeHtml(s.title || '')}</button>`
-          ).join('')}</div>`
-        : '';
+  function toggleCategoryChip(cat) {
+    if (selectedCategories.includes(cat)) selectedCategories = selectedCategories.filter(c => c !== cat);
+    else selectedCategories.push(cat);
+    renderCategoryPicker();
+  }
 
-      const bonuses = Array.isArray(book.bonuses) ? book.bonuses : [];
-      const bonusHtml = bonuses.length
-        ? `<div class="bonus-list">${bonuses.map((bn, idx) => `
-            <div class="bonus-card">
-              ${bn.image ? `<div class="bonus-frame-unclipped"><img src="${escapeHtml(bn.image)}" alt="${escapeHtml(bn.name || '')}" data-zoom-src="${escapeHtml(bn.image)}" data-zoom-title="${escapeHtml(bn.name || '')}" /></div>` : ''}
-              <div style="margin-top:6px; font-weight:600; font-size:0.86rem;">${escapeHtml(bn.name || `Bonus #${idx + 1}`)}</div>
-              <div style="font-size:0.76rem; color:var(--muted);">${escapeHtml(bn.source || '')}</div>
-            </div>
-          `).join('')}</div>`
-        : `<p style="color:var(--muted); font-size:0.86rem;">—</p>`;
+  function addCustomCategoryTag() {
+    const input = document.getElementById('newCategoryInput');
+    const norm = normalizeCategory(input.value);
+    if (!norm) return;
+    if (!selectedCategories.includes(norm)) selectedCategories.push(norm);
+    input.value = '';
+    renderCategoryPicker();
+  }
 
-      document.getElementById('detailContent').innerHTML = `
-        <div class="detail-layout">
-          <div>
-            <div class="bonus-frame-unclipped">
-              ${book.cover
-                ? `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" data-zoom-src="${escapeHtml(book.cover)}" data-zoom-title="${escapeHtml(book.title)}" />`
-                : `<span style="color:var(--muted);">No Cover</span>`}
-            </div>
-          </div>
-          <div>
-            <h3 class="detail-book-title">${escapeHtml(book.title || 'Untitled')}</h3>
-            ${book.originalTitle ? `<div style="color:var(--muted); margin-bottom:8px;">${escapeHtml(book.originalTitle)}</div>` : ''}
-            ${siblingHtml}
-            <p><strong>${escapeHtml(t('field.author'))}：</strong>${escapeHtml(book.author || '—')}</p>
-            <p><strong>${escapeHtml(t('field.publisher'))}：</strong>${escapeHtml(book.publisher || '—')}</p>
-            <p><strong>${escapeHtml(t('field.isbn'))}：</strong>${escapeHtml(book.isbn || '—')}</p>
-            <p><strong>${escapeHtml(t('field.edition'))}：</strong>${escapeHtml(t('edition.' + (book.edition || 'first')))}</p>
-            <p><strong>${escapeHtml(t('field.acquire'))}：</strong>${escapeHtml(t('acquire.' + (book.acquire || 'purchase')))}</p>
-            <p><strong>${escapeHtml(t('field.price'))}：</strong>${book.price ? escapeHtml(String(book.price)) : '—'}</p>
-            <p><strong>${escapeHtml(t('field.date'))}：</strong>${escapeHtml(book.date || '—')}</p>
-            <p><strong>${escapeHtml(t('field.notes'))}：</strong>${escapeHtml(book.notes || '—')}</p>
-            <h4 style="margin:14px 0 6px;">${escapeHtml(t('field.bonus'))}</h4>
-            ${bonusHtml}
-          </div>
-        </div>
-      `;
+  function setStarRating(val) {
+    currentRating = Number(val) || 0;
+    document.querySelectorAll('#starPicker span').forEach(sp => {
+      sp.classList.toggle('active', Number(sp.dataset.val) <= currentRating);
+    });
+  }
 
-      document.getElementById('detailContent').querySelectorAll('[data-jump-id]').forEach(btn => {
-        btn.addEventListener('click', () => openDetailModal(btn.dataset.jumpId));
-      });
-      document.getElementById('detailContent').querySelectorAll('[data-zoom-src]').forEach(img => {
-        img.addEventListener('click', () => openLightbox(img.dataset.zoomSrc, img.dataset.zoomTitle));
-      });
+  document.querySelectorAll('#starPicker span').forEach(sp => {
+    sp.addEventListener('click', () => setStarRating(Number(sp.dataset.val)));
+  });
 
-      openModal('detailModal');
-    }
+  function populateDatalists() {
+    const pubSet = new Set(), serSet = new Set(), thSet = new Set();
+    allBooks.forEach(b => {
+      if (b.publisher) pubSet.add(b.publisher.trim());
+      if (b.series) serSet.add(b.series.trim());
+      if (b.movieTheaterName) thSet.add(b.movieTheaterName.trim());
+    });
+    document.getElementById('publisherSuggestions').innerHTML = [...pubSet].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    document.getElementById('seriesSuggestions').innerHTML = [...serSet].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+    document.getElementById('theaterSuggestions').innerHTML = [...thSet].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+  }
 
-    function renderEditingBonuses() {
-      const host = document.getElementById('editBonusList');
-      host.innerHTML = state.editingBonuses.map((bn, idx) => `
-        <div class="bonus-card">
-          ${bn.image ? `<div class="bonus-frame-unclipped"><img src="${escapeHtml(bn.image)}" alt="${escapeHtml(bn.name || '')}" /></div>` : ''}
-          <div style="margin-top:6px; font-weight:600; font-size:0.84rem;">${escapeHtml(bn.name || '')}</div>
-          <div style="font-size:0.75rem; color:var(--muted);">${escapeHtml(bn.source || '')}</div>
-          <button type="button" class="btn btn-sm btn-danger" style="margin-top:6px;" data-rm-bonus="${idx}">${escapeHtml(t('action.delete'))}</button>
-        </div>
-      `).join('');
-      host.querySelectorAll('[data-rm-bonus]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.editingBonuses.splice(Number(btn.dataset.rmBonus), 1);
-          renderEditingBonuses();
-        });
-      });
-    }
+  function openEditModal(bookId = null, preset = {}) {
+    populateDatalists();
+    document.getElementById('duplicateIsbnBox').style.display = 'none';
+    document.getElementById('lookupStatusText').textContent = '';
+    candidateCovers = Array.isArray(preset.candidateCovers) ? [...preset.candidateCovers] : [];
 
-    function renderCoverCandidates() {
-      const strip = document.getElementById('coverCandidateStrip');
-      strip.innerHTML = state.coverCandidates.map((c, idx) => `
-        <div class="candidate-item ${state.selectedCover === c.url ? 'selected' : ''}" data-cand-idx="${idx}">
-          <img src="${escapeHtml(c.url)}" alt="${escapeHtml(c.label)}" />
-          <div class="candidate-tag">${escapeHtml(c.label)}</div>
-        </div>
-      `).join('');
-      strip.querySelectorAll('[data-cand-idx]').forEach(el => {
-        el.addEventListener('click', () => {
-          const item = state.coverCandidates[Number(el.dataset.candIdx)];
-          if (!item) return;
-          state.selectedCover = item.url;
-          document.getElementById('fieldCoverUrl').value = item.url;
-          renderCoverCandidates();
-        });
-      });
-    }
-
-    function openEditModal(book = null) {
-      const form = document.getElementById('editForm');
-      form.reset();
-      document.getElementById('editModalTitle').textContent = book ? t('edit.editHeading') : t('edit.newHeading');
-      document.getElementById('fieldId').value = book ? book.id : '';
-      document.getElementById('fieldIsbn').value = book ? (book.isbn || '') : '';
-      document.getElementById('fieldTitle').value = book ? (book.title || '') : '';
-      document.getElementById('fieldOriginalTitle').value = book ? (book.originalTitle || '') : '';
-      document.getElementById('fieldAuthor').value = book ? (book.author || '') : '';
-      document.getElementById('fieldPublisher').value = book ? (book.publisher || '') : '';
-      document.getElementById('fieldSeries').value = book ? (book.series || '') : '';
-      document.getElementById('fieldVolume').value = book ? (book.volume || '') : '';
-      document.getElementById('fieldCategory').value = book ? (book.category || 'manga') : 'manga';
-      document.getElementById('fieldEdition').value = book ? (book.edition || 'first') : 'first';
-      document.getElementById('fieldAcquire').value = book ? (book.acquire || 'purchase') : 'purchase';
-      document.getElementById('fieldPrice').value = book && book.price != null ? book.price : '';
-      document.getElementById('fieldDate').value = book ? (book.date || '') : '';
-      document.getElementById('fieldStatus').value = book ? (book.status || 'unread') : 'unread';
-      document.getElementById('fieldCoverUrl').value = book ? (book.cover || '') : '';
-      document.getElementById('fieldNotes').value = book ? (book.notes || '') : '';
-
-      state.editingBonuses = book && Array.isArray(book.bonuses) ? book.bonuses.map(x => ({ ...x })) : [];
-      state.coverCandidates = book && book.cover ? [{ label: 'Current', url: book.cover }] : [];
-      state.selectedCover = book ? (book.cover || '') : '';
-
-      renderEditingBonuses();
-      renderCoverCandidates();
-      openModal('editModal');
-    }
-
-    function openStatsModal() {
-      const total = state.books.length;
-      const totalCost = state.books.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
-      const bonusTotal = state.books.reduce((sum, b) => sum + (Array.isArray(b.bonuses) ? b.bonuses.length : 0), 0);
-      const doneCount = state.books.filter(b => b.status === 'done').length;
-
-      document.getElementById('statsContent').innerHTML = `
-        <div class="stats-grid">
-          <div class="stat-box"><div>${escapeHtml(t('cat.all'))}</div><div class="stat-num">${total}</div></div>
-          <div class="stat-box"><div>${escapeHtml(t('status.done'))}</div><div class="stat-num">${doneCount}</div></div>
-          <div class="stat-box"><div>${escapeHtml(t('field.bonus'))}</div><div class="stat-num">${bonusTotal}</div></div>
-          <div class="stat-box"><div>${escapeHtml(t('field.price'))}</div><div class="stat-num">${totalCost.toLocaleString()}</div></div>
-        </div>
-      `;
-      openModal('statsModal');
-    }
-
-    function openBonusWallModal() {
-      const items = [];
-      state.books.forEach(b => {
-        (b.bonuses || []).forEach(bn => items.push({ bookTitle: b.title || '', ...bn }));
-      });
-      const host = document.getElementById('bonusWallContent');
-      host.innerHTML = items.length ? items.map(it => `
-        <div class="bonus-card">
-          ${it.image ? `<div class="bonus-frame-unclipped"><img src="${escapeHtml(it.image)}" alt="${escapeHtml(it.name || '')}" data-zoom-src="${escapeHtml(it.image)}" data-zoom-title="${escapeHtml(it.name || '')}" /></div>` : ''}
-          <div style="margin-top:6px; font-weight:600;">${escapeHtml(it.name || '')}</div>
-          <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(it.bookTitle)} · ${escapeHtml(it.source || '')}</div>
-        </div>
-      `).join('') : `<p style="color:var(--muted);">—</p>`;
-      host.querySelectorAll('[data-zoom-src]').forEach(img => {
-        img.addEventListener('click', () => openLightbox(img.dataset.zoomSrc, img.dataset.zoomTitle));
-      });
-      openModal('bonusWallModal');
-    }
-
-    function exportShareCard(book) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 900;
-      canvas.height = 520;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = state.theme === 'dark' ? '#1e1e1c' : '#f6f4ef';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = state.theme === 'dark' ? '#efede6' : '#1e1d1a';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(book.title || 'Untitled', 48, 96);
-      ctx.font = '22px sans-serif';
-      ctx.fillStyle = '#66625a';
-      ctx.fillText([book.author, book.series && `${book.series} #${book.volume || ''}`].filter(Boolean).join(' · '), 48, 146);
-      ctx.fillText(`${t('edition.' + (book.edition || 'first'))} · ${t('acquire.' + (book.acquire || 'purchase'))}`, 48, 196);
-      if (book.notes) {
-        ctx.font = '20px sans-serif';
-        ctx.fillText(String(book.notes).slice(0, 85), 48, 266);
+    const existing = bookId ? allBooks.find(b => b.id === bookId) : null;
+    if (existing) {
+      document.getElementById('editModalTitle').textContent = '編輯收藏紀錄';
+      document.getElementById('bookId').value = existing.id;
+      document.getElementById('itemMediaType').value = getMediaType(existing);
+      document.getElementById('bookTitle').value = existing.title || '';
+      document.getElementById('bookOriginalTitle').value = existing.originalTitle || '';
+      document.getElementById('bookAuthor').value = existing.author || '';
+      document.getElementById('bookPublisher').value = existing.publisher || '';
+      document.getElementById('bookSeries').value = existing.series || '';
+      document.getElementById('bookVolume').value = existing.volume || '';
+      document.getElementById('bookStatus').value = existing.status || 'finished';
+      document.getElementById('bookDate').value = existing.date || '';
+      document.getElementById('bookCurrentPage').value = existing.currentPage || '';
+      document.getElementById('bookTotalPage').value = existing.totalPage || '';
+      document.getElementById('bookAcquisition').value = existing.acquisition || 'bought';
+      document.getElementById('bookBorrowSource').value = existing.bookBorrowSource || '';
+      document.getElementById('bookPrice').value = existing.bookPrice ?? existing.price ?? '';
+      document.getElementById('bookPurchaseDate').value = existing.bookPurchaseDate || existing.purchaseDate || '';
+      document.getElementById('bookFirstEdition').value = existing.bookFirstEdition || '';
+      document.getElementById('bookEdition').value = existing.bookEdition || '';
+      document.getElementById('movieDuration').value = existing.movieDuration || '';
+      document.getElementById('movieVenueType').value = existing.movieVenueType || 'theater';
+      document.getElementById('movieTheaterName').value = existing.movieTheaterName || '';
+      document.getElementById('movieCost').value = existing.movieCost ?? '';
+      document.getElementById('moviePurchaseDate').value = existing.moviePurchaseDate || existing.purchaseDate || '';
+      document.getElementById('currentEpisode').value = existing.currentEpisode || '';
+      document.getElementById('totalEpisode').value = existing.totalEpisode || '';
+      document.getElementById('bookIsbn').value = existing.isbn || '';
+      document.getElementById('bookReview').value = existing.review || '';
+      currentCoverDataUrl = existing.cover || '';
+      if (currentCoverDataUrl) addCandidateCover(currentCoverDataUrl, '目前封面');
+      currentPerksList = getItemPerksList(existing).map(p => ({ ...p }));
+      selectedCategories = getBookCategories(existing);
+      setStarRating(existing.rating ?? 5);
+      document.getElementById('deleteBookBtn').style.display = 'block';
+    } else {
+      const mType = preset.mediaType || getDefaultNewMediaType();
+      document.getElementById('editModalTitle').textContent = '新增收藏紀錄';
+      document.getElementById('bookId').value = '';
+      document.getElementById('itemMediaType').value = mType;
+      document.getElementById('bookTitle').value = preset.title || '';
+      document.getElementById('bookOriginalTitle').value = preset.originalTitle || '';
+      document.getElementById('bookAuthor').value = preset.author || '';
+      document.getElementById('bookPublisher').value = preset.publisher || '';
+      document.getElementById('bookSeries').value = preset.series || '';
+      document.getElementById('bookVolume').value = preset.volume || '';
+      document.getElementById('bookStatus').value = preset.status || 'finished';
+      document.getElementById('bookDate').value = preset.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('bookCurrentPage').value = preset.currentPage || '';
+      document.getElementById('bookTotalPage').value = preset.totalPage || '';
+      document.getElementById('bookAcquisition').value = preset.acquisition || 'bought';
+      document.getElementById('bookBorrowSource').value = '';
+      document.getElementById('bookPrice').value = '';
+      document.getElementById('bookPurchaseDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('bookFirstEdition').value = '';
+      document.getElementById('bookEdition').value = preset.bookEdition || '';
+      document.getElementById('movieDuration').value = '';
+      document.getElementById('movieVenueType').value = preset.movieVenueType || 'theater';
+      document.getElementById('movieTheaterName').value = preset.movieTheaterName || '';
+      document.getElementById('movieCost').value = '';
+      document.getElementById('moviePurchaseDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('currentEpisode').value = '';
+      document.getElementById('totalEpisode').value = '';
+      document.getElementById('bookIsbn').value = preset.isbn || '';
+      document.getElementById('bookReview').value = '';
+      currentCoverDataUrl = preset.cover || '';
+      if (currentCoverDataUrl) addCandidateCover(currentCoverDataUrl, '相簿');
+      currentPerksList = [];
+      selectedCategories = Array.isArray(preset.categories) ? [...preset.categories] : [];
+      setStarRating(5);
+      document.getElementById('deleteBookBtn').style.display = 'none';
+      if (preset.duplicateBook) {
+        document.getElementById('duplicateIsbnBox').style.display = 'block';
+        document.getElementById('duplicateBookSummary').textContent = `《${preset.duplicateBook.title}》 (${getStatusLabel(preset.duplicateBook.status)})`;
+        document.getElementById('openExistingBookBtn').onclick = () => { closeModal('editModal'); openDetailModal(preset.duplicateBook.id, null); };
       }
-      const link = document.createElement('a');
-      link.download = `archive-card-${book.id}.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
-      toast('PNG');
     }
 
-    function exportBackupJson() {
-      const payload = {
-        app: 'ArchiveCollection',
-        version: APP_VERSION,
-        exportedAt: new Date().toISOString(),
-        books: state.books
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `archive-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+    onMediaTypeChange();
+    updateCoverPreview();
+    renderCandidateCovers();
+    renderPerkEditList();
+    renderCategoryPicker();
+    document.getElementById('editModal').classList.add('open');
+  }
 
-    async function handleImportJsonFile(file) {
+  let cropImg = null, cropBox = { x: 0, y: 0, w: 100, h: 150 }, cropDragMode = null, cropStart = { x: 0, y: 0 };
+  function openCropModal() {
+    if (!cropImg) return;
+    const canvas = document.getElementById('cropCanvas');
+    const maxW = Math.min(520, window.innerWidth - 64);
+    const scale = Math.min(1, maxW / cropImg.width, (window.innerHeight * 0.5) / cropImg.height);
+    canvas.width = Math.max(120, Math.round(cropImg.width * scale));
+    canvas.height = Math.max(120, Math.round(cropImg.height * scale));
+    const w = Math.round(canvas.width * 0.72), h = Math.round(canvas.height * 0.78);
+    cropBox = { x: Math.round((canvas.width - w) / 2), y: Math.round((canvas.height - h) / 2), w, h };
+    drawCropCanvas();
+    document.getElementById('cropModal').classList.add('open');
+  }
+  function drawCropCanvas() {
+    const canvas = document.getElementById('cropCanvas'), ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(cropImg, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(0,0,0,0.52)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(cropBox.x, cropBox.y, cropBox.w, cropBox.h); ctx.clip();
+    ctx.drawImage(cropImg, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2;
+    ctx.strokeRect(cropBox.x, cropBox.y, cropBox.w, cropBox.h);
+  }
+  (function bindCropEvents() {
+    const canvas = document.getElementById('cropCanvas');
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    };
+    const onDown = (e) => {
+      const p = getPos(e);
+      cropStart = p;
+      const nearCorner = Math.abs(p.x - (cropBox.x + cropBox.w)) < 22 && Math.abs(p.y - (cropBox.y + cropBox.h)) < 22;
+      cropDragMode = nearCorner ? 'resize' : 'move';
+    };
+    const onMove = (e) => {
+      if (!cropDragMode) return;
+      e.preventDefault();
+      const p = getPos(e), dx = p.x - cropStart.x, dy = p.y - cropStart.y;
+      if (cropDragMode === 'move') {
+        cropBox.x = Math.max(0, Math.min(canvas.width - cropBox.w, cropBox.x + dx));
+        cropBox.y = Math.max(0, Math.min(canvas.height - cropBox.h, cropBox.y + dy));
+      } else {
+        cropBox.w = Math.max(60, Math.min(canvas.width - cropBox.x, cropBox.w + dx));
+        cropBox.h = Math.max(60, Math.min(canvas.height - cropBox.y, cropBox.h + dy));
+      }
+      cropStart = p;
+      drawCropCanvas();
+    };
+    const onUp = () => { cropDragMode = null; };
+    canvas.addEventListener('mousedown', onDown); canvas.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+  })();
+  async function applyCrop() {
+    if (!cropImg) return;
+    const canvas = document.getElementById('cropCanvas');
+    const sx = cropImg.width / canvas.width, sy = cropImg.height / canvas.height;
+    const out = document.createElement('canvas');
+    out.width = Math.max(1, Math.round(cropBox.w * sx));
+    out.height = Math.max(1, Math.round(cropBox.h * sy));
+    out.getContext('2d').drawImage(cropImg, cropBox.x * sx, cropBox.y * sy, cropBox.w * sx, cropBox.h * sy, 0, 0, out.width, out.height);
+    currentCoverDataUrl = await compressImageDataUrl(out.toDataURL('image/jpeg', 0.86), 640, 0.84);
+    addCandidateCover(currentCoverDataUrl, '裁切');
+    updateCoverPreview();
+    closeModal('cropModal');
+  }
+
+  async function saveBook() {
+    const title = (document.getElementById('bookTitle').value || '').trim();
+    if (!title) { showToast('請輸入書名或片名'); return; }
+    const id = document.getElementById('bookId').value || `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    const existing = allBooks.find(b => b.id === id);
+    const mType = document.getElementById('itemMediaType').value || 'book';
+    const record = {
+      id,
+      mediaType: mType,
+      title,
+      originalTitle: (document.getElementById('bookOriginalTitle').value || '').trim(),
+      author: (document.getElementById('bookAuthor').value || '').trim(),
+      publisher: (document.getElementById('bookPublisher').value || '').trim(),
+      series: (document.getElementById('bookSeries').value || '').trim(),
+      volume: Number(document.getElementById('bookVolume').value) || '',
+      status: document.getElementById('bookStatus').value || 'finished',
+      date: document.getElementById('bookDate').value || '',
+      currentPage: Number(document.getElementById('bookCurrentPage').value) || 0,
+      totalPage: Number(document.getElementById('bookTotalPage').value) || 0,
+      acquisition: document.getElementById('bookAcquisition').value || 'bought',
+      bookBorrowSource: (document.getElementById('bookBorrowSource').value || '').trim(),
+      bookPrice: Number(document.getElementById('bookPrice').value) || 0,
+      bookPurchaseDate: document.getElementById('bookPurchaseDate').value || '',
+      bookFirstEdition: document.getElementById('bookFirstEdition').value || '',
+      bookEdition: document.getElementById('bookEdition').value || '',
+      movieDuration: Number(document.getElementById('movieDuration').value) || 0,
+      movieVenueType: document.getElementById('movieVenueType').value || 'theater',
+      movieTheaterName: (document.getElementById('movieTheaterName').value || '').trim(),
+      movieCost: Number(document.getElementById('movieCost').value) || 0,
+      moviePurchaseDate: document.getElementById('moviePurchaseDate').value || '',
+      currentEpisode: Number(document.getElementById('currentEpisode').value) || 0,
+      totalEpisode: Number(document.getElementById('totalEpisode').value) || 0,
+      isbn: (document.getElementById('bookIsbn').value || '').replace(/[^0-9X]/gi, ''),
+      categories: [...new Set(selectedCategories.map(normalizeCategory).filter(Boolean))],
+      perksList: currentPerksList.filter(p => p && (p.name || p.source || p.photo)),
+      cover: currentCoverDataUrl || '',
+      rating: currentRating,
+      review: document.getElementById('bookReview').value || '',
+      createdAt: existing?.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    await putBook(record);
+    await loadAllBooks();
+    renderMediaFilterBar(); renderTabs(); renderShelf();
+    closeModal('editModal');
+    showToast('已儲存紀錄');
+  }
+
+  async function deleteCurrentBook() {
+    const id = document.getElementById('bookId').value;
+    if (!id) return;
+    if (!confirm('確定要刪除這筆收藏紀錄嗎？')) return;
+    await removeBook(id);
+    await loadAllBooks();
+    renderMediaFilterBar(); renderTabs(); renderShelf();
+    closeModal('editModal');
+    showToast('已刪除');
+  }
+
+  function openShareModal() {
+    const years = new Set([String(new Date().getFullYear())]);
+    allBooks.forEach(b => { if (b.date && b.date.length >= 4) years.add(b.date.slice(0, 4)); });
+    const sorted = [...years].sort().reverse();
+    document.getElementById('shareYearFilter').innerHTML = sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+    renderSharePreview();
+    document.getElementById('shareModal').classList.add('open');
+  }
+  function renderSharePreview() {
+    const yr = document.getElementById('shareYearFilter').value || String(new Date().getFullYear());
+    const mf = document.getElementById('shareMediaFilter').value || 'ALL';
+    const picks = allBooks
+      .filter(b => (b.date || '').startsWith(yr) && (mf === 'ALL' || getMediaType(b) === mf) && (Number(b.rating) || 0) >= 4)
+      .sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.date || '').localeCompare(a.date || ''))
+      .slice(0, 6);
+    document.getElementById('shareCardHeading').textContent = `🏆 ${yr} 年度金選`;
+    document.getElementById('shareCardSub').textContent = `${getDisplayTitle()} · 共 ${picks.length} 筆精選`;
+    document.getElementById('shareBooksList').innerHTML = picks.length
+      ? picks.map(b => `<div class="share-book-row">${b.cover ? `<img src="${b.cover}" />` : `<div style="width:42px;height:62px;border-radius:4px;background:rgba(255,255,255,0.15);"></div>`}<div style="min-width:0;flex:1;"><div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(b.title)}</div><div style="font-size:12px;opacity:0.85;">${escapeHtml(b.author || '')} · ${'★'.repeat(b.rating || 0)}</div></div></div>`).join('')
+      : `<div style="font-size:13px;opacity:0.8;">此篩選條件下尚無 4 星以上紀錄。</div>`;
+  }
+  async function exportShareImage() {
+    if (!window.html2canvas) { showToast('缺少匯出元件'); return; }
+    const el = document.getElementById('shareCardCapture');
+    const canvas = await html2canvas(el, { backgroundColor: null, scale: 2 });
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `shelf-top-picks-${Date.now()}.png`;
+    a.click();
+    showToast('已匯出金選圖片');
+  }
+
+  function exportBackupJson() {
+    const payload = { version: APP_VERSION, exportedAt: new Date().toISOString(), prefs: getPrefs(), budget: getMonthlyBudget(), books: allBooks };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `my-bookshelf-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
+    showToast('已匯出 JSON 備份');
+  }
+
+  function makeDupKey(item) {
+    const isbn = (item.isbn || '').replace(/[^0-9X]/gi, '');
+    if (isbn) return `isbn:${isbn}`;
+    const titleKey = foldText(item.title || '').replace(/\s+/g, '');
+    const volKey = String(item.volume || '').trim();
+    return titleKey ? `tv:${getMediaType(item)}:${titleKey}:${volKey}` : '';
+  }
+
+  async function importBackupJson(e) {
+    const file = e.target.files[0]; if (!file) return;
+    const backupFirst = confirm('匯入前提醒：建議先確認手邊已有最新 JSON 備份。\n\n是否繼續匯入？');
+    if (!backupFirst) { e.target.value = ''; return; }
+    try {
       const text = await file.text();
       const parsed = JSON.parse(text);
       const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.books) ? parsed.books : []);
-      if (!incoming.length) return toast('Empty');
+      if (!incoming.length) { showToast('備份檔內沒有收藏資料'); e.target.value = ''; return; }
 
-      const byId = new Map(state.books.map(b => [b.id, b]));
-      const dupCandidates = [];
-      let added = 0;
-      let updated = 0;
+      const mergeDup = confirm(`共讀取到 ${incoming.length} 筆紀錄。\n\n是否針對「同 ISBN」或「同書名＋集數」進行合併覆蓋？（按「取消」則以獨立新 ID 保留全部）`);
+      const existingByKey = new Map();
+      allBooks.forEach(b => { const k = makeDupKey(b); if (k) existingByKey.set(k, b); });
 
-      for (const item of incoming) {
-        if (!item || !item.id) continue;
-        if (byId.has(item.id)) {
-          updated++;
+      let mergedCount = 0, addedCount = 0;
+      for (const raw of incoming) {
+        if (!raw || !raw.title) continue;
+        const k = makeDupKey(raw);
+        const match = mergeDup && k ? existingByKey.get(k) : null;
+        if (match) {
+          const merged = {
+            ...match,
+            ...raw,
+            id: match.id,
+            perksList: [...getItemPerksList(match), ...getItemPerksList(raw)],
+            review: [match.review, raw.review].filter(Boolean).join('\n---\n'),
+            updatedAt: new Date().toISOString()
+          };
+          await putBook(merged);
+          mergedCount++;
         } else {
-          const match = state.books.find(existing =>
-            (item.isbn && existing.isbn && item.isbn === existing.isbn) ||
-            (item.title && existing.title &&
-              normalizeSearchText(item.title) === normalizeSearchText(existing.title) &&
-              String(item.volume || '') === String(existing.volume || ''))
-          );
-          if (match) {
-            dupCandidates.push({ existing: match, incoming: item });
-          } else {
-            added++;
-          }
+          const newId = allBooks.some(b => b.id === raw.id) ? `imp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}` : (raw.id || `imp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`);
+          await putBook({ ...raw, id: newId, updatedAt: new Date().toISOString() });
+          addedCount++;
         }
       }
-
-      let mergeDuplicates = false;
-      if (dupCandidates.length > 0) {
-        mergeDuplicates = confirm(
-          `Found ${dupCandidates.length} potential duplicate(s) by ISBN or Title+Volume (added: ${added}, updated: ${updated}). Merge/overwrite them?`
-        );
-      } else {
-        if (!confirm(`Import JSON (added: ${added}, updated: ${updated})?`)) return;
-      }
-
-      for (const item of incoming) {
-        if (!item || !item.id) continue;
-        const dup = dupCandidates.find(d => d.incoming.id === item.id);
-        if (dup) {
-          if (mergeDuplicates) {
-            const merged = {
-              ...dup.existing,
-              ...item,
-              id: dup.existing.id,
-              bonuses: [...(dup.existing.bonuses || []), ...(item.bonuses || [])],
-              updatedAt: Date.now()
-            };
-            await dbPutBook(merged);
-          }
-        } else {
-          await dbPutBook({ ...item, updatedAt: item.updatedAt || Date.now() });
-        }
-      }
-
-      state.books = await dbGetAllBooks();
-      renderShelf();
-      toast('OK');
+      await loadAllBooks();
+      renderMediaFilterBar(); renderTabs(); renderShelf();
+      showToast(`匯入完成：新增 ${addedCount} 筆、合併 ${mergedCount} 筆`);
+    } catch {
+      showToast('JSON 格式錯誤，匯入失敗');
+    } finally {
+      e.target.value = '';
     }
-
-    function renderGuide() {
-      const steps = [
-        {
-          title: t('app.title'),
-          body: '1. ' + t('field.isbn') + ' / ' + t('action.ocrScan') + ' · 2. ' + t('field.bonus')
-        },
-        {
-          title: t('settings.backup'),
-          body: 'IndexedDB · ' + t('action.export') + ' / ' + t('action.import')
-        },
-        {
-          title: t('feedback.heading'),
-          body: t('feedback.notice')
-        }
-      ];
-      const idx = Math.max(0, Math.min(steps.length - 1, state.guideStep));
-      const cur = steps[idx];
-      document.getElementById('guideBody').innerHTML = `
-        <div class="guide-step">
-          <h3 style="margin-top:0;">${escapeHtml(cur.title)} (${idx + 1}/${steps.length})</h3>
-          <p style="margin-bottom:0;">${escapeHtml(cur.body)}</p>
-        </div>
-      `;
-      document.getElementById('btnGuidePrev').disabled = idx === 0;
-      document.getElementById('btnGuideNext').textContent = idx === steps.length - 1 ? t('guide.finish') : t('guide.next');
-    }
-
-    function openGuideModal(startStep = 0) {
-      state.guideStep = startStep;
-      renderGuide();
-      openModal('guideModal');
-    }
-  async function lookupIsbnDualSource() {
-      const raw = document.getElementById('fieldIsbn').value.replace(/[^0-9Xx]/g, '').trim();
-      if (!raw) return toast('ISBN');
-      const statusEl = document.getElementById('ocrStatus');
-      statusEl.textContent = 'Google Books + Open Library...';
-
-      const results = await Promise.allSettled([
-        fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(raw)}`).then(r => r.ok ? r.json() : null),
-        fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(raw)}&jscmd=data&format=json`).then(r => r.ok ? r.json() : null)
-      ]);
-
-      const addedCovers = [];
-      if (results[0].status === 'fulfilled' && results[0].value?.items?.length) {
-        const info = results[0].value.items[0].volumeInfo || {};
-        if (!document.getElementById('fieldTitle').value && info.title) document.getElementById('fieldTitle').value = info.title;
-        if (!document.getElementById('fieldAuthor').value && info.authors?.length) document.getElementById('fieldAuthor').value = info.authors.join(', ');
-        if (!document.getElementById('fieldPublisher').value && info.publisher) document.getElementById('fieldPublisher').value = info.publisher;
-        const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail;
-        if (thumb) addedCovers.push({ label: 'Google', url: thumb.replace(/^http:\/\//, 'https://') });
-      }
-
-      if (results[1].status === 'fulfilled' && results[1].value) {
-        const entry = results[1].value[`ISBN:${raw}`];
-        if (entry) {
-          if (!document.getElementById('fieldTitle').value && entry.title) document.getElementById('fieldTitle').value = entry.title;
-          if (!document.getElementById('fieldAuthor').value && entry.authors?.length) document.getElementById('fieldAuthor').value = entry.authors.map(a => a.name).join(', ');
-          if (!document.getElementById('fieldPublisher').value && entry.publishers?.length) document.getElementById('fieldPublisher').value = entry.publishers[0].name;
-          const olCover = entry.cover?.large || entry.cover?.medium || entry.cover?.small;
-          if (olCover) addedCovers.push({ label: 'OpenLib', url: olCover });
-        }
-      }
-
-      const seen = new Set(state.coverCandidates.map(c => c.url));
-      for (const c of addedCovers) {
-        if (!seen.has(c.url)) {
-          seen.add(c.url);
-          state.coverCandidates.push(c);
-        }
-      }
-      if (!state.selectedCover && state.coverCandidates.length) {
-        state.selectedCover = state.coverCandidates[0].url;
-        document.getElementById('fieldCoverUrl').value = state.selectedCover;
-      }
-      renderCoverCandidates();
-      statusEl.textContent = `OK (${state.coverCandidates.length})`;
-    }
-
-    let tesseractPromise = null;
-    function ensureTesseractScript() {
-      if (window.Tesseract) return Promise.resolve(window.Tesseract);
-      if (tesseractPromise) return tesseractPromise;
-      tesseractPromise = new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-        s.onload = () => resolve(window.Tesseract);
-        s.onerror = reject;
-        document.head.appendChild(s);
-      });
-      return tesseractPromise;
-    }
-
-    function getPreferredOcrLang() {
-      if (state.lang === 'zh-Hant') return 'chi_tra+eng';
-      if (state.lang === 'ja') return 'jpn+eng';
-      if (state.lang === 'de') return 'deu+eng';
-      return 'eng';
-    }
-
-    async function runOcrOnFile(file) {
-      const statusEl = document.getElementById('ocrStatus');
-      const langPack = getPreferredOcrLang();
-      statusEl.textContent = `OCR (${langPack})...`;
-      try {
-        const Tesseract = await ensureTesseractScript();
-        const worker = await Tesseract.createWorker(langPack, 1, {
-          logger: m => {
-            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-              statusEl.textContent = `OCR (${langPack}) ${Math.round(m.progress * 100)}%`;
-            }
-          }
-        });
-        const { data } = await worker.recognize(file);
-        await worker.terminate();
-        const text = (data && data.text || '').trim();
-        const isbnMatch = text.match(/(?:97[89][-\s]?)?[0-9][-\s]?[0-9]{1,5}[-\s]?[0-9]{1,7}[-\s]?[0-9Xx]/);
-        if (isbnMatch && !document.getElementById('fieldIsbn').value) {
-          document.getElementById('fieldIsbn').value = isbnMatch[0].replace(/[^0-9Xx]/g, '');
-        }
-        const firstLine = text.split(/\r?\n/).map(l => l.trim()).find(Boolean);
-        if (firstLine && !document.getElementById('fieldTitle').value) {
-          document.getElementById('fieldTitle').value = firstLine;
-        }
-        statusEl.textContent = 'OCR OK';
-      } catch (err) {
-        statusEl.textContent = 'OCR fallback';
-        toast('OCR');
-      }
-    }
-
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function buildFeedbackPayload() {
-      const includeEnv = document.getElementById('fbIncludeEnv').checked;
-      return {
-        appVersion: APP_VERSION,
-        category: document.getElementById('fbCategory').value,
-        contact: document.getElementById('fbContact').value.trim(),
-        title: document.getElementById('fbTitle').value.trim(),
-        message: document.getElementById('fbMessage').value.trim(),
-        submittedAt: new Date().toISOString(),
-        env: includeEnv ? {
-          lang: state.lang,
-          viewportWidth: window.innerWidth,
-          userAgent: navigator.userAgent
-        } : null
-      };
-    }
-
-    function saveFeedbackDraftLocally(payload) {
-      try {
-        const list = JSON.parse(localStorage.getItem(PREF_KEYS.feedbackDrafts) || '[]');
-        list.unshift(payload);
-        localStorage.setItem(PREF_KEYS.feedbackDrafts, JSON.stringify(list.slice(0, 30)));
-      } catch (_) {}
-    }
-
-    async function copyFeedbackPayload() {
-      const payload = buildFeedbackPayload();
-      saveFeedbackDraftLocally(payload);
-      const text = JSON.stringify(payload, null, 2);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-      }
-      toast('Copied');
-    }
-
-    async function submitFeedbackForm(e) {
-      e.preventDefault();
-      const payload = buildFeedbackPayload();
-      saveFeedbackDraftLocally(payload);
-
-      const endpoint = (state.workerUrl || '').trim();
-      if (!endpoint) {
-        await copyFeedbackPayload();
-        closeModal('feedbackModal');
-        return;
-      }
-
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        document.getElementById('feedbackForm').reset();
-        closeModal('feedbackModal');
-        toast('Sent');
-      } catch (_) {
-        await copyFeedbackPayload();
-        toast('Fallback copied');
-      }
-    }
-
-    function bindEvents() {
-      document.querySelectorAll('[data-close]').forEach(btn => {
-        btn.addEventListener('click', () => closeModal(btn.dataset.close));
-      });
-      document.querySelectorAll('.modal-backdrop').forEach(bd => {
-        bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
-      });
-
-      document.getElementById('searchInput').addEventListener('input', e => {
-        state.query = e.target.value;
-        renderShelf();
-      });
-      document.getElementById('sortSelect').addEventListener('change', e => {
-        state.sort = e.target.value;
-        renderShelf();
-      });
-
-      document.getElementById('fabAdd').addEventListener('click', () => openEditModal(null));
-      document.getElementById('btnBonusWall').addEventListener('click', openBonusWallModal);
-      document.getElementById('btnStats').addEventListener('click', openStatsModal);
-      document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
-
-      document.getElementById('btnEditFromDetail').addEventListener('click', () => {
-        const book = state.books.find(b => b.id === state.activeBookId);
-        closeModal('detailModal');
-        if (book) openEditModal(book);
-      });
-      document.getElementById('btnDeleteFromDetail').addEventListener('click', async () => {
-        if (!state.activeBookId) return;
-        await dbDeleteBook(state.activeBookId);
-        state.books = await dbGetAllBooks();
-        closeModal('detailModal');
-        renderShelf();
-        toast('Deleted');
-      });
-      document.getElementById('btnShareCard').addEventListener('click', () => {
-        const book = state.books.find(b => b.id === state.activeBookId);
-        if (book) exportShareCard(book);
-      });
-
-      document.getElementById('btnIsbnLookup').addEventListener('click', lookupIsbnDualSource);
-      document.getElementById('btnOcrScan').addEventListener('click', () => document.getElementById('ocrFileInput').click());
-      document.getElementById('ocrFileInput').addEventListener('change', async e => {
-        const f = e.target.files && e.target.files[0];
-        if (f) await runOcrOnFile(f);
-        e.target.value = '';
-      });
-
-      document.getElementById('coverFileInput').addEventListener('change', async e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const url = await fileToDataUrl(f);
-        state.coverCandidates.unshift({ label: 'Local', url });
-        state.selectedCover = url;
-        document.getElementById('fieldCoverUrl').value = url;
-        renderCoverCandidates();
-      });
-
-      document.getElementById('btnAddBonus').addEventListener('click', async () => {
-        const name = document.getElementById('bonusNameInput').value.trim();
-        const source = document.getElementById('bonusSourceInput').value.trim();
-        const fileInput = document.getElementById('bonusFileInput');
-        const file = fileInput.files && fileInput.files[0];
-        const image = file ? await fileToDataUrl(file) : '';
-        if (!name && !image) return;
-        state.editingBonuses.push({ name, source, image });
-        document.getElementById('bonusNameInput').value = '';
-        document.getElementById('bonusSourceInput').value = '';
-        fileInput.value = '';
-        renderEditingBonuses();
-      });
-
-      document.getElementById('editForm').addEventListener('submit', async e => {
-        e.preventDefault();
-        const existingId = document.getElementById('fieldId').value;
-        const coverUrl = document.getElementById('fieldCoverUrl').value.trim() || state.selectedCover;
-        const book = {
-          id: existingId || ('book_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
-          isbn: document.getElementById('fieldIsbn').value.trim(),
-          title: document.getElementById('fieldTitle').value.trim(),
-          originalTitle: document.getElementById('fieldOriginalTitle').value.trim(),
-          author: document.getElementById('fieldAuthor').value.trim(),
-          publisher: document.getElementById('fieldPublisher').value.trim(),
-          series: document.getElementById('fieldSeries').value.trim(),
-          volume: document.getElementById('fieldVolume').value.trim(),
-          category: document.getElementById('fieldCategory').value,
-          edition: document.getElementById('fieldEdition').value,
-          acquire: document.getElementById('fieldAcquire').value,
-          price: document.getElementById('fieldPrice').value ? Number(document.getElementById('fieldPrice').value) : null,
-          date: document.getElementById('fieldDate').value,
-          status: document.getElementById('fieldStatus').value,
-          cover: coverUrl,
-          bonuses: state.editingBonuses.slice(),
-          notes: document.getElementById('fieldNotes').value.trim(),
-          updatedAt: Date.now()
-        };
-        await dbPutBook(book);
-        state.books = await dbGetAllBooks();
-        closeModal('editModal');
-        renderShelf();
-        toast('Saved');
-      });
-
-      document.getElementById('langSelect').addEventListener('change', e => {
-        state.lang = e.target.value;
-        localStorage.setItem(PREF_KEYS.lang, state.lang);
-        applyI18n();
-      });
-      document.getElementById('themeSelect').addEventListener('change', e => {
-        state.theme = e.target.value;
-        document.documentElement.dataset.theme = state.theme;
-        localStorage.setItem(PREF_KEYS.theme, state.theme);
-      });
-      document.getElementById('workerEndpointInput').addEventListener('change', e => {
-        state.workerUrl = e.target.value.trim();
-        localStorage.setItem(PREF_KEYS.workerUrl, state.workerUrl);
-      });
-
-      document.getElementById('btnExportJson').addEventListener('click', exportBackupJson);
-      document.getElementById('btnImportJson').addEventListener('click', () => document.getElementById('importFileInput').click());
-      document.getElementById('importFileInput').addEventListener('change', async e => {
-        const f = e.target.files && e.target.files[0];
-        if (f) await handleImportJsonFile(f);
-        e.target.value = '';
-      });
-
-      document.getElementById('btnOpenGuide').addEventListener('click', () => {
-        closeModal('settingsModal');
-        openGuideModal(0);
-      });
-      document.getElementById('btnOpenFeedback').addEventListener('click', () => {
-        closeModal('settingsModal');
-        openModal('feedbackModal');
-      });
-
-      document.getElementById('btnGuidePrev').addEventListener('click', () => {
-        state.guideStep = Math.max(0, state.guideStep - 1);
-        renderGuide();
-      });
-      document.getElementById('btnGuideNext').addEventListener('click', () => {
-        if (state.guideStep >= 2) {
-          localStorage.setItem(PREF_KEYS.guideSeen, '1');
-          closeModal('guideModal');
-        } else {
-          state.guideStep += 1;
-          renderGuide();
-        }
-      });
-
-      document.getElementById('btnCopyFeedback').addEventListener('click', copyFeedbackPayload);
-      document.getElementById('feedbackForm').addEventListener('submit', submitFeedbackForm);
-    }
-
-    async function init() {
-      state.lang = detectBrowserLang();
-      state.theme = localStorage.getItem(PREF_KEYS.theme) || 'light';
-      state.workerUrl = localStorage.getItem(PREF_KEYS.workerUrl) || '';
-
-      document.documentElement.dataset.theme = state.theme;
-      document.getElementById('appVersionBadge').textContent = APP_VERSION;
-      document.getElementById('langSelect').value = state.lang;
-      document.getElementById('themeSelect').value = state.theme;
-      document.getElementById('workerEndpointInput').value = state.workerUrl;
-
-      state.db = await openDb();
-      state.books = await dbGetAllBooks();
-      bindEvents();
-      applyI18n();
-
-      if (!localStorage.getItem(PREF_KEYS.guideSeen)) {
-        openGuideModal(0);
-      }
-    }
-
-    init();
-  <script>
-  const DEFAULT_FEEDBACK_ENDPOINT = "https://archive-feedback-relay.pompomdigima.workers.dev";
-
-  function getFeedbackEndpoint() {
-    const saved = (localStorage.getItem("feedbackEndpoint") || "").trim();
-    return (saved || DEFAULT_FEEDBACK_ENDPOINT).replace(/\/+$/, "");
   }
+
+  (async function boot() {
+    applyPreferences();
+    await initDB();
+    await loadAllBooks();
+    renderMediaFilterBar();
+    renderTabs();
+    renderShelf();
+    resizeDinoCanvas();
+    syncAutoLocationWeather(false);
+    requestAnimationFrame(drawDinoFrame);
+    checkFirstRunModals();
+  })();
+</script>
 </body>
 </html>
