@@ -62,6 +62,7 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Meiryo", sans-serif;
@@ -70,7 +71,6 @@
       font-size: calc(14px * var(--font-scale));
       padding-bottom: 92px;
       transition: background-color 0.2s ease, color 0.2s ease;
-      overflow-x: hidden;
     }
 
     header {
@@ -80,6 +80,8 @@
       background: var(--surface);
       border-bottom: 1px solid var(--border);
       padding: 10px 14px 8px;
+      width: 100%;
+      max-width: 100%;
     }
     .header-top {
       display: flex;
@@ -87,6 +89,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 8px;
+      min-width: 0;
     }
     .brand-btn {
       display: inline-flex;
@@ -96,7 +99,7 @@
       border: none;
       padding: 2px 4px 2px 0;
       margin: 0;
-      font-size: calc(17px * var(--font-scale));
+      font-size: clamp(14px, calc(17px * var(--font-scale)), 21px);
       font-weight: 700;
       color: var(--text);
       cursor: pointer;
@@ -105,10 +108,7 @@
       min-width: 0;
       flex: 1;
     }
-    .brand-btn span:last-child {
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
+    .brand-btn span:last-child { overflow-wrap: anywhere; word-break: break-word; }
 
     .icon-btns {
       display: flex;
@@ -125,7 +125,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 6px 10px;
-      font-size: calc(13px * var(--font-scale));
+      font-size: clamp(12px, calc(13px * var(--font-scale)), 16px);
       line-height: 1.2;
       cursor: pointer;
       white-space: nowrap;
@@ -162,16 +162,11 @@
     }
     .more-item-btn:hover { background: var(--pill-bg); }
 
-    @media (max-width: 720px) {
-      .desktop-only-btns { display: none; }
-      .mobile-more-wrap { display: inline-flex; }
-      .brand-btn { font-size: calc(15px * var(--font-scale)); }
-    }
-
     .search-bar { display: none; gap: 6px; margin-bottom: 8px; align-items: center; }
     .search-bar.open { display: flex; }
     .search-bar input {
       flex: 1;
+      min-width: 0;
       padding: 8px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -186,6 +181,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 8px;
+      min-width: 0;
     }
     .media-bar {
       display: flex;
@@ -193,8 +189,9 @@
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
-      flex-shrink: 0;
+      min-width: 0;
       max-width: 100%;
+      flex-shrink: 1;
     }
     .media-bar::-webkit-scrollbar { display: none; }
     .media-pill {
@@ -203,7 +200,7 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 11px;
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 15px);
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
@@ -215,7 +212,6 @@
       font-weight: 600;
     }
 
-    /* 桌機寬螢幕跑道：從影集按鈕一路延伸到右側控制區 */
     .dino-lane-wrap {
       display: none;
       flex: 1;
@@ -225,12 +221,9 @@
       border: 1px solid var(--border);
       overflow: hidden;
       position: relative;
-      cursor: pointer;
       user-select: none;
     }
-    @media (min-width: 900px) {
-      .dino-lane-wrap { display: block; }
-    }
+    @media (min-width: 900px) { .dino-lane-wrap { display: block; } }
     #dinoCanvas { width: 100%; height: 100%; display: block; }
     .weather-badge {
       position: absolute;
@@ -250,12 +243,7 @@
       color: #eef2f0;
     }
 
-    .right-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .right-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .sort-group {
       display: inline-flex;
       align-items: center;
@@ -263,13 +251,14 @@
       border: 1px solid var(--border);
       border-radius: 9px;
       overflow: hidden;
+      flex-shrink: 0;
     }
     .sort-select {
       background: transparent;
       border: none;
       color: var(--text);
       padding: 4px 6px 4px 8px;
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
       cursor: pointer;
     }
     .sort-dir-btn {
@@ -279,15 +268,11 @@
       color: var(--accent);
       font-weight: 700;
       padding: 4px 7px;
-      font-size: calc(11px * var(--font-scale));
+      font-size: 11px;
       cursor: pointer;
       line-height: 1.2;
     }
-    .sort-dir-btn:disabled {
-      opacity: 0.35;
-      color: var(--sub);
-      cursor: default;
-    }
+    .sort-dir-btn:disabled { opacity: 0.35; color: var(--sub); cursor: default; }
     .view-switcher {
       display: inline-flex;
       background: var(--pill-bg);
@@ -302,7 +287,7 @@
       color: var(--sub);
       border-radius: 7px;
       padding: 3px 7px;
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
       cursor: pointer;
       line-height: 1.2;
     }
@@ -313,12 +298,22 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.08);
     }
 
+    @media (max-width: 720px) {
+      .desktop-only-btns { display: none; }
+      .mobile-more-wrap { display: inline-flex; }
+      .brand-btn { font-size: clamp(14px, calc(15px * var(--font-scale)), 18px); }
+      .controls-row { flex-wrap: wrap; gap: 6px; }
+      .media-bar { width: 100%; flex: 1 1 100%; }
+      .right-controls { width: 100%; justify-content: space-between; }
+    }
+
     .tabs {
       display: flex;
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
       padding-bottom: 2px;
+      max-width: 100%;
     }
     .tabs::-webkit-scrollbar { display: none; }
     .tab {
@@ -327,28 +322,26 @@
       border: none;
       border-radius: 999px;
       padding: 5px 12px;
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 15px);
       white-space: nowrap;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .tab.active {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-    }
+    .tab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 
     .shelf-grid.view-large {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-      padding: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px;
+      width: 100%;
+      max-width: 100%;
     }
     @media (min-width: 600px) {
-      .shelf-grid.view-large { grid-template-columns: repeat(3, 1fr); }
+      .shelf-grid.view-large { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 14px; }
     }
     @media (min-width: 900px) {
-      .shelf-grid.view-large { grid-template-columns: repeat(5, 1fr); gap: 18px; padding: 18px; }
+      .shelf-grid.view-large { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; padding: 18px; }
     }
 
     .book-card {
@@ -361,6 +354,9 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
       cursor: pointer;
       transition: transform 0.15s ease;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .book-card:active { transform: scale(0.98); }
     .book-card.is-series {
@@ -376,6 +372,7 @@
       overflow: hidden;
       background: var(--pill-bg);
       margin-bottom: 8px;
+      flex-shrink: 0;
     }
     .cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-placeholder {
@@ -386,17 +383,22 @@
       justify-content: center;
       padding: 8px;
       text-align: center;
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
       color: var(--sub);
       font-weight: 500;
+      word-break: break-word;
     }
     .badge {
       position: absolute;
       top: 6px;
       left: 6px;
+      max-width: calc(100% - 12px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       background: rgba(31, 35, 40, 0.82);
       color: #fff;
-      font-size: clamp(9px, calc(10px * var(--font-scale)), 13px);
+      font-size: clamp(9px, calc(10px * var(--font-scale)), 12px);
       padding: 2px 6px;
       border-radius: 6px;
       font-weight: 600;
@@ -412,13 +414,17 @@
       right: 6px;
       background: rgba(0, 0, 0, 0.72);
       color: #fff;
-      font-size: clamp(9px, calc(10px * var(--font-scale)), 13px);
+      font-size: clamp(9px, calc(10px * var(--font-scale)), 12px);
       padding: 2px 6px;
       border-radius: 6px;
+      max-width: calc(100% - 12px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .book-title {
-      font-size: calc(14px * var(--font-scale));
+      font-size: clamp(13px, calc(14px * var(--font-scale)), 17px);
       font-weight: 700;
       line-height: 1.3;
       min-height: calc(1.3em * 2);
@@ -427,58 +433,63 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
       margin-bottom: 3px;
+      word-break: break-word;
     }
     .book-author {
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
       color: var(--sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       margin-bottom: 5px;
-      min-height: calc(1.2em * var(--font-scale));
+      min-height: 1.2em;
     }
     .mini-cats {
       display: flex;
       gap: 4px;
       overflow: hidden;
-      min-height: calc(18px * var(--font-scale));
+      min-height: 18px;
       margin-bottom: 5px;
       align-items: center;
+      max-width: 100%;
     }
     .mini-cat-pill {
       background: var(--pill-bg);
       color: var(--sub);
-      font-size: clamp(9px, calc(10px * var(--font-scale)), 13px);
+      font-size: clamp(9px, calc(10px * var(--font-scale)), 12px);
       padding: 2px 6px;
       border-radius: 6px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
-    .mini-cat-pill.perk { background: #fef3c7; color: #92400e; }
+    .mini-cat-pill.perk { background: #fef3c7; color: #92400e; flex-shrink: 0; }
     .book-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: calc(11px * var(--font-scale));
+      gap: 4px;
+      font-size: clamp(10px, calc(11px * var(--font-scale)), 13px);
       color: var(--sub);
+      min-width: 0;
     }
-    .stars { color: #e5a00d; letter-spacing: -1px; font-size: clamp(10px, calc(12px * var(--font-scale)), 15px); }
-    .date-txt { font-size: clamp(9px, calc(10px * var(--font-scale)), 13px); }
+    .stars { color: #e5a00d; letter-spacing: -1px; font-size: clamp(10px, calc(12px * var(--font-scale)), 14px); white-space: nowrap; }
+    .date-txt { font-size: clamp(9px, calc(10px * var(--font-scale)), 12px); white-space: nowrap; }
     .progress-slot { height: 4px; margin-top: 6px; border-radius: 99px; background: transparent; overflow: hidden; }
     .progress-slot.has-bar { background: var(--pill-bg); }
     .progress-fill { height: 100%; background: #1f6feb; border-radius: 99px; }
 
     .shelf-grid.view-small {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       padding: 12px;
+      width: 100%;
+      max-width: 100%;
     }
-    @media (min-width: 600px) {
-      .shelf-grid.view-small { grid-template-columns: repeat(5, 1fr); }
-    }
-    @media (min-width: 900px) {
-      .shelf-grid.view-small { grid-template-columns: repeat(8, 1fr); gap: 12px; padding: 16px; }
-    }
+    @media (min-width: 600px) { .shelf-grid.view-small { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    @media (min-width: 900px) { .shelf-grid.view-small { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; padding: 16px; } }
     .small-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -487,10 +498,13 @@
       cursor: pointer;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .small-card .cover-wrap { margin-bottom: 5px; border-radius: 6px; }
     .small-card-title {
-      font-size: calc(11px * var(--font-scale));
+      font-size: clamp(10px, calc(11px * var(--font-scale)), 13px);
       font-weight: 600;
       line-height: 1.25;
       min-height: calc(1.25em * 2);
@@ -498,6 +512,7 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      word-break: break-word;
     }
 
     .shelf-grid.view-list {
@@ -505,6 +520,8 @@
       flex-direction: column;
       gap: 8px;
       padding: 12px 14px;
+      width: 100%;
+      max-width: 100%;
     }
     .list-row {
       background: var(--card);
@@ -515,6 +532,9 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .list-thumb {
       width: 42px;
@@ -526,12 +546,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: calc(11px * var(--font-scale));
+      font-size: 11px;
       color: var(--sub);
     }
     .list-body { flex: 1; min-width: 0; }
     .list-title {
-      font-size: calc(14px * var(--font-scale));
+      font-size: clamp(13px, calc(14px * var(--font-scale)), 17px);
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -539,13 +559,13 @@
       margin-bottom: 2px;
     }
     .list-sub {
-      font-size: calc(12px * var(--font-scale));
+      font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
       color: var(--sub);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .list-right { text-align: right; flex-shrink: 0; font-size: calc(11px * var(--font-scale)); }
+    .list-right { text-align: right; flex-shrink: 0; font-size: clamp(10px, calc(11px * var(--font-scale)), 13px); }
 
     .pagination-bar {
       display: flex;
@@ -570,27 +590,29 @@
 
     .fab-wrap {
       position: fixed;
-      right: 16px;
-      bottom: 18px;
+      right: 12px;
+      bottom: 14px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       z-index: 25;
       flex-wrap: wrap;
       justify-content: flex-end;
+      max-width: calc(100vw - 24px);
     }
     .fab {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 12px 16px;
-      font-size: calc(14px * var(--font-scale));
+      padding: 10px 14px;
+      font-size: clamp(12px, calc(14px * var(--font-scale)), 16px);
       font-weight: 600;
       box-shadow: 0 6px 18px rgba(47, 111, 94, 0.35);
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
     .fab.secondary {
       background: var(--surface);
@@ -630,7 +652,7 @@
       margin-bottom: 14px;
       gap: 8px;
     }
-    .modal-title { font-size: calc(17px * var(--font-scale)); font-weight: 700; }
+    .modal-title { font-size: calc(17px * var(--font-scale)); font-weight: 700; min-width: 0; }
     .modal-header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
     .close-btn {
       background: var(--pill-bg);
@@ -639,8 +661,9 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: calc(16px * var(--font-scale));
+      font-size: 16px;
       cursor: pointer;
+      flex-shrink: 0;
     }
     .edit-trigger-btn {
       background: var(--accent-soft);
@@ -651,6 +674,7 @@
       font-size: calc(12px * var(--font-scale));
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .detail-hero { display: flex; gap: 14px; margin-bottom: 14px; }
@@ -665,7 +689,7 @@
     }
     .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
     .detail-info { flex: 1; min-width: 0; }
-    .detail-book-title { font-size: calc(18px * var(--font-scale)); font-weight: 700; line-height: 1.3; margin-bottom: 6px; }
+    .detail-book-title { font-size: calc(18px * var(--font-scale)); font-weight: 700; line-height: 1.3; margin-bottom: 6px; word-break: break-word; }
     .detail-meta-line { font-size: calc(13px * var(--font-scale)); color: var(--sub); margin-bottom: 4px; }
     .detail-stars { color: #e5a00d; font-size: calc(16px * var(--font-scale)); margin: 6px 0; }
     .status-pill {
@@ -687,6 +711,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 11px;
+      min-width: 0;
     }
     .detail-info-card .k { font-size: calc(11px * var(--font-scale)); color: var(--sub); margin-bottom: 2px; }
     .detail-info-card .v { font-size: calc(13px * var(--font-scale)); font-weight: 600; word-break: break-word; }
@@ -931,7 +956,7 @@
     .budget-bar-fill.near { background: var(--warn); }
     .budget-bar-fill.over { background: var(--danger); }
     .perk-wall-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
-    .perk-wall-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: pointer; }
+    .perk-wall-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; cursor: pointer; min-width: 0; }
     .perk-wall-img {
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -981,7 +1006,7 @@
   </div>
   <div class="controls-row">
     <div class="media-bar" id="mediaFilterBar"></div>
-    <div class="dino-lane-wrap" id="dinoLaneWrap" onclick="cycleDinoWeather()" title="點擊切換天氣／時段">
+    <div class="dino-lane-wrap" id="dinoLaneWrap" title="自動定位即時天氣場景">
       <canvas id="dinoCanvas"></canvas>
       <span class="weather-badge" id="weatherBadge">☀️</span>
     </div>
@@ -1016,7 +1041,6 @@
 <input type="file" id="albumInput" accept="image/*" style="display:none" onchange="handleImageFileForMode(event)" />
 <input type="file" id="perkPhotoInput" accept="image/*" style="display:none" onchange="handlePerkPhotoPicked(event)" />
 
-<!-- 版本更新首次彈窗 -->
 <div class="modal" id="changelogModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1028,7 +1052,6 @@
   </div>
 </div>
 
-<!-- 個人儀表板 Modal -->
 <div class="modal" id="dashboardModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1042,7 +1065,6 @@
   </div>
 </div>
 
-<!-- 閱覽詳情頁 Modal -->
 <div class="modal" id="detailModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1056,7 +1078,6 @@
   </div>
 </div>
 
-<!-- 條碼掃描 Modal -->
 <div class="modal" id="scannerModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1075,7 +1096,6 @@
   </div>
 </div>
 
-<!-- 新增 / 編輯 Modal -->
 <div class="modal" id="editModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1084,7 +1104,7 @@
     </div>
 
     <div class="dup-alert" id="duplicateIsbnBox" style="display:none;">
-      <div class="dup-alert-title" id="dupAlertTitle">⚠️ 書庫中已有相同或相似紀錄！</div>
+      <div class="dup-alert-title">⚠️ 書庫中已有相同或相似紀錄！</div>
       <div id="duplicateBookSummary"></div>
       <button type="button" class="dup-btn" id="openExistingBookBtn">查看既有紀錄</button>
     </div>
@@ -1092,7 +1112,7 @@
     <input type="hidden" id="bookId" />
 
     <div class="form-row">
-      <label id="mediaTypeLabel">收藏類型</label>
+      <label>收藏類型</label>
       <select id="itemMediaType" onchange="onMediaTypeChange()">
         <option value="book">📚 書籍</option>
         <option value="movie">🎬 電影</option>
@@ -1113,17 +1133,17 @@
           <button type="button" class="mini-action-btn" id="ocrBtn" onclick="scanCoverOcr()">🔍 OCR</button>
         </div>
       </div>
-      <div style="flex:1;">
+      <div style="flex:1; min-width:0;">
         <div class="form-row">
-          <label id="titleFieldLabel">書名 *</label>
+          <label>書名 *</label>
           <input type="text" id="bookTitle" oninput="checkSimilarTitle()" placeholder="書名 / 片名 / 作品名" />
         </div>
         <div class="form-row">
-          <label id="creatorFieldLabel">作者</label>
+          <label>作者</label>
           <input type="text" id="bookAuthor" placeholder="作者 / 導演 / 製作團隊" />
         </div>
-        <div class="form-row" style="margin-bottom:0;" id="publisherRow">
-          <label id="publisherFieldLabel">出版社</label>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>出版社</label>
           <input type="text" id="bookPublisher" list="publisherSuggestions" placeholder="出版社 / 發行商 / 平台" />
           <datalist id="publisherSuggestions"></datalist>
         </div>
@@ -1138,19 +1158,19 @@
 
     <div class="grid-2">
       <div class="form-row">
-        <label id="seriesFieldLabel">系列／季數</label>
+        <label>系列／季數</label>
         <input type="text" id="bookSeries" list="seriesSuggestions" placeholder="單行本/單部可留空" />
         <datalist id="seriesSuggestions"></datalist>
       </div>
       <div class="form-row">
-        <label id="volumeFieldLabel">集數／季號</label>
+        <label>集數／季號</label>
         <input type="number" id="bookVolume" placeholder="1" min="1" />
       </div>
     </div>
 
     <div class="grid-2">
       <div class="form-row">
-        <label id="statusFieldLabel">狀態</label>
+        <label>狀態</label>
         <select id="bookStatus" onchange="onStatusChange()">
           <option value="finished">✅ 已完成</option>
           <option value="reading">📖 進行中</option>
@@ -1160,7 +1180,7 @@
         </select>
       </div>
       <div class="form-row">
-        <label id="dateFieldLabel">完成／觀看日期</label>
+        <label>完成／觀看日期</label>
         <input type="date" id="bookDate" />
       </div>
     </div>
@@ -1284,7 +1304,7 @@
     </div>
 
     <div class="form-row">
-      <label id="categoryFieldLabel">分類標籤（編輯顯示完整預設庫，首頁僅顯示有收藏的分類）</label>
+      <label>分類標籤（編輯顯示完整預設庫，首頁僅顯示有收藏的分類）</label>
       <div class="tag-selector" id="categoryChipPicker"></div>
       <div style="display:flex; gap:8px;">
         <input type="text" id="newCategoryInput" list="categorySuggestions" placeholder="冒險 / 文學 / 推理懸疑 / 漫畫" style="flex:1;" />
@@ -1302,27 +1322,26 @@
     </div>
 
     <div class="form-row">
-      <label id="ratingFieldLabel">星等評價</label>
+      <label>星等評價</label>
       <div class="star-picker" id="starPicker">
         <span data-val="1">★</span><span data-val="2">★</span><span data-val="3">★</span><span data-val="4">★</span><span data-val="5">★</span>
       </div>
     </div>
 
     <div class="form-row">
-      <label id="reviewFieldLabel">心得與推薦</label>
+      <label>心得與推薦</label>
       <textarea id="bookReview" rows="4"></textarea>
     </div>
 
-    <button type="button" class="btn btn-primary" onclick="saveBook()" id="saveBookBtn">💾 儲存紀錄</button>
+    <button type="button" class="btn btn-primary" onclick="saveBook()">💾 儲存紀錄</button>
     <button type="button" class="btn btn-danger" id="deleteBookBtn" style="display:none;" onclick="deleteCurrentBook()">🗑️ 刪除</button>
   </div>
 </div>
 
-<!-- 統計、預算與特典小卡牆 Modal -->
 <div class="modal" id="statsModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <div class="modal-title" id="statsModalTitle">📊 統計、預算與特典牆</div>
+      <div class="modal-title">📊 統計、預算與特典牆</div>
       <button type="button" class="close-btn" onclick="closeModal('statsModal')">✕</button>
     </div>
     <div class="media-bar" style="margin-bottom:12px;">
@@ -1333,7 +1352,6 @@
   </div>
 </div>
 
-<!-- 書封裁切 Modal -->
 <div class="modal" id="cropModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1348,7 +1366,6 @@
   </div>
 </div>
 
-<!-- 系列展開 Modal -->
 <div class="modal" id="seriesModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1363,7 +1380,6 @@
   </div>
 </div>
 
-<!-- 年度金選分享卡 Modal -->
 <div class="modal" id="shareModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1395,7 +1411,6 @@
   </div>
 </div>
 
-<!-- 個人化設定與備份 Modal -->
 <div class="modal" id="settingsModal">
   <div class="modal-sheet">
     <div class="modal-header">
@@ -1419,7 +1434,7 @@
           </select>
         </div>
         <div class="form-row">
-          <label id="prefIconLabel">Icon</label>
+          <label>Icon</label>
           <select id="prefIcon" onchange="previewLivePrefs()">
             <option value="📚">📚</option>
             <option value="🎬">🎬</option>
@@ -1481,7 +1496,7 @@
 </div>
 
 <script>
-  const APP_VERSION = '2.5';
+  const APP_VERSION = '2.6';
   const VERSION_SEEN_KEY = 'vaultLastSeenVersion';
   const DB_NAME = 'MyPhysicalBookshelfDB';
   const DB_VERSION = 1;
@@ -1492,28 +1507,25 @@
   const SORT_FIELD_KEY = 'vaultSortField';
   const SORT_DIR_KEY = 'vaultSortDir';
   const LAST_BACKUP_KEY = 'vaultLastBackupIso';
+  const WEATHER_CACHE_KEY = 'vaultDinoWeatherCacheV1';
 
   const CHANGELOG_MAP = {
-    '2.5': {
+    '2.6': {
       'zh-Hant': [
-        '擴充書店常見分類預設庫（含冒險、歷史、傳記、藝術設計、旅遊、美食、科普、商業、哲學等）與四語翻譯，編輯時全開、首頁有書才顯示。',
-        '排序改為「排序依據選單（預設／評分）」＋獨立的 ▲（遞增）／▼（遞減）方向切換鈕。',
-        '桌機寬螢幕跑道延伸至右側控制區，小恐龍持續向右奔跑循環、遇到障礙物會提前跳躍或蹲下，並支援天氣與早晚變化（點擊跑道可手動切換）。'
+        '桌機小恐龍跑道改為自動定位抓即時天氣（Open-Meteo，30 分鐘快取），定位失敗時自動依當地時間切換日夜。',
+        '修復手機窄螢幕排版溢位：類型篩選列與排序／版式圖示自動拆為兩排，並加強大字體與長書名的防跑版保護。'
       ],
       'en': [
-        'Expanded default bookstore category library (Adventure, History, Biography, Art, Travel, Science, etc.) with 4-language translations; all shown in editor, only non-empty shown on dashboard.',
-        'Simplified sorting into field selector (Default / Rating) plus independent ▲ (ascending) / ▼ (descending) toggle.',
-        'Full-width desktop running dino lane with trees, fences, birds, anticipatory jump/duck, cycling entry/exit, and day/dusk/night/rain/snow weather.'
+        'Desktop dino runner auto-detects location for live weather (Open-Meteo, 30-min cache) with local time fallback.',
+        'Fixed mobile layout overflow by stacking media filters and sort/view controls neatly with min/max width guards.'
       ],
       'ja': [
-        '冒険・歴史・伝記・アート・旅行・科学などの標準カテゴリと4言語翻訳を拡充（編集時は全表示、ホームは登録ありのみ表示）。',
-        '並び替えを「基準（標準／評価）」と「▲昇順／▼降順」ボタンに分離しました。',
-        'PC表示で右端まで続く恐竜ランナーを追加（障害物での先読みジャンプ・しゃがみ、昼夕夜・雨雪の天気変化対応）。'
+        'PC表示の恐竜ランナーを位置情報によるリアルタイム天気連動（30分キャッシュ、失敗時は時刻で昼夜切替）に変更しました。',
+        'スマホ表示でフィルタと並び替え・表示切替を2段にし、文字拡大や長いタイトルの枠はみ出しを修正しました。'
       ],
       'de': [
-        'Standardkategorien (Abenteuer, Geschichte, Biografie, Kunst, Reise, Wissenschaft usw.) viersprachig erweitert: im Editor alle sichtbar, auf der Startseite nur belegte.',
-        'Sortierung getrennt in Kriterium (Standard / Bewertung) und ▲ / ▼ Richtungs-Umschalter.',
-        'Breite Desktop-Dino-Laufbahn mit Hindernissen, vorausschauendem Springen/Ducken sowie Tag/Abend/Nacht/Regen/Schnee-Wetter.'
+        'Desktop-Dino-Laufbahn nutzt automatische Standort-Wetterdaten (Open-Meteo, 30 Min. Cache) mit Tageszeit-Fallback.',
+        'Mobiles Layout gegen Überlauf abgesichert: Filter- und Sortierleiste sauber gestapelt mit Größenbegrenzungen.'
       ]
     }
   };
@@ -1553,148 +1565,48 @@
 
   const I18N = {
     'zh-Hant': {
-      defaultTitle: '閱讀與影音收藏庫',
-      all: '全部',
-      book: '📚 書籍',
-      movie: '🎬 電影',
-      anime: '✨ 動漫',
-      series: '📺 影集',
-      reading: '📖 進行中',
-      preorder: '📦 待進貨',
-      buy: '🔥 待搶購',
-      wishlist: '📌 待看/待讀',
-      sortDefault: '預設',
-      sortRating: '評分',
-      statsBtn: '📊 統計',
-      shareBtn: '🏆 分享',
-      scanFab: '📷 掃描條碼',
-      albumFab: '🖼️ 相簿加',
-      addFab: '＋ 新增',
-      searchPlaceholder: '搜尋書名、片名、作者、影院、特典或筆記...',
-      homeBtn: '回首頁',
-      gotIt: '知道了，開始使用',
-      settingsTitle: '⚙️ 設定與備份',
-      tabPrefs: '🎨 外觀與語言',
-      tabBackup: '💾 備份與更新',
-      langLabel: '介面語言',
-      titleLabel: '自訂標題',
-      fontLabel: '字型大小',
-      themeLabel: '背景主題',
-      pageSizeLabel: '每頁筆數',
-      resetPrefs: '↺ 重設外觀',
-      savePrefs: '✅ 儲存設定',
-      viewChangelog: '✨ 查看目前版本更新日誌',
-      exportJson: '⬇️ 匯出備份 (.json)',
-      importJson: '⬆️ 匯入備份檔',
-      lastBackup: '上次備份：'
+      defaultTitle: '閱讀與影音收藏庫', all: '全部', book: '📚 書籍', movie: '🎬 電影', anime: '✨ 動漫', series: '📺 影集',
+      reading: '📖 進行中', preorder: '📦 待進貨', buy: '🔥 待搶購', wishlist: '📌 待看/待讀',
+      sortDefault: '預設', sortRating: '評分', statsBtn: '📊 統計', shareBtn: '🏆 分享',
+      scanFab: '📷 掃描條碼', albumFab: '🖼️ 相簿加', addFab: '＋ 新增',
+      searchPlaceholder: '搜尋書名、片名、作者、影院、特典或筆記...', homeBtn: '回首頁', gotIt: '知道了，開始使用',
+      settingsTitle: '⚙️ 設定與備份', tabPrefs: '🎨 外觀與語言', tabBackup: '💾 備份與更新',
+      langLabel: '介面語言', titleLabel: '自訂標題', fontLabel: '字型大小', themeLabel: '背景主題',
+      pageSizeLabel: '每頁筆數', resetPrefs: '↺ 重設外觀', savePrefs: '✅ 儲存設定',
+      viewChangelog: '✨ 查看目前版本更新日誌', exportJson: '⬇️ 匯出備份 (.json)', importJson: '⬆️ 匯入備份檔', lastBackup: '上次備份：'
     },
     'en': {
-      defaultTitle: 'Reading & Media Vault',
-      all: 'All',
-      book: '📚 Books',
-      movie: '🎬 Movies',
-      anime: '✨ Anime',
-      series: '📺 Series',
-      reading: '📖 In Progress',
-      preorder: '📦 Preorder',
-      buy: '🔥 To Buy',
-      wishlist: '📌 Wishlist',
-      sortDefault: 'Default',
-      sortRating: 'Rating',
-      statsBtn: '📊 Stats',
-      shareBtn: '🏆 Share',
-      scanFab: '📷 Scan ISBN',
-      albumFab: '🖼️ Album',
-      addFab: '＋ Add',
-      searchPlaceholder: 'Search title, creator, cinema, perks, notes...',
-      homeBtn: 'Home',
-      gotIt: 'Got it',
-      settingsTitle: '⚙️ Settings & Backup',
-      tabPrefs: '🎨 Look & Language',
-      tabBackup: '💾 Backup & Updates',
-      langLabel: 'Language',
-      titleLabel: 'Custom Title',
-      fontLabel: 'Font Size',
-      themeLabel: 'Theme',
-      pageSizeLabel: 'Items / Page',
-      resetPrefs: '↺ Reset Look',
-      savePrefs: '✅ Save Settings',
-      viewChangelog: '✨ View Release Notes',
-      exportJson: '⬇️ Export Backup (.json)',
-      importJson: '⬆️ Import Backup',
-      lastBackup: 'Last backup: '
+      defaultTitle: 'Reading & Media Vault', all: 'All', book: '📚 Books', movie: '🎬 Movies', anime: '✨ Anime', series: '📺 Series',
+      reading: '📖 In Progress', preorder: '📦 Preorder', buy: '🔥 To Buy', wishlist: '📌 Wishlist',
+      sortDefault: 'Default', sortRating: 'Rating', statsBtn: '📊 Stats', shareBtn: '🏆 Share',
+      scanFab: '📷 Scan ISBN', albumFab: '🖼️ Album', addFab: '＋ Add',
+      searchPlaceholder: 'Search title, creator, cinema, perks, notes...', homeBtn: 'Home', gotIt: 'Got it',
+      settingsTitle: '⚙️ Settings & Backup', tabPrefs: '🎨 Look & Language', tabBackup: '💾 Backup & Updates',
+      langLabel: 'Language', titleLabel: 'Custom Title', fontLabel: 'Font Size', themeLabel: 'Theme',
+      pageSizeLabel: 'Items / Page', resetPrefs: '↺ Reset Look', savePrefs: '✅ Save Settings',
+      viewChangelog: '✨ View Release Notes', exportJson: '⬇️ Export Backup (.json)', importJson: '⬆️ Import Backup', lastBackup: 'Last backup: '
     },
     'ja': {
-      defaultTitle: '読書＆映像コレクション',
-      all: 'すべて',
-      book: '📚 書籍',
-      movie: '🎬 映画',
-      anime: '✨ アニメ',
-      series: '📺 ドラマ',
-      reading: '📖 進行中',
-      preorder: '📦 入荷待ち',
-      buy: '🔥 購入予定',
-      wishlist: '📌 気になる',
-      sortDefault: '標準',
-      sortRating: '評価',
-      statsBtn: '📊 統計',
-      shareBtn: '🏆 共有',
-      scanFab: '📷 ISBN読取',
-      albumFab: '🖼️ 写真追加',
-      addFab: '＋ 追加',
-      searchPlaceholder: 'タイトル、著者、映画館、特典、メモを検索...',
-      homeBtn: 'ホーム',
-      gotIt: '了解しました',
-      settingsTitle: '⚙️ 設定とバックアップ',
-      tabPrefs: '🎨 表示と言語',
-      tabBackup: '💾 バックアップ・更新履歴',
-      langLabel: '表示言語',
-      titleLabel: 'タイトル名',
-      fontLabel: '文字サイズ',
-      themeLabel: 'テーマ',
-      pageSizeLabel: '1ページの件数',
-      resetPrefs: '↺ 表示リセット',
-      savePrefs: '✅ 設定を保存',
-      viewChangelog: '✨ 現在のアップデート履歴を見る',
-      exportJson: '⬇️ バックアップ書出し (.json)',
-      importJson: '⬆️ バックアップ読込',
-      lastBackup: '最終バックアップ：'
+      defaultTitle: '読書＆映像コレクション', all: 'すべて', book: '📚 書籍', movie: '🎬 映画', anime: '✨ アニメ', series: '📺 ドラマ',
+      reading: '📖 進行中', preorder: '📦 入荷待ち', buy: '🔥 購入予定', wishlist: '📌 気になる',
+      sortDefault: '標準', sortRating: '評価', statsBtn: '📊 統計', shareBtn: '🏆 共有',
+      scanFab: '📷 ISBN読取', albumFab: '🖼️ 写真追加', addFab: '＋ 追加',
+      searchPlaceholder: 'タイトル、著者、映画館、特典、メモを検索...', homeBtn: 'ホーム', gotIt: '了解しました',
+      settingsTitle: '⚙️ 設定とバックアップ', tabPrefs: '🎨 表示と言語', tabBackup: '💾 バックアップ・更新履歴',
+      langLabel: '表示言語', titleLabel: 'タイトル名', fontLabel: '文字サイズ', themeLabel: 'テーマ',
+      pageSizeLabel: '1ページの件数', resetPrefs: '↺ 表示リセット', savePrefs: '✅ 設定を保存',
+      viewChangelog: '✨ 現在のアップデート履歴を見る', exportJson: '⬇️ バックアップ書出し (.json)', importJson: '⬆️ バックアップ読込', lastBackup: '最終バックアップ：'
     },
     'de': {
-      defaultTitle: 'Lese- & Medienarchiv',
-      all: 'Alle',
-      book: '📚 Bücher',
-      movie: '🎬 Filme',
-      anime: '✨ Anime',
-      series: '📺 Serien',
-      reading: '📖 Laufend',
-      preorder: '📦 Vorbestellt',
-      buy: '🔥 Kaufen',
-      wishlist: '📌 Merkliste',
-      sortDefault: 'Standard',
-      sortRating: 'Bewertung',
-      statsBtn: '📊 Statistik',
-      shareBtn: '🏆 Teilen',
-      scanFab: '📷 ISBN Scan',
-      albumFab: '🖼️ Foto',
-      addFab: '＋ Neu',
-      searchPlaceholder: 'Titel, Autor, Kino, Extras oder Notizen suchen...',
-      homeBtn: 'Start',
-      gotIt: 'Verstanden',
-      settingsTitle: '⚙️ Einstellungen & Backup',
-      tabPrefs: '🎨 Design & Sprache',
-      tabBackup: '💾 Backup & Updates',
-      langLabel: 'Sprache',
-      titleLabel: 'Eigener Titel',
-      fontLabel: 'Schriftgröße',
-      themeLabel: 'Farbschema',
-      pageSizeLabel: 'Einträge / Seite',
-      resetPrefs: '↺ Zurücksetzen',
-      savePrefs: '✅ Speichern',
-      viewChangelog: '✨ Versionshinweise anzeigen',
-      exportJson: '⬇️ Backup exportieren (.json)',
-      importJson: '⬆️ Backup importieren',
-      lastBackup: 'Letztes Backup: '
+      defaultTitle: 'Lese- & Medienarchiv', all: 'Alle', book: '📚 Bücher', movie: '🎬 Filme', anime: '✨ Anime', series: '📺 Serien',
+      reading: '📖 Laufend', preorder: '📦 Vorbestellt', buy: '🔥 Kaufen', wishlist: '📌 Merkliste',
+      sortDefault: 'Standard', sortRating: 'Bewertung', statsBtn: '📊 Statistik', shareBtn: '🏆 Teilen',
+      scanFab: '📷 ISBN Scan', albumFab: '🖼️ Foto', addFab: '＋ Neu',
+      searchPlaceholder: 'Titel, Autor, Kino, Extras oder Notizen suchen...', homeBtn: 'Start', gotIt: 'Verstanden',
+      settingsTitle: '⚙️ Einstellungen & Backup', tabPrefs: '🎨 Design & Sprache', tabBackup: '💾 Backup & Updates',
+      langLabel: 'Sprache', titleLabel: 'Eigener Titel', fontLabel: 'Schriftgröße', themeLabel: 'Farbschema',
+      pageSizeLabel: 'Einträge / Seite', resetPrefs: '↺ Zurücksetzen', savePrefs: '✅ Speichern',
+      viewChangelog: '✨ Versionshinweise anzeigen', exportJson: '⬇️ Backup exportieren (.json)', importJson: '⬆️ Backup importieren', lastBackup: 'Letztes Backup: '
     }
   };
 
@@ -1793,49 +1705,84 @@
   }
 
   function applyPreferences() { applyVisualState(getPrefs()); }
-
   function previewLivePrefs() {
-    const tempPrefs = {
+    applyVisualState({
       lang: document.getElementById('prefLang').value || 'zh-Hant',
       icon: document.getElementById('prefIcon').value || '📚',
       title: document.getElementById('prefTitle').value.trim(),
       fontSize: document.getElementById('prefFontSize').value || 'md',
       theme: document.getElementById('prefTheme').value || 'default',
       pageSize: Number(document.getElementById('prefPageSize').value) || 24
-    };
-    applyVisualState(tempPrefs);
-    renderMediaFilterBar();
-    renderTabs();
-    renderShelf();
+    });
+    renderMediaFilterBar(); renderTabs(); renderShelf();
   }
 
-  // ====== 桌機寬螢幕小恐龍跑道（Canvas） ======
-  const DINO_WEATHERS = [
-    { id: 'day', icon: '☀️', skyTop: '#cde8f6', skyBot: '#eef7fc', ground: '#8b9e7d', fg: '#2b3a30', obs: '#3c5a46', isDark: false },
-    { id: 'dusk', icon: '🌇', skyTop: '#e8a27c', skyBot: '#f7d5b2', ground: '#8b6f5c', fg: '#2e201b', obs: '#54352a', isDark: false },
-    { id: 'night', icon: '🌙', skyTop: '#162032', skyBot: '#24344d', ground: '#344257', fg: '#e6edf7', obs: '#8fb4e8', isDark: true },
-    { id: 'rain', icon: '🌧️', skyTop: '#6c7c8c', skyBot: '#98a6b5', ground: '#4e5d61', fg: '#1d272b', obs: '#2d3c42', isDark: false },
-    { id: 'snow', icon: '❄️', skyTop: '#9db7cf', skyBot: '#dce8f2', ground: '#cbd6df', fg: '#263440', obs: '#4b6478', isDark: false }
-  ];
-  const dinoState = {
-    weatherIdx: 0,
-    weatherTimer: 0,
-    dinoX: -24,
-    dinoY: 0,
-    legPhase: 0,
-    isDucking: false,
-    obstacles: [],
-    particles: [],
-    stars: Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random() * 0.6 })),
-    lastTs: 0,
-    width: 300,
-    height: 30
+  // ====== 桌機寬螢幕小恐龍跑道（自動定位即時天氣＋30分鐘快取＋當地時間備案） ======
+  const DINO_WEATHERS = {
+    day:   { id: 'day',   icon: '☀️', skyTop: '#cde8f6', skyBot: '#eef7fc', ground: '#8b9e7d', fg: '#2b3a30', obs: '#3c5a46', isDark: false },
+    dusk:  { id: 'dusk',  icon: '🌇', skyTop: '#e8a27c', skyBot: '#f7d5b2', ground: '#8b6f5c', fg: '#2e201b', obs: '#54352a', isDark: false },
+    night: { id: 'night', icon: '🌙', skyTop: '#162032', skyBot: '#24344d', ground: '#344257', fg: '#e6edf7', obs: '#8fb4e8', isDark: true },
+    rain:  { id: 'rain',  icon: '🌧️', skyTop: '#6c7c8c', skyBot: '#98a6b5', ground: '#4e5d61', fg: '#1d272b', obs: '#2d3c42', isDark: false },
+    snow:  { id: 'snow',  icon: '❄️', skyTop: '#9db7cf', skyBot: '#dce8f2', ground: '#cbd6df', fg: '#263440', obs: '#4b6478', isDark: false }
   };
 
-  function cycleDinoWeather() {
-    dinoState.weatherIdx = (dinoState.weatherIdx + 1) % DINO_WEATHERS.length;
-    dinoState.weatherTimer = 0;
-    document.getElementById('weatherBadge').textContent = DINO_WEATHERS[dinoState.weatherIdx].icon;
+  const dinoState = {
+    weatherKey: 'day',
+    dinoX: -24, dinoY: 0, legPhase: 0, isDucking: false,
+    obstacles: [], particles: [],
+    stars: Array.from({ length: 14 }, () => ({ x: Math.random(), y: Math.random() * 0.6 })),
+    lastTs: 0, width: 300, height: 30
+  };
+
+  function setDinoWeather(key, badgeLabel) {
+    dinoState.weatherKey = DINO_WEATHERS[key] ? key : 'day';
+    const badge = document.getElementById('weatherBadge');
+    if (badge) badge.textContent = badgeLabel || DINO_WEATHERS[dinoState.weatherKey].icon;
+  }
+
+  function getTimeFallbackWeatherKey() {
+    const h = new Date().getHours();
+    if (h >= 17 && h <= 18) return 'dusk';
+    if (h >= 19 || h <= 5) return 'night';
+    return 'day';
+  }
+
+  function mapOpenMeteoToKey(code, isDay) {
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return 'snow';
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code)) return 'rain';
+    if (isDay === 0) return 'night';
+    const h = new Date().getHours();
+    if (h >= 17 && h <= 18) return 'dusk';
+    return 'day';
+  }
+
+  async function syncAutoLocationWeather() {
+    setDinoWeather(getTimeFallbackWeatherKey());
+    try {
+      const cached = JSON.parse(localStorage.getItem(WEATHER_CACHE_KEY) || 'null');
+      if (cached && cached.ts && (Date.now() - cached.ts < 30 * 60 * 1000) && DINO_WEATHERS[cached.key]) {
+        setDinoWeather(cached.key, `${DINO_WEATHERS[cached.key].icon}${cached.temp !== undefined ? ` ${Math.round(cached.temp)}°` : ''}`);
+        return;
+      }
+    } catch {}
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const lat = pos.coords.latitude.toFixed(3), lon = pos.coords.longitude.toFixed(3);
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,temperature_2m&timezone=auto`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const cur = data.current || {};
+          const key = mapOpenMeteoToKey(cur.weather_code, cur.is_day);
+          const temp = typeof cur.temperature_2m === 'number' ? cur.temperature_2m : undefined;
+          localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ key, temp, ts: Date.now() }));
+          setDinoWeather(key, `${DINO_WEATHERS[key].icon}${temp !== undefined ? ` ${Math.round(temp)}°` : ''}`);
+        } catch {}
+      },
+      () => { setDinoWeather(getTimeFallbackWeatherKey()); },
+      { timeout: 6000, maximumAge: 15 * 60 * 1000 }
+    );
   }
 
   function initDinoObstacles(w) {
@@ -1843,35 +1790,25 @@
     const safeEnd = Math.max(safeStart + 60, w * 0.78);
     if (safeEnd - safeStart < 70) { dinoState.obstacles = []; return; }
     const types = ['fence', 'tree', 'bird'];
-    const obs1 = { type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.25 };
-    dinoState.obstacles = [obs1];
-    if (w > 340) {
-      const obs2 = { type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.76 };
-      dinoState.obstacles.push(obs2);
-    }
+    dinoState.obstacles = [{ type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.25 }];
+    if (w > 340) dinoState.obstacles.push({ type: types[Math.floor(Math.random() * types.length)], x: safeStart + (safeEnd - safeStart) * 0.76 });
   }
 
   function resizeDinoCanvas() {
-    const wrap = document.getElementById('dinoLaneWrap');
-    const canvas = document.getElementById('dinoCanvas');
+    const wrap = document.getElementById('dinoLaneWrap'), canvas = document.getElementById('dinoCanvas');
     if (!wrap || !canvas) return;
     const rect = wrap.getBoundingClientRect();
     if (rect.width < 10) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    dinoState.width = rect.width;
-    dinoState.height = rect.height;
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dinoState.width = rect.width; dinoState.height = rect.height;
+    canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+    canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     if (dinoState.obstacles.length === 0) initDinoObstacles(rect.width);
   }
 
   function drawDinoFrame(ts) {
-    const wrap = document.getElementById('dinoLaneWrap');
-    const canvas = document.getElementById('dinoCanvas');
+    const wrap = document.getElementById('dinoLaneWrap'), canvas = document.getElementById('dinoCanvas');
     if (!wrap || !canvas) return;
-
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!dinoState.lastTs) dinoState.lastTs = ts;
     const dt = Math.min(0.05, (ts - dinoState.lastTs) / 1000);
@@ -1880,136 +1817,75 @@
     if (wrap.offsetParent !== null) {
       if (Math.abs(wrap.clientWidth - dinoState.width) > 4) resizeDinoCanvas();
       const w = dinoState.width, h = dinoState.height, groundY = h - 5;
-      const weather = DINO_WEATHERS[dinoState.weatherIdx];
+      const weather = DINO_WEATHERS[dinoState.weatherKey] || DINO_WEATHERS.day;
       const ctx = canvas.getContext('2d');
 
-      // 天氣自動輪換（每 22 秒）
-      if (!reduceMotion) {
-        dinoState.weatherTimer += dt;
-        if (dinoState.weatherTimer > 22) cycleDinoWeather();
-      }
-
-      // 天空背景
       const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, weather.skyTop);
-      grad.addColorStop(1, weather.skyBot);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      grad.addColorStop(0, weather.skyTop); grad.addColorStop(1, weather.skyBot);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
 
-      // 太陽 / 月亮 / 星星
       if (weather.id === 'day') {
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath(); ctx.arc(22, 8, 4.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(22, 8, 4.2, 0, Math.PI * 2); ctx.fill();
       } else if (weather.id === 'dusk') {
-        ctx.fillStyle = '#f97316';
-        ctx.beginPath(); ctx.arc(w * 0.28, groundY - 4, 6, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(w * 0.28, groundY - 4, 6, Math.PI, 0); ctx.fill();
       } else if (weather.id === 'night') {
-        ctx.fillStyle = '#fef08a';
-        ctx.beginPath(); ctx.arc(26, 9, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = weather.skyTop;
-        ctx.beginPath(); ctx.arc(28, 8, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(26, 9, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = weather.skyTop; ctx.beginPath(); ctx.arc(28, 8, 3.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(255,255,255,0.85)';
         dinoState.stars.forEach(s => ctx.fillRect(s.x * w, s.y * (groundY - 4), 1.4, 1.4));
       }
 
-      // 地面
-      ctx.fillStyle = weather.ground;
-      ctx.fillRect(0, groundY, w, h - groundY);
+      ctx.fillStyle = weather.ground; ctx.fillRect(0, groundY, w, h - groundY);
 
-      // 障礙物繪製
-      ctx.fillStyle = weather.obs;
-      ctx.strokeStyle = weather.obs;
+      ctx.fillStyle = weather.obs; ctx.strokeStyle = weather.obs;
       dinoState.obstacles.forEach(obs => {
         if (obs.type === 'fence') {
-          ctx.fillRect(obs.x - 4, groundY - 7, 2, 7);
-          ctx.fillRect(obs.x + 2, groundY - 7, 2, 7);
-          ctx.fillRect(obs.x - 5, groundY - 5, 10, 1.5);
+          ctx.fillRect(obs.x - 4, groundY - 7, 2, 7); ctx.fillRect(obs.x + 2, groundY - 7, 2, 7); ctx.fillRect(obs.x - 5, groundY - 5, 10, 1.5);
         } else if (obs.type === 'tree') {
-          ctx.fillRect(obs.x - 1, groundY - 6, 2, 6);
-          ctx.beginPath();
-          ctx.arc(obs.x, groundY - 8, 4.5, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillRect(obs.x - 1, groundY - 6, 2, 6); ctx.beginPath(); ctx.arc(obs.x, groundY - 8, 4.5, 0, Math.PI * 2); ctx.fill();
         } else if (obs.type === 'bird') {
           const flap = Math.sin(ts * 0.015 + obs.x) * 2.2;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(obs.x - 5, groundY - 12 + flap);
-          ctx.lineTo(obs.x, groundY - 10);
-          ctx.lineTo(obs.x + 5, groundY - 12 + flap);
-          ctx.stroke();
+          ctx.lineWidth = 1.5; ctx.beginPath();
+          ctx.moveTo(obs.x - 5, groundY - 12 + flap); ctx.lineTo(obs.x, groundY - 10); ctx.lineTo(obs.x + 5, groundY - 12 + flap); ctx.stroke();
         }
       });
 
-      // 更新小恐龍位置與提前跳躍 / 蹲下反應
       if (!reduceMotion) {
-        dinoState.dinoX += 56 * dt;
-        dinoState.legPhase += dt * 16;
-        if (dinoState.dinoX > w + 24) {
-          dinoState.dinoX = -24;
-          initDinoObstacles(w);
-        }
-      } else {
-        dinoState.dinoX = Math.max(20, w * 0.35);
-      }
+        dinoState.dinoX += 56 * dt; dinoState.legPhase += dt * 16;
+        if (dinoState.dinoX > w + 24) { dinoState.dinoX = -24; initDinoObstacles(w); }
+      } else { dinoState.dinoX = Math.max(20, w * 0.35); }
 
-      let jumpOffset = 0;
-      let ducking = false;
+      let jumpOffset = 0, ducking = false;
       for (const obs of dinoState.obstacles) {
         const dx = obs.x - dinoState.dinoX;
-        if (obs.type === 'bird') {
-          if (dx > -10 && dx < 28) ducking = true;
-        } else {
-          // 提前起跳緩衝區 (-16 ~ +32)
-          if (dx > -16 && dx < 32) {
-            const p = (dx + 16) / 48; // 0..1
-            const arc = Math.sin(p * Math.PI) * 12;
-            if (arc > jumpOffset) jumpOffset = arc;
-          }
+        if (obs.type === 'bird') { if (dx > -10 && dx < 28) ducking = true; }
+        else if (dx > -16 && dx < 32) {
+          const arc = Math.sin(((dx + 16) / 48) * Math.PI) * 12;
+          if (arc > jumpOffset) jumpOffset = arc;
         }
       }
-      dinoState.dinoY = jumpOffset;
-      dinoState.isDucking = ducking;
+      dinoState.dinoY = jumpOffset; dinoState.isDucking = ducking;
 
-      // 繪製小恐龍（簡單俐落的像素輪廓，夜晚/雨天對比清晰）
-      const x = dinoState.dinoX;
-      const y = groundY - dinoState.dinoY;
+      const x = dinoState.dinoX, y = groundY - dinoState.dinoY;
       ctx.fillStyle = weather.fg;
       if (ducking) {
-        // 蹲下低身通過飛鳥
-        ctx.fillRect(x - 6, y - 6, 12, 4.5);
-        ctx.fillRect(x + 4, y - 7, 5, 4);
-        ctx.fillRect(x - 8, y - 5, 3, 2);
+        ctx.fillRect(x - 6, y - 6, 12, 4.5); ctx.fillRect(x + 4, y - 7, 5, 4); ctx.fillRect(x - 8, y - 5, 3, 2);
       } else {
-        // 奔跑 / 跳躍
-        ctx.fillRect(x - 4, y - 10, 7, 6);     // 身體
-        ctx.fillRect(x + 1, y - 14, 6, 5);     // 頭
-        ctx.fillRect(x - 7, y - 8, 3.5, 2.5);  // 尾巴
+        ctx.fillRect(x - 4, y - 10, 7, 6); ctx.fillRect(x + 1, y - 14, 6, 5); ctx.fillRect(x - 7, y - 8, 3.5, 2.5);
         const legA = Math.sin(dinoState.legPhase) > 0 ? 0 : 1.5;
         const legB = Math.sin(dinoState.legPhase) > 0 ? 1.5 : 0;
-        ctx.fillRect(x - 3, y - 4, 2, 4 - legA);
-        ctx.fillRect(x + 1, y - 4, 2, 4 - legB);
+        ctx.fillRect(x - 3, y - 4, 2, 4 - legA); ctx.fillRect(x + 1, y - 4, 2, 4 - legB);
       }
-      // 眼睛亮點
       ctx.fillStyle = weather.isDark ? '#162032' : '#ffffff';
       ctx.fillRect(x + (ducking ? 6 : 4.5), y - (ducking ? 5.8 : 12.6), 1.3, 1.3);
 
-      // 雨滴 / 雪花粒子
       if ((weather.id === 'rain' || weather.id === 'snow') && !reduceMotion) {
-        if (dinoState.particles.length < 24) {
-          dinoState.particles.push({ x: Math.random() * w, y: Math.random() * h, v: weather.id === 'rain' ? 75 : 16 });
-        }
-        ctx.strokeStyle = 'rgba(230,242,255,0.55)';
-        ctx.fillStyle = 'rgba(255,255,255,0.8)';
+        if (dinoState.particles.length < 24) dinoState.particles.push({ x: Math.random() * w, y: Math.random() * h, v: weather.id === 'rain' ? 75 : 16 });
+        ctx.strokeStyle = 'rgba(230,242,255,0.55)'; ctx.fillStyle = 'rgba(255,255,255,0.8)';
         dinoState.particles.forEach(p => {
           p.y += p.v * dt;
-          if (weather.id === 'rain') {
-            p.x -= 14 * dt;
-            ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 5); ctx.stroke();
-          } else {
-            p.x += Math.sin(ts * 0.003 + p.y) * 6 * dt;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2); ctx.fill();
-          }
+          if (weather.id === 'rain') { p.x -= 14 * dt; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 2, p.y + 5); ctx.stroke(); }
+          else { p.x += Math.sin(ts * 0.003 + p.y) * 6 * dt; ctx.beginPath(); ctx.arc(p.x, p.y, 1.2, 0, Math.PI * 2); ctx.fill(); }
           if (p.y > h) { p.y = -4; p.x = Math.random() * w; }
           if (p.x < 0) p.x = w;
         });
@@ -2019,7 +1895,6 @@
   }
   window.addEventListener('resize', resizeDinoCanvas);
 
-  // ====== 手機內收選單 ======
   function toggleMoreMenu(e) { e.stopPropagation(); document.getElementById('morePopover').classList.toggle('open'); }
   function closeMoreMenu() { document.getElementById('morePopover').classList.remove('open'); }
   document.addEventListener('click', (e) => {
@@ -2027,45 +1902,33 @@
     if (wrap && !wrap.contains(e.target)) closeMoreMenu();
   });
 
-  // ====== 版本更新首次彈窗 ======
-  function checkFirstRunVersionModal() {
-    if (localStorage.getItem(VERSION_SEEN_KEY) !== APP_VERSION) openChangelogModal(false);
-  }
+  function checkFirstRunVersionModal() { if (localStorage.getItem(VERSION_SEEN_KEY) !== APP_VERSION) openChangelogModal(false); }
   function openChangelogModal(manual = false) {
     const lang = getPrefs().lang || 'zh-Hant';
-    const notes = (CHANGELOG_MAP[APP_VERSION] && CHANGELOG_MAP[APP_VERSION][lang]) || (CHANGELOG_MAP[APP_VERSION] && CHANGELOG_MAP[APP_VERSION]['zh-Hant']) || [];
+    const notes = (CHANGELOG_MAP[APP_VERSION] && CHANGELOG_MAP[APP_VERSION][lang]) || CHANGELOG_MAP[APP_VERSION]['zh-Hant'] || [];
     document.getElementById('changelogModalTitle').textContent = `✨ v${APP_VERSION} ${manual ? 'Changelog' : 'What\'s New'}`;
     document.getElementById('changelogBody').innerHTML = `<ul class="changelog-list">${notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>`;
     document.getElementById('changelogModal').classList.add('open');
   }
-  function dismissChangelog() {
-    localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION);
-    closeModal('changelogModal');
-  }
+  function dismissChangelog() { localStorage.setItem(VERSION_SEEN_KEY, APP_VERSION); closeModal('changelogModal'); }
 
   function setViewMode(mode) {
-    currentViewMode = mode;
-    localStorage.setItem(VIEW_STORAGE_KEY, mode);
+    currentViewMode = mode; localStorage.setItem(VIEW_STORAGE_KEY, mode);
     document.getElementById('viewBtnLarge').classList.toggle('active', mode === 'large');
     document.getElementById('viewBtnSmall').classList.toggle('active', mode === 'small');
     document.getElementById('viewBtnList').classList.toggle('active', mode === 'list');
     renderShelf();
   }
-
   function onSortChange() {
     currentSortField = document.getElementById('sortFieldSelect').value || 'default';
     localStorage.setItem(SORT_FIELD_KEY, currentSortField);
-    updateSortControlsUi();
-    currentPageNum = 1;
-    renderShelf();
+    updateSortControlsUi(); currentPageNum = 1; renderShelf();
   }
   function toggleSortDir() {
     if (currentSortField === 'default') return;
     currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
     localStorage.setItem(SORT_DIR_KEY, currentSortDir);
-    updateSortControlsUi();
-    currentPageNum = 1;
-    renderShelf();
+    updateSortControlsUi(); currentPageNum = 1; renderShelf();
   }
 
   function getMediaType(item) { return item && item.mediaType ? item.mediaType : 'book'; }
@@ -2118,9 +1981,7 @@
     if (!str) return '';
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
   }
-  function foldText(str) {
-    return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
-  }
+  function foldText(str) { return (str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss'); }
   function getAllNormalizedCategories() {
     const set = new Set(DEFAULT_CATEGORIES);
     allBooks.forEach(b => getBookCategories(b).forEach(c => set.add(c)));
@@ -2233,7 +2094,6 @@
     const preorderCount = scoped.filter(b => b.status === 'preorder').length;
     const buyCount = scoped.filter(b => b.status === 'buy').length;
     const wishCount = scoped.filter(b => b.status === 'wishlist').length;
-    // 首頁僅顯示「目前至少有 1 筆收藏」的分類
     const usedCats = [...new Set(scoped.flatMap(b => getBookCategories(b)))];
 
     const tabItems = [
@@ -2253,13 +2113,9 @@
   function clearSearchInput() { document.getElementById('searchInput').value = ''; currentPageNum = 1; renderShelf(); }
 
   function getUnitSortScore(unit) {
-    if (unit.type === 'single') {
-      const r = Number(unit.book.rating) || 0;
-      return r > 0 ? r : null;
-    }
+    if (unit.type === 'single') { const r = Number(unit.book.rating) || 0; return r > 0 ? r : null; }
     const rated = unit.books.map(b => Number(b.rating) || 0).filter(r => r > 0);
-    if (!rated.length) return null;
-    return rated.reduce((a, b) => a + b, 0) / rated.length;
+    return rated.length ? rated.reduce((a, b) => a + b, 0) / rated.length : null;
   }
 
   function renderShelf() {
@@ -2521,7 +2377,7 @@
     container.innerHTML = `
       <div class="form-row"><select onchange="selectedStatsMonth = this.value; renderStatsBody();">${sortedMonths.map(m => `<option value="${m}" ${m === selectedStatsMonth ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
       <div class="budget-card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <div>
             <div style="font-size:12px; color:var(--sub);">${escapeHtml(selectedStatsMonth)}</div>
             <div style="font-size:19px; font-weight:700;">NT$ ${monthTotalSpent.toLocaleString()} <span style="font-size:13px; color:var(--sub);">/ NT$ ${budget.toLocaleString()}</span></div>
@@ -2589,8 +2445,7 @@
   }
   function resetDefaultPrefs() {
     localStorage.removeItem(PREFS_STORAGE_KEY);
-    openSettingsModal();
-    renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf();
+    openSettingsModal(); renderMediaFilterBar(); renderTabs(); currentPageNum = 1; renderShelf();
   }
   function savePreferences() {
     const prefs = {
@@ -2965,6 +2820,7 @@
     renderTabs();
     renderShelf();
     resizeDinoCanvas();
+    syncAutoLocationWeather();
     requestAnimationFrame(drawDinoFrame);
     checkFirstRunVersionModal();
   })();
