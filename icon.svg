@@ -1,0 +1,12 @@
+svg_text = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="收藏庫圖示">
+  <rect width="512" height="512" rx="112" fill="#2f6f5e"/>
+  <rect x="116" y="108" width="280" height="296" rx="28" fill="#ffffff" opacity="0.96"/>
+  <line x1="168" y1="108" x2="168" y2="404" stroke="#2f6f5e" stroke-width="14"/>
+  <line x1="212" y1="184" x2="344" y2="184" stroke="#1f2328" stroke-width="18" stroke-linecap="round"/>
+  <line x1="212" y1="244" x2="316" y2="244" stroke="#656d76" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="332" cy="332" r="54" fill="#e6f2ee" stroke="#2f6f5e" stroke-width="12"/>
+  <polygon points="318,308 354,332 318,356" fill="#2f6f5e"/>
+</svg>"""
+with open("icon.svg", "w", encoding="utf-8") as f:
+    f.write(svg_text)
+print("Wrote icon.svg successfully")
