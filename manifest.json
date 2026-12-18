@@ -1,0 +1,20 @@
+{
+  "name": "閱讀與影音收藏庫 v2.8",
+  "short_name": "收藏庫 v2.8",
+  "description": "個人書籍、電影、動漫與影集收藏管理，支援離線快取、多筆特典與系列追更。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f5f0",
+  "theme_color": "#2f6f5e",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
