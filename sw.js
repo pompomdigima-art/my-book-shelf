@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vault-pwa-v2.10.0';
+const CACHE_NAME = 'vault-pwa-v2.11.0';
 const CORE_ASSETS = [
   './',
   './index.html',
