@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2f6f5e" />
-  <title>閱讀與影音收藏庫 v2.8</title>
+  <title>閱讀與影音收藏庫 v2.9</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -12,6 +12,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <!-- 非 type="module" 全域腳本：必須在 app.js 之前載入 -->
+  <script src="./seriesIntegrator.js" defer></script>
+  <script src="./dinoTrackSurprise.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body class="font-md">
@@ -51,8 +54,8 @@
     <div class="controls-row">
       <div class="media-bar" id="mediaBar"></div>
 
-      <div class="dino-lane-wrap" id="dinoLaneWrap" title="點擊小恐龍跳躍／蹲下；長按或雙擊重抓定位天氣">
-        <canvas id="dinoCanvas" width="320" height="30"></canvas>
+      <div class="dino-lane-wrap" id="dinoLaneWrap" title="點擊小恐龍跳躍／互動；雙擊或點夥伴可觸發驚喜">
+        <canvas id="dinoCanvas" width="320" height="52"></canvas>
         <span class="weather-badge" id="weatherBadge">--°</span>
       </div>
 
@@ -538,7 +541,7 @@
           <option value="xl">特大字（長輩/護眼）</option>
         </select>
       </div>
-      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v2.8）。</div>
+      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v2.9）。</div>
 
       <div class="grid-2">
         <div class="form-row">
@@ -575,7 +578,7 @@
       <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
       <div class="status-note" id="backupStatus"></div>
 
-      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v2.8 更新紀錄</button>
+      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v2.9 更新紀錄</button>
     </div>
   </div>
 
@@ -583,21 +586,21 @@
   <div class="modal" id="changelogModal" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">📝 v2.8 更新紀錄</div>
+        <div class="modal-title">📝 v2.9 更新紀錄</div>
         <button type="button" class="close-btn" id="closeChangelogBtn" aria-label="關閉">✕</button>
       </div>
       <ul class="changelog-list">
-        <li><strong>多檔 PWA 架構：</strong>拆分為 <code>index.html</code>、<code>styles.css</code>、<code>app.js</code>、<code>sw.js</code> 與 <code>manifest.json</code>，支援離線快取與手機桌面安裝。</li>
-        <li><strong>四語系與小恐龍天氣跑道：</strong>完整支援繁體中文、English、日本語、Deutsch，桌機上方跑道隨天氣切換日／暮／夜／雨／雪與小恐龍跳躍／蹲下動畫。</li>
-        <li><strong>系列追更與集數提示（①）：</strong>系列卡片顯示已收與待購／預購數，系列視窗標示最近進度／最新集數，詳情頁支援「← 回系列」與同系列縮圖快捷列。</li>
-        <li><strong>特典燈箱放大（②）：</strong>多筆特典維持 <code>object-fit: contain</code> 不裁切，點擊特典或海報可全螢幕放大檢視。</li>
-        <li><strong>購書清單一鍵複製（③）與複製建下一筆（④）：</strong>彙整待搶購／待進貨清單一鍵複製；詳情頁一鍵複製共用欄位建立下一集或下一筆。</li>
+        <li><strong>非 Module 全域腳本架構：</strong>以傳統 <code>&lt;script src="..." defer&gt;</code> 載入 <code>seriesIntegrator.js</code>、<code>dinoTrackSurprise.js</code> 與 <code>app.js</code>，直接開檔或搭配本機伺服器都更穩定。</li>
+        <li><strong>四語系與小恐龍天氣跑道：</strong>支援繁體中文、English、日本語、Deutsch，跑道依天氣與季節呈現服裝與粒子效果，支援跳躍與彩蛋互動。</li>
+        <li><strong>系列追更與集數提示：</strong>系列卡片顯示已收與待購／預購數，系列視窗標示最近進度／最新集數，詳情頁支援「← 回系列」與同系列縮圖快捷列。</li>
+        <li><strong>特典燈箱與最愛標記：</strong>多筆特典支援燈箱上一張／下一張切換與最愛標記。</li>
+        <li><strong>購書清單一鍵複製與複製建下一筆：</strong>一鍵複製待搶購／待進貨清單；支援複製共用欄位建立下一集或下一筆。</li>
         <li><strong>資安與防呆強化：</strong>全面 HTML 跳脫、匯入 JSON 結構與筆數防呆、圖片重繪壓縮與備份提醒。</li>
       </ul>
     </div>
   </div>
 
-  <!-- 全螢幕圖片燈箱（② 特典／海報放大） -->
+  <!-- 全螢幕圖片燈箱（特典／海報放大） -->
   <div class="lightbox" id="imageLightbox" aria-hidden="true">
     <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="關閉燈箱">✕</button>
     <img id="lightboxImg" alt="放大預覽" />
@@ -607,3 +610,4 @@
   <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
 </body>
 </html>
+目前顯示的是「index.html」。
