@@ -2,11 +2,53 @@
   'use strict';
 
   // =========================================================================
-  // 1. 常數、多語系（繁中 / 英 / 日 / 德）與誠品分類正規化
+  // 1. 常數、多語系（繁中 / 英 / 日 / 德）與分類正規化
   // =========================================================================
   const DB_NAME = 'BookShelfVaultDB';
   const DB_VERSION = 2;
   const STORE_NAME = 'books';
+
+  const DEFAULT_CATEGORIES = [
+    '文學小說', '漫畫', '輕小說', '推理懸疑', '奇幻科幻', '心理勵志',
+    '商業理財', '歷史傳記', '自然科學', '藝術設計', '生活旅遊', '工具書',
+    '冒險', '耽美 (BL)', '社會寫實', '語言學習', '日文檢定', '恐怖驚悚',
+    '哲學', '神怪靈異', '畫冊', '電影', '動漫', '影集', '其他'
+  ];
+
+  const CATEGORY_TRANSLATIONS = {
+    '文學小說': { 'zh-Hant': '文學小說', en: 'Fiction & Literature', ja: '文芸・小説', de: 'Belletristik' },
+    '漫畫': { 'zh-Hant': '漫畫', en: 'Manga & Comics', ja: 'マンガ', de: 'Manga & Comics' },
+    '輕小說': { 'zh-Hant': '輕小說', en: 'Light Novels', ja: 'ライトノベル', de: 'Light Novels' },
+    '推理懸疑': { 'zh-Hant': '推理懸疑', en: 'Mystery & Thriller', ja: 'ミステリー・サスペンス', de: 'Krimi & Thriller' },
+    '奇幻科幻': { 'zh-Hant': '奇幻科幻', en: 'Sci-Fi & Fantasy', ja: 'SF・ファンタジー', de: 'Sci-Fi & Fantasy' },
+    '心理勵志': { 'zh-Hant': '心理勵志', en: 'Psychology & Growth', ja: '心理・自己啓発', de: 'Psychologie & Wachstum' },
+    '商業理財': { 'zh-Hant': '商業理財', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
+    '歷史傳記': { 'zh-Hant': '歷史傳記', en: 'History & Biography', ja: '歴史・伝記', de: 'Geschichte & Biografie' },
+    '自然科學': { 'zh-Hant': '自然科學', en: 'Science & Nature', ja: '自然科学', de: 'Naturwissenschaften' },
+    '藝術設計': { 'zh-Hant': '藝術設計', en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
+    '生活旅遊': { 'zh-Hant': '生活旅遊', en: 'Lifestyle & Travel', ja: 'ライフスタイル・旅行', de: 'Alltag & Reisen' },
+    '工具書': { 'zh-Hant': '工具書', en: 'Reference', ja: '実用・辞典', de: 'Nachschlagewerke' },
+    '冒險': { 'zh-Hant': '冒險', en: 'Adventure', ja: 'アドベンチャー', de: 'Abenteuer' },
+    '耽美 (BL)': { 'zh-Hant': '耽美 (BL)', en: 'Boys Love (BL)', ja: 'BL', de: 'Boys Love (BL)' },
+    '社會寫實': { 'zh-Hant': '社會寫實', en: 'Social Realism', ja: '社会派・ヒューマン', de: 'Gesellschaft & Realismus' },
+    '語言學習': { 'zh-Hant': '語言學習', en: 'Language Learning', ja: '語学学習', de: 'Sprachen lernen' },
+    '日文檢定': { 'zh-Hant': '日文檢定', en: 'JLPT Prep', ja: '日本語能力試験', de: 'JLPT-Vorbereitung' },
+    '恐怖驚悚': { 'zh-Hant': '恐怖驚悚', en: 'Horror', ja: 'ホラー', de: 'Horror' },
+    '哲學': { 'zh-Hant': '哲學', en: 'Philosophy', ja: '哲学', de: 'Philosophie' },
+    '神怪靈異': { 'zh-Hant': '神怪靈異', en: 'Supernatural & Folklore', ja: '怪異・オカルト', de: 'Übernatürliches & Folklore' },
+    '畫冊': { 'zh-Hant': '畫冊', en: 'Artbooks', ja: '画集・イラスト集', de: 'Artbooks' },
+    '電影': { 'zh-Hant': '電影', en: 'Movies', ja: '映画', de: 'Filme' },
+    '動漫': { 'zh-Hant': '動漫', en: 'Anime', ja: 'アニメ', de: 'Anime' },
+    '影集': { 'zh-Hant': '影集', en: 'TV Series', ja: 'ドラマ・シリーズ', de: 'Serien' },
+    '其他': { 'zh-Hant': '其他', en: 'Other', ja: 'その他', de: 'Sonstiges' }
+  };
+
+  const FONT_SIZE_LABELS = {
+    sm: { 'zh-Hant': '小', en: 'Small', ja: '小', de: 'Klein' },
+    md: { 'zh-Hant': '中', en: 'Medium', ja: '中', de: 'Mittel' },
+    lg: { 'zh-Hant': '大', en: 'Large', ja: '大', de: 'Groß' },
+    xl: { 'zh-Hant': '特大', en: 'Extra Large', ja: '特大', de: 'Sehr groß' }
+  };
 
   const I18N = {
     'zh-Hant': {
@@ -187,13 +229,10 @@
     }
   };
 
-  const DEFAULT_CATEGORIES = [
-    '文學小說', '漫畫', '輕小說', '推理懸疑', '奇幻科幻', '心理勵志',
-    '商業理財', '歷史傳記', '自然科學', '藝術設計', '生活旅遊', '工具書',
-    '電影', '動漫', '影集', '其他'
-  ];
-
   const CATEGORY_SYNONYMS = {
+    '未分類': '其他',
+    'uncategorized': '其他',
+    '文学': '文學小說',
     '推理': '推理懸疑',
     '懸疑': '推理懸疑',
     '科幻': '奇幻科幻',
@@ -254,7 +293,19 @@
   function normalizeCategory(rawCat) {
     const clean = sanitizeText(rawCat, 40);
     if (!clean) return '';
-    return CATEGORY_SYNONYMS[clean] || clean;
+    if (CATEGORY_SYNONYMS[clean]) return CATEGORY_SYNONYMS[clean];
+
+    const lower = clean.toLowerCase();
+    if (CATEGORY_SYNONYMS[lower]) return CATEGORY_SYNONYMS[lower];
+
+    for (const [key, dict] of Object.entries(CATEGORY_TRANSLATIONS)) {
+      for (const locLabel of Object.values(dict)) {
+        if (String(locLabel).toLowerCase() === lower) {
+          return key;
+        }
+      }
+    }
+    return clean;
   }
 
   function normalizeCategories(cats, fallbackCat) {
@@ -270,6 +321,15 @@
       if (norm && !list.includes(norm)) list.push(norm);
     }
     return list;
+  }
+
+  function getCategoryDisplayName(catKey, lang = state.lang) {
+    const normKey = normalizeCategory(catKey);
+    const entry = CATEGORY_TRANSLATIONS[normKey];
+    if (entry) {
+      return entry[lang] || entry['zh-Hant'] || normKey;
+    }
+    return normKey;
   }
 
   function normalizeItemRecord(raw, idx = 0) {
@@ -316,6 +376,7 @@
       author: sanitizeText(raw.author, 160),
       publisher: sanitizeText(raw.publisher, 160),
       series: sanitizeText(raw.series, 160),
+      seriesOriginalTitle: sanitizeText(raw.seriesOriginalTitle, 240),
       volume: sanitizeText(raw.volume, 80),
       status,
       date: sanitizeText(raw.date, 30),
@@ -478,8 +539,33 @@
   }
 
   // =========================================================================
-  // 4. 主題、字級、多語系與備份提醒
+  // 4. 主題、字級、多語系、系列原文名欄位與備份提醒
   // =========================================================================
+  function ensureSeriesOriginalTitleField() {
+    const seriesInput = document.getElementById('fSeries');
+    if (!seriesInput || document.getElementById('fSeriesOriginalTitle')) return;
+
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '8px';
+    wrap.innerHTML = `
+      <label for="fSeriesOriginalTitle" style="display:block; font-size:12px; color:var(--sub); margin-bottom:4px;">系列原文名（選填）</label>
+      <input type="text" id="fSeriesOriginalTitle" placeholder="例：葬送のフリーレン、薬屋のひとりごと" />
+    `;
+    seriesInput.insertAdjacentElement('afterend', wrap);
+  }
+
+  function syncFontSizeOptionsLabels() {
+    const fontSelect = document.getElementById('fontSizeSelect');
+    if (!fontSelect) return;
+    Array.from(fontSelect.options).forEach((opt) => {
+      const map = FONT_SIZE_LABELS[opt.value];
+      if (map) {
+        opt.textContent = map[state.lang] || map['zh-Hant'] || opt.value;
+      }
+    });
+    fontSelect.value = state.fontSize;
+  }
+
   function applyAppearance() {
     document.documentElement.lang = state.lang;
     document.body.classList.remove('font-sm', 'font-md', 'font-lg', 'font-xl');
@@ -514,6 +600,7 @@
     const fontPreview = document.getElementById('fontPreviewBox');
     if (fontPreview) fontPreview.textContent = t.fontPreview;
 
+    syncFontSizeOptionsLabels();
     updateSortOptionsLabels();
     renderMediaBar();
     renderTabsBar();
@@ -564,7 +651,7 @@
   }
 
   // =========================================================================
-  // 5. 小恐龍天氣跑道（日/暮/夜/雨/雪 + 跳躍/蹲下 + 定位天氣）
+  // 5. 小恐龍天氣跑道（自然比例小恐龍 + 放慢速度 + 樹木與飛鳥）
   // =========================================================================
   const dinoState = {
     y: 0,
@@ -572,6 +659,7 @@
     ducking: false,
     frame: 0,
     groundOffset: 0,
+    sceneryOffset: 0,
     weatherMode: 'day',
     tempText: '--°',
     cityText: ''
@@ -637,6 +725,96 @@
     );
   }
 
+  function drawSceneryTree(ctx, x, groundY, scale, trunkColor, foliageColor) {
+    const trunkW = Math.max(2, Math.round(3 * scale));
+    const trunkH = Math.max(5, Math.round(7 * scale));
+    const crownR = Math.max(4, Math.round(6 * scale));
+
+    ctx.fillStyle = trunkColor;
+    ctx.fillRect(Math.round(x - trunkW / 2), groundY - trunkH, trunkW, trunkH);
+
+    ctx.fillStyle = foliageColor;
+    ctx.beginPath();
+    ctx.arc(Math.round(x), groundY - trunkH - crownR + 1, crownR, 0, Math.PI * 2);
+    ctx.arc(Math.round(x - crownR * 0.65), groundY - trunkH - crownR * 0.45 + 1, crownR * 0.72, 0, Math.PI * 2);
+    ctx.arc(Math.round(x + crownR * 0.65), groundY - trunkH - crownR * 0.45 + 1, crownR * 0.72, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawFlyingBird(ctx, x, y, wingPhase, birdColor) {
+    const bx = Math.round(x);
+    const by = Math.round(y);
+    const lift = wingPhase % 2 === 0 ? -2 : 1;
+
+    ctx.strokeStyle = birdColor;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(bx - 4, by + lift);
+    ctx.quadraticCurveTo(bx - 2, by - 1, bx, by);
+    ctx.quadraticCurveTo(bx + 2, by - 1, bx + 4, by + lift);
+    ctx.stroke();
+  }
+
+  function drawUprightDino(ctx, dx, groundY, yOffset, frame, ducking, fgColor, bgSkyColor) {
+    const isAirborne = yOffset > 0;
+    const bob = (!isAirborne && !ducking) ? (Math.floor(frame / 10) % 2 === 0 ? 0 : -0.6) : 0;
+    const baseFootY = groundY - yOffset + bob;
+
+    ctx.fillStyle = fgColor;
+
+    if (ducking && !isAirborne) {
+      // 保持立體比例的俯衝／低身姿態，不壓扁成紙片
+      const bodyY = baseFootY - 11;
+      ctx.fillRect(dx + 1, bodyY + 4, 4, 3);       // 尾巴
+      ctx.fillRect(dx + 4, bodyY + 2, 11, 6);      // 軀幹
+      ctx.fillRect(dx + 13, bodyY, 7, 5);        // 頭部
+      ctx.fillRect(dx + 15, bodyY + 5, 4, 2);      // 吻部
+
+      ctx.fillStyle = bgSkyColor;
+      ctx.fillRect(dx + 17, bodyY + 1, 1.5, 1.5);  // 眼睛
+
+      ctx.fillStyle = fgColor;
+      const stepA = Math.floor(frame / 9) % 2 === 0;
+      ctx.fillRect(dx + (stepA ? 6 : 11), bodyY + 8, 2.5, 3);
+      ctx.fillRect(dx + (stepA ? 11 : 6), bodyY + 7, 2.5, 2.5);
+      return;
+    }
+
+    // 直立小恐龍（高瘦立體比例：頭 7x6、頸/軀幹 8x8、尾巴、雙腿）
+    const headY = baseFootY - 19;
+    const bodyY = baseFootY - 12;
+
+    // 尾巴與前肢
+    ctx.fillRect(dx, bodyY + 1, 3, 5);
+    ctx.fillRect(dx + 2, bodyY + 3, 2, 3);
+    ctx.fillRect(dx + 11, bodyY + 4, 2.5, 3);
+
+    // 軀幹與頭部
+    ctx.fillRect(dx + 3, bodyY, 8, 8);
+    ctx.fillRect(dx + 6, headY, 8, 7);
+    ctx.fillRect(dx + 10, headY + 3, 5, 3);
+
+    // 眼睛
+    ctx.fillStyle = bgSkyColor;
+    ctx.fillRect(dx + 11, headY + 1.5, 1.5, 1.5);
+
+    // 雙腿跑步擺動
+    ctx.fillStyle = fgColor;
+    if (isAirborne) {
+      ctx.fillRect(dx + 4, bodyY + 8, 2.5, 4);
+      ctx.fillRect(dx + 8, bodyY + 8, 2.5, 4);
+    } else {
+      const legPhase = Math.floor(frame / 9) % 2;
+      if (legPhase === 0) {
+        ctx.fillRect(dx + 4, bodyY + 8, 2.5, 4);
+        ctx.fillRect(dx + 8, bodyY + 8, 2.5, 2.5);
+      } else {
+        ctx.fillRect(dx + 4, bodyY + 8, 2.5, 2.5);
+        ctx.fillRect(dx + 8, bodyY + 8, 2.5, 4);
+      }
+    }
+  }
+
   function startDinoLoop() {
     const canvas = document.getElementById('dinoCanvas');
     if (!canvas) return;
@@ -651,22 +829,38 @@
       let skyTop = '#e8f5ff';
       let skyBot = '#ffffff';
       let fgColor = '#2f6f5e';
+      let treeTrunk = '#7c583a';
+      let treeFoliage = '#66a182';
+      let birdColor = '#475569';
+
       if (dinoState.weatherMode === 'dusk') {
         skyTop = '#fde68a';
         skyBot = '#fed7aa';
         fgColor = '#7c2d12';
+        treeTrunk = '#5c3a21';
+        treeFoliage = '#c26d4a';
+        birdColor = '#7c2d12';
       } else if (dinoState.weatherMode === 'night') {
         skyTop = '#0f172a';
         skyBot = '#1e293b';
         fgColor = '#86efac';
+        treeTrunk = '#334155';
+        treeFoliage = '#1e4d3b';
+        birdColor = '#cbd5e1';
       } else if (dinoState.weatherMode === 'rain') {
         skyTop = '#cbd5e1';
         skyBot = '#e2e8f0';
         fgColor = '#1e3a8a';
+        treeTrunk = '#475569';
+        treeFoliage = '#4b7968';
+        birdColor = '#334155';
       } else if (dinoState.weatherMode === 'snow') {
         skyTop = '#f1f5f9';
         skyBot = '#ffffff';
         fgColor = '#0369a1';
+        treeTrunk = '#64748b';
+        treeFoliage = '#94a3b8';
+        birdColor = '#475569';
       }
 
       const grad = ctx.createLinearGradient(0, 0, 0, h);
@@ -675,7 +869,33 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      dinoState.groundOffset = (dinoState.groundOffset + 1.6) % 16;
+      // 放慢移動速度，避免衝太快
+      dinoState.groundOffset = (dinoState.groundOffset + 0.75) % 16;
+      dinoState.sceneryOffset = (dinoState.sceneryOffset + 0.35) % 240;
+
+      // 背景樹木（遠景小樹與中景樹木）
+      const treeSpan = 240;
+      for (let base = -treeSpan; base <= w + treeSpan; base += treeSpan) {
+        const tx1 = base - dinoState.sceneryOffset + 58;
+        const tx2 = base - dinoState.sceneryOffset + 132;
+        const tx3 = base - dinoState.sceneryOffset + 204;
+        drawSceneryTree(ctx, tx1, groundY, 0.85, treeTrunk, treeFoliage);
+        drawSceneryTree(ctx, tx2, groundY, 1.05, treeTrunk, treeFoliage);
+        drawSceneryTree(ctx, tx3, groundY, 0.78, treeTrunk, treeFoliage);
+      }
+
+      // 天空飛鳥（緩慢滑翔並輕拍翅膀）
+      dinoState.frame += 1;
+      const wingPhase = Math.floor(dinoState.frame / 14);
+      const bird1X = ((w + 20) - ((dinoState.frame * 0.42) % (w + 40)));
+      const bird1Y = 10 + Math.sin(dinoState.frame * 0.03) * 2.5;
+      drawFlyingBird(ctx, bird1X, bird1Y, wingPhase, birdColor);
+
+      const bird2X = ((w + 60) - ((dinoState.frame * 0.34 + 95) % (w + 90)));
+      const bird2Y = 15 + Math.cos(dinoState.frame * 0.025) * 2;
+      drawFlyingBird(ctx, bird2X, bird2Y, wingPhase + 1, birdColor);
+
+      // 地面與草粒
       ctx.strokeStyle = fgColor;
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -688,56 +908,37 @@
         ctx.fillRect(x, groundY + 1, 4, 1.5);
       }
 
-      dinoState.frame += 1;
+      // 雨雪特效（同步放慢）
       if (dinoState.weatherMode === 'rain') {
         ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
-        for (let i = 0; i < 14; i++) {
-          const rx = ((i * 29 + dinoState.frame * 3) % (w - 10)) + 5;
-          const ry = ((i * 11 + dinoState.frame * 2.5) % (groundY - 4));
+        for (let i = 0; i < 12; i++) {
+          const rx = ((i * 29 + dinoState.frame * 1.4) % (w - 10)) + 5;
+          const ry = ((i * 11 + dinoState.frame * 1.2) % (groundY - 4));
           ctx.beginPath();
           ctx.moveTo(rx, ry);
-          ctx.lineTo(rx - 2, ry + 4);
+          ctx.lineTo(rx - 1.5, ry + 3.5);
           ctx.stroke();
         }
       } else if (dinoState.weatherMode === 'snow') {
         ctx.fillStyle = 'rgba(14, 165, 233, 0.55)';
         for (let i = 0; i < 12; i++) {
-          const sx = ((i * 31 + Math.sin(dinoState.frame * 0.05 + i) * 4) % (w - 10)) + 5;
-          const sy = ((i * 9 + dinoState.frame * 0.9) % (groundY - 3));
+          const sx = ((i * 31 + Math.sin(dinoState.frame * 0.03 + i) * 3) % (w - 10)) + 5;
+          const sy = ((i * 9 + dinoState.frame * 0.45) % (groundY - 3));
           ctx.fillRect(sx, sy, 2.5, 2.5);
         }
       }
 
+      // 跳躍物理
       if (dinoState.y > 0 || dinoState.vy !== 0) {
         dinoState.y += dinoState.vy;
-        dinoState.vy -= 0.42;
+        dinoState.vy -= 0.36;
         if (dinoState.y <= 0) {
           dinoState.y = 0;
           dinoState.vy = 0;
         }
       }
 
-      const dx = 18;
-      const legSwing = Math.floor(dinoState.frame / 7) % 2 === 0;
-      ctx.fillStyle = fgColor;
-
-      if (dinoState.ducking && dinoState.y === 0) {
-        const topY = groundY - 9;
-        ctx.fillRect(dx, topY + 2, 14, 5);
-        ctx.fillRect(dx + 11, topY, 6, 4);
-        ctx.fillRect(dx + (legSwing ? 2 : 8), topY + 7, 3, 2);
-      } else {
-        const baseTop = groundY - 15 - dinoState.y;
-        ctx.fillRect(dx + 8, baseTop, 7, 6);
-        ctx.fillRect(dx + 3, baseTop + 5, 9, 7);
-        ctx.fillRect(dx, baseTop + 6, 3, 4);
-        if (dinoState.y > 0) {
-          ctx.fillRect(dx + 4, baseTop + 12, 2.5, 3);
-          ctx.fillRect(dx + 9, baseTop + 12, 2.5, 3);
-        } else {
-          ctx.fillRect(dx + (legSwing ? 4 : 9), baseTop + 12, 2.5, 3);
-        }
-      }
+      drawUprightDino(ctx, 18, groundY, dinoState.y, dinoState.frame, dinoState.ducking, fgColor, skyBot);
 
       requestAnimationFrame(tick);
     }
@@ -795,10 +996,15 @@
   }
 
   function getSeriesTrackInfo(members) {
-    if (!members || members.length === 0) return { owned: 0, pending: 0, lastProgressItem: null, latestItem: null };
+    if (!members || members.length === 0) {
+      return { owned: 0, pending: 0, lastProgressItem: null, latestItem: null, seriesOriginalTitle: '' };
+    }
     let owned = 0;
     let pending = 0;
+    let seriesOriginalTitle = '';
+
     members.forEach((m) => {
+      if (!seriesOriginalTitle && m.seriesOriginalTitle) seriesOriginalTitle = m.seriesOriginalTitle;
       if (m.status === 'buy' || m.status === 'preorder' || m.status === 'wishlist') pending += 1;
       else owned += 1;
     });
@@ -812,7 +1018,7 @@
     const sortedByUpdate = [...members].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     const latestItem = sortedByUpdate[0] || members[members.length - 1];
 
-    return { owned, pending, lastProgressItem, latestItem };
+    return { owned, pending, lastProgressItem, latestItem, seriesOriginalTitle };
   }
 
   function getProgressSummaryText(item) {
@@ -832,8 +1038,9 @@
     if (['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(tab)) {
       return item.status === tab;
     }
+    const normTab = normalizeCategory(tab);
     const cats = normalizeCategories(item.categories, item.category);
-    return cats.includes(tab);
+    return cats.includes(normTab);
   }
 
   function matchesSearch(item, q) {
@@ -844,10 +1051,12 @@
       item.author,
       item.publisher,
       item.series,
+      item.seriesOriginalTitle,
       item.volume,
       item.isbn,
       item.review,
       ...(item.categories || []),
+      ...(item.categories || []).map((c) => getCategoryDisplayName(c, state.lang)),
       ...(item.perksList || []).map((p) => `${p.name} ${p.source}`)
     ].join(' ').toLowerCase();
     return hay.includes(q.toLowerCase());
@@ -879,6 +1088,7 @@
         entries.push({
           kind: 'series',
           seriesName: item.series,
+          seriesOriginalTitle: info.seriesOriginalTitle || item.seriesOriginalTitle || '',
           mediaType: item.mediaType,
           members,
           matchingMembers,
@@ -960,9 +1170,11 @@
       ...statusTabs.map(([k, lbl]) =>
         `<button type="button" class="tab ${state.tabFilter === k ? 'active' : ''}" data-tab="${escapeHtml(k)}">${escapeHtml(lbl)}</button>`
       ),
-      ...cats.map((c) =>
-        `<button type="button" class="tab ${state.tabFilter === c ? 'active' : ''}" data-tab="${escapeHtml(c)}">${escapeHtml(c)}</button>`
-      )
+      ...cats.map((c) => {
+        const displayName = getCategoryDisplayName(c, state.lang);
+        const active = state.tabFilter === c ? 'active' : '';
+        return `<button type="button" class="tab ${active}" data-tab="${escapeHtml(c)}">${escapeHtml(displayName)}</button>`;
+      })
     ].join('');
 
     bar.innerHTML = html;
@@ -1038,7 +1250,7 @@
             <div class="list-row" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="list-thumb">${isSafeImageSrc(entry.cover) ? `<img src="${escapeHtml(entry.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" />` : '系列'}</div>
               <div class="list-body">
-                <div class="list-title">📚 ${escapeHtml(entry.title)}</div>
+                <div class="list-title">📚 ${escapeHtml(entry.title)}${entry.seriesOriginalTitle ? ` <span style="font-weight:400;color:var(--sub);font-size:12px;">(${escapeHtml(entry.seriesOriginalTitle)})</span>` : ''}</div>
                 <div class="list-sub">${escapeHtml(sumTxt)}${entry.info.lastProgressItem ? ` · ${t.lastWatched}：${escapeHtml(entry.info.lastProgressItem.volume || entry.info.lastProgressItem.title)}` : ''}</div>
               </div>
               <div class="list-right">
@@ -1079,7 +1291,7 @@
                 <span class="page-pill">${escapeHtml(sumTxt)}</span>
               </div>
               <div class="book-title">${escapeHtml(entry.title)}</div>
-              <div class="book-author">${escapeHtml(entry.author || '系列合輯')}</div>
+              <div class="book-author">${escapeHtml(entry.seriesOriginalTitle || entry.author || '系列合輯')}</div>
               <div class="mini-cats">
                 ${trackHint ? `<span class="mini-cat-pill">${escapeHtml(trackHint)}</span>` : '<span class="mini-cat-pill">系列</span>'}
               </div>
@@ -1095,7 +1307,7 @@
         const it = entry.item;
         const progTxt = getProgressSummaryText(it);
         const perkCount = (it.perksList || []).length;
-        const cat1 = (it.categories || [])[0] || '';
+        const cat1 = (it.categories || [])[0] ? getCategoryDisplayName(it.categories[0], state.lang) : '';
         let pct = 0;
         if (it.mediaType === 'book' && it.totalPage > 0) {
           pct = Math.min(100, Math.round(((it.currentPage || 0) / it.totalPage) * 100));
@@ -1214,6 +1426,8 @@
       backBtn.style.display = (state.returnToSeriesAfterDetail && item.series) ? 'inline-block' : 'none';
     }
 
+    const seriesOrig = item.seriesOriginalTitle || getSeriesTrackInfo(getSeriesMembers(item.series, item.mediaType)).seriesOriginalTitle;
+
     const perksHtml = (item.perksList && item.perksList.length > 0)
       ? `
         <div class="detail-section">
@@ -1256,6 +1470,7 @@
 
     const infoCards = [];
     if (item.series) infoCards.push(['系列', item.series]);
+    if (seriesOrig) infoCards.push(['系列原文名', seriesOrig]);
     if (item.volume) infoCards.push(['集數／卷次', item.volume]);
     if (item.publisher) infoCards.push(['出版社／發行', item.publisher]);
     if (item.date) infoCards.push(['完成／日期', item.date]);
@@ -1272,7 +1487,7 @@
       if (item.movieCost > 0) infoCards.push(['花費', `$${item.movieCost}`]);
     }
     if ((item.categories || []).length > 0) {
-      infoCards.push(['分類', item.categories.join('、')]);
+      infoCards.push(['分類', item.categories.map((c) => getCategoryDisplayName(c, state.lang)).join('、')]);
     }
 
     const body = document.getElementById('detailBody');
@@ -1374,7 +1589,8 @@
     const cats = getAllCategories();
     wrap.innerHTML = cats.map((c) => {
       const sel = state.selectedFormCategories.includes(c) ? 'selected' : '';
-      return `<button type="button" class="tag-chip ${sel}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+      const lbl = getCategoryDisplayName(c, state.lang);
+      return `<button type="button" class="tag-chip ${sel}" data-cat="${escapeHtml(c)}">${escapeHtml(lbl)}</button>`;
     }).join('');
 
     wrap.querySelectorAll('.tag-chip').forEach((chip) => {
@@ -1468,6 +1684,7 @@
   }
 
   function openEditModal(existingItem = null, options = {}) {
+    ensureSeriesOriginalTitleField();
     populateSeriesDatalist();
     const isClone = Boolean(options.cloneFrom);
     const source = existingItem || options.cloneFrom || null;
@@ -1497,9 +1714,17 @@
       setCoverPreview(source?.cover || options.draftCover || '');
     }
 
+    const seriesNameVal = source?.series || options.defaultSeries || '';
+    const matchedSeriesOrig = seriesNameVal
+      ? (source?.seriesOriginalTitle || options.defaultSeriesOriginalTitle || getSeriesTrackInfo(getSeriesMembers(seriesNameVal, mediaType)).seriesOriginalTitle || '')
+      : '';
+
     document.getElementById('fAuthor').value = source?.author || '';
     document.getElementById('fPublisher').value = source?.publisher || '';
-    document.getElementById('fSeries').value = source?.series || options.defaultSeries || '';
+    document.getElementById('fSeries').value = seriesNameVal;
+    const seriesOrigInput = document.getElementById('fSeriesOriginalTitle');
+    if (seriesOrigInput) seriesOrigInput.value = matchedSeriesOrig;
+
     document.getElementById('fStatus').value = isClone ? 'buy' : (source?.status || options.defaultStatus || 'done');
     document.getElementById('fDate').value = existingItem?.date || new Date().toISOString().slice(0, 10);
 
@@ -1586,6 +1811,9 @@
     }
 
     const existingId = document.getElementById('editId').value;
+    const seriesVal = sanitizeText(document.getElementById('fSeries').value, 160);
+    const seriesOrigVal = sanitizeText(document.getElementById('fSeriesOriginalTitle')?.value || '', 240);
+
     const cleanPerks = state.editPerksList
       .map((p) => ({
         name: sanitizeText(p.name, 160),
@@ -1601,7 +1829,8 @@
       originalTitle: document.getElementById('fOriginalTitle').value,
       author: document.getElementById('fAuthor').value,
       publisher: document.getElementById('fPublisher').value,
-      series: document.getElementById('fSeries').value,
+      series: seriesVal,
+      seriesOriginalTitle: seriesOrigVal,
       volume: document.getElementById('fVolume').value,
       status: document.getElementById('fStatus').value,
       date: document.getElementById('fDate').value,
@@ -1630,6 +1859,15 @@
     });
 
     await dbPut(record);
+
+    // 若同系列其他成員尚未填寫系列原文名，同步帶入方便一致
+    if (seriesVal && seriesOrigVal) {
+      const sameSeries = allItems.filter((x) => x.series === seriesVal && x.id !== record.id && !x.seriesOriginalTitle);
+      for (const peer of sameSeries) {
+        await dbPut({ ...peer, seriesOriginalTitle: seriesOrigVal });
+      }
+    }
+
     await refreshAllItems();
     renderTabsBar();
     renderShelf();
@@ -1898,6 +2136,7 @@
     const summaryBanner = `
       <div class="sub-panel" style="margin-bottom:12px;">
         <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(t.seriesSummary(info.owned, info.pending))}（共 ${members.length} 筆）</div>
+        ${info.seriesOriginalTitle ? `<div style="font-size:12px; color:var(--sub); margin-bottom:6px;">系列原文名：${escapeHtml(info.seriesOriginalTitle)}</div>` : ''}
         <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
           ${info.lastProgressItem ? `<button type="button" class="edit-trigger-btn" id="jumpLastProgBtn">▶ ${escapeHtml(t.lastWatched)}：${escapeHtml(info.lastProgressItem.volume || info.lastProgressItem.title)}</button>` : ''}
           ${info.latestItem ? `<button type="button" class="edit-trigger-btn subtle" id="jumpLatestBtn">🕒 ${escapeHtml(t.latestItem)}：${escapeHtml(info.latestItem.volume || info.latestItem.title)}</button>` : ''}
@@ -2317,7 +2556,7 @@
 
     const dinoWrap = document.getElementById('dinoLaneWrap');
     dinoWrap?.addEventListener('click', () => {
-      if (dinoState.y === 0) dinoState.vy = 6.2;
+      if (dinoState.y === 0) dinoState.vy = 5.4;
     });
     dinoWrap?.addEventListener('dblclick', () => fetchWeatherByLocation(true));
     document.getElementById('refreshWeatherBtn')?.addEventListener('click', () => fetchWeatherByLocation(true));
@@ -2418,7 +2657,7 @@
       const inp = document.getElementById('newCustomCatInput');
       const val = normalizeCategory(inp.value);
       if (!val) return;
-      if (!state.customCategories.includes(val)) {
+      if (!DEFAULT_CATEGORIES.includes(val) && !state.customCategories.includes(val)) {
         state.customCategories.push(val);
         localStorage.setItem('vault_custom_cats', JSON.stringify(state.customCategories));
       }
@@ -2491,8 +2730,13 @@
     document.getElementById('addToSeriesBtn')?.addEventListener('click', () => {
       if (!state.activeSeriesContext) return;
       const ctx = { ...state.activeSeriesContext };
+      const seriesOrig = getSeriesTrackInfo(getSeriesMembers(ctx.seriesName, ctx.mediaType)).seriesOriginalTitle;
       closeModal('seriesModal');
-      openEditModal(null, { defaultSeries: ctx.seriesName, defaultMediaType: ctx.mediaType });
+      openEditModal(null, {
+        defaultSeries: ctx.seriesName,
+        defaultSeriesOriginalTitle: seriesOrig,
+        defaultMediaType: ctx.mediaType
+      });
     });
 
     document.getElementById('closeDashBtn')?.addEventListener('click', () => closeModal('dashModal'));
@@ -2628,6 +2872,7 @@
   }
 
   async function init() {
+    ensureSeriesOriginalTitleField();
     bindEvents();
     startDinoLoop();
     registerServiceWorker();
