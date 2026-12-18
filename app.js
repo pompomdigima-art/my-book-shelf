@@ -1,4 +1,4 @@
-app_js = r"""(() => {
+(() => {
   'use strict';
 
   // =========================================================================
@@ -403,7 +403,7 @@ app_js = r"""(() => {
     tabFilter: 'all',
     searchQuery: '',
     currentPage: 1,
-    activeSeriesContext: null, // { seriesName, mediaType }
+    activeSeriesContext: null,
     returnToSeriesAfterDetail: false,
     currentDetailId: null,
     editRating: 0,
@@ -572,7 +572,7 @@ app_js = r"""(() => {
     ducking: false,
     frame: 0,
     groundOffset: 0,
-    weatherMode: 'day', // 'day' | 'dusk' | 'night' | 'rain' | 'snow'
+    weatherMode: 'day',
     tempText: '--°',
     cityText: ''
   };
@@ -648,7 +648,6 @@ app_js = r"""(() => {
       const h = canvas.height;
       const groundY = h - 4;
 
-      // 背景依天氣模式切換
       let skyTop = '#e8f5ff';
       let skyBot = '#ffffff';
       let fgColor = '#2f6f5e';
@@ -676,7 +675,6 @@ app_js = r"""(() => {
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
 
-      // 地面與捲動刻度
       dinoState.groundOffset = (dinoState.groundOffset + 1.6) % 16;
       ctx.strokeStyle = fgColor;
       ctx.lineWidth = 1;
@@ -690,7 +688,6 @@ app_js = r"""(() => {
         ctx.fillRect(x, groundY + 1, 4, 1.5);
       }
 
-      // 雨滴或雪花
       dinoState.frame += 1;
       if (dinoState.weatherMode === 'rain') {
         ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
@@ -711,7 +708,6 @@ app_js = r"""(() => {
         }
       }
 
-      // 跳躍物理
       if (dinoState.y > 0 || dinoState.vy !== 0) {
         dinoState.y += dinoState.vy;
         dinoState.vy -= 0.42;
@@ -721,7 +717,6 @@ app_js = r"""(() => {
         }
       }
 
-      // 小恐龍繪製（支援奔跑擺腳、跳躍、蹲下）
       const dx = 18;
       const legSwing = Math.floor(dinoState.frame / 7) % 2 === 0;
       ctx.fillStyle = fgColor;
@@ -733,9 +728,9 @@ app_js = r"""(() => {
         ctx.fillRect(dx + (legSwing ? 2 : 8), topY + 7, 3, 2);
       } else {
         const baseTop = groundY - 15 - dinoState.y;
-        ctx.fillRect(dx + 8, baseTop, 7, 6); // 頭
-        ctx.fillRect(dx + 3, baseTop + 5, 9, 7); // 身
-        ctx.fillRect(dx, baseTop + 6, 3, 4); // 尾
+        ctx.fillRect(dx + 8, baseTop, 7, 6);
+        ctx.fillRect(dx + 3, baseTop + 5, 9, 7);
+        ctx.fillRect(dx, baseTop + 6, 3, 4);
         if (dinoState.y > 0) {
           ctx.fillRect(dx + 4, baseTop + 12, 2.5, 3);
           ctx.fillRect(dx + 9, baseTop + 12, 2.5, 3);
@@ -751,7 +746,7 @@ app_js = r"""(() => {
   }
 
   // =========================================================================
-  // 6. 篩選、排序、分頁與系列追更統計（①）
+  // 6. 篩選、排序、分頁與系列追更統計
   // =========================================================================
   function getMediaLabel(type) {
     const t = getLangDict();
@@ -799,7 +794,7 @@ app_js = r"""(() => {
     });
   }
 
-  function getSeries追更Info(members) {
+  function getSeriesTrackInfo(members) {
     if (!members || members.length === 0) return { owned: 0, pending: 0, lastProgressItem: null, latestItem: null };
     let owned = 0;
     let pending = 0;
@@ -880,7 +875,7 @@ app_js = r"""(() => {
         const matchingMembers = members.filter((m) => matchesTab(m, state.tabFilter));
         if (matchingMembers.length === 0) return;
 
-        const info = getSeries追更Info(members);
+        const info = getSeriesTrackInfo(members);
         entries.push({
           kind: 'series',
           seriesName: item.series,
@@ -1073,7 +1068,7 @@ app_js = r"""(() => {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
           const sumTxt = t.seriesSummary(entry.info.owned, entry.info.pending);
-          const追更Hint = entry.info.lastProgressItem
+          const trackHint = entry.info.lastProgressItem
             ? `${t.lastWatched}：${entry.info.lastProgressItem.volume || entry.info.lastProgressItem.title}`
             : (entry.info.latestItem ? `${t.latestItem}：${entry.info.latestItem.volume || entry.info.latestItem.title}` : '');
           return `
@@ -1086,7 +1081,7 @@ app_js = r"""(() => {
               <div class="book-title">${escapeHtml(entry.title)}</div>
               <div class="book-author">${escapeHtml(entry.author || '系列合輯')}</div>
               <div class="mini-cats">
-                ${追更Hint ? `<span class="mini-cat-pill">${escapeHtml(追更Hint)}</span>` : '<span class="mini-cat-pill">系列</span>'}
+                ${trackHint ? `<span class="mini-cat-pill">${escapeHtml(trackHint)}</span>` : '<span class="mini-cat-pill">系列</span>'}
               </div>
               <div class="book-meta">
                 <span class="stars">${'★'.repeat(entry.rating || 0)}${'☆'.repeat(5 - (entry.rating || 0))}</span>
@@ -1124,7 +1119,7 @@ app_js = r"""(() => {
             </div>
             <div class="book-meta">
               <span class="stars">${'★'.repeat(it.rating || 0)}${'☆'.repeat(5 - (it.rating || 0))}</span>
-              <span class="date-txt">${escapeHtml((it.date || '').slice(5))}</span>
+              <span class="date-txt">${escapeHtml((entry.date || '').slice(5))}</span>
             </div>
             <div class="progress-slot ${showBar ? 'has-bar' : ''}">
               ${showBar ? `<div class="progress-fill" style="width:${pct}%;"></div>` : ''}
@@ -1171,7 +1166,7 @@ app_js = r"""(() => {
   }
 
   // =========================================================================
-  // 8. 詳情 Modal、系列返回、複製建下一筆（④）與特典燈箱（②）
+  // 8. 詳情 Modal、系列返回、複製建下一筆與特典燈箱
   // =========================================================================
   function openModal(id) {
     const m = document.getElementById(id);
@@ -1349,7 +1344,7 @@ app_js = r"""(() => {
   }
 
   // =========================================================================
-  // 9. 新增 / 編輯表單、複製建下一筆（④）與儲存
+  // 9. 新增 / 編輯表單、複製建下一筆與儲存
   // =========================================================================
   function syncMediaFormPanels(mediaType) {
     const isBook = mediaType === 'book';
@@ -1890,13 +1885,13 @@ app_js = r"""(() => {
   }
 
   // =========================================================================
-  // 11. 系列視窗（①）、進度儀表板、特典牆、統計與購書清單（③）、分享卡
+  // 11. 系列視窗、進度儀表板、特典牆、統計與購書清單、分享卡
   // =========================================================================
   function openSeriesModal(seriesName, mediaType) {
     state.activeSeriesContext = { seriesName, mediaType };
     const t = getLangDict();
     const members = getSeriesMembers(seriesName, mediaType);
-    const info = getSeries追更Info(members);
+    const info = getSeriesTrackInfo(members);
 
     document.getElementById('seriesModalTitle').textContent = `📚 ${seriesName}`;
 
@@ -2262,7 +2257,6 @@ app_js = r"""(() => {
       renderShelf();
     });
 
-    // 桌機／手機選單按鈕
     const moreBtn = document.getElementById('moreMenuBtn');
     const morePop = document.getElementById('morePopover');
     moreBtn?.addEventListener('click', (e) => {
@@ -2297,7 +2291,6 @@ app_js = r"""(() => {
     document.getElementById('settingsBtn')?.addEventListener('click', () => openModal('settingsModal'));
     document.getElementById('mSettingsBtn')?.addEventListener('click', () => { morePop?.classList.remove('open'); openModal('settingsModal'); });
 
-    // 排序與檢視切換
     document.getElementById('sortSelect')?.addEventListener('change', (e) => {
       state.sortBy = e.target.value;
       localStorage.setItem('vault_sort_by', state.sortBy);
@@ -2322,7 +2315,6 @@ app_js = r"""(() => {
       });
     });
 
-    // 小恐龍天氣跑道互動
     const dinoWrap = document.getElementById('dinoLaneWrap');
     dinoWrap?.addEventListener('click', () => {
       if (dinoState.y === 0) dinoState.vy = 6.2;
@@ -2330,7 +2322,6 @@ app_js = r"""(() => {
     dinoWrap?.addEventListener('dblclick', () => fetchWeatherByLocation(true));
     document.getElementById('refreshWeatherBtn')?.addEventListener('click', () => fetchWeatherByLocation(true));
 
-    // FAB 按鈕
     document.getElementById('addFab')?.addEventListener('click', () => {
       state.activeSeriesContext = null;
       openEditModal(null);
@@ -2338,7 +2329,6 @@ app_js = r"""(() => {
     document.getElementById('scanFab')?.addEventListener('click', startScannerModal);
     document.getElementById('batchPhotoFab')?.addEventListener('click', () => openModal('batchPhotoModal'));
 
-    // 詳情頁按鈕
     document.getElementById('closeDetailBtn')?.addEventListener('click', () => closeModal('detailModal'));
     document.getElementById('backToSeriesBtn')?.addEventListener('click', () => {
       const item = allItems.find((x) => x.id === state.currentDetailId);
@@ -2360,7 +2350,6 @@ app_js = r"""(() => {
       openEditModal(item);
     });
 
-    // 新增/編輯表單事件
     document.getElementById('closeModalBtn')?.addEventListener('click', () => closeModal('editModal'));
     document.getElementById('fMediaType')?.addEventListener('change', (e) => syncMediaFormPanels(e.target.value));
     document.getElementById('fAcquisition')?.addEventListener('change', (e) => {
@@ -2410,7 +2399,6 @@ app_js = r"""(() => {
       showToast('已套用裁切封面');
     });
 
-    // 多筆特典
     document.getElementById('addPerkRowBtn')?.addEventListener('click', () => {
       state.editPerksList.push({ name: '', source: '', photo: '' });
       renderPerkEditList();
@@ -2426,7 +2414,6 @@ app_js = r"""(() => {
       renderPerkEditList();
     });
 
-    // 自訂分類與星等
     document.getElementById('addCustomCatBtn')?.addEventListener('click', () => {
       const inp = document.getElementById('newCustomCatInput');
       const val = normalizeCategory(inp.value);
@@ -2464,7 +2451,6 @@ app_js = r"""(() => {
       showToast(getLangDict().deletedToast);
     });
 
-    // 條碼掃描與相簿批次建檔
     document.getElementById('closeScannerBtn')?.addEventListener('click', stopScannerModal);
     const scanFileInput = document.getElementById('scanFileInput');
     document.getElementById('scanPhotoFallbackBtn')?.addEventListener('click', () => {
@@ -2498,7 +2484,6 @@ app_js = r"""(() => {
     });
     batchPhotosInput?.addEventListener('change', () => handleBatchPhotoFiles(batchPhotosInput.files));
 
-    // 系列／進度／特典牆／統計／購書清單／分享卡
     document.getElementById('closeSeriesBtn')?.addEventListener('click', () => {
       state.activeSeriesContext = null;
       closeModal('seriesModal');
@@ -2548,7 +2533,6 @@ app_js = r"""(() => {
       }
     });
 
-    // 設定、語系、備份與更新紀錄
     document.getElementById('closeSettingsBtn')?.addEventListener('click', () => closeModal('settingsModal'));
     const langSelect = document.getElementById('langSelect');
     const themeSelect = document.getElementById('themeSelect');
@@ -2610,14 +2594,12 @@ app_js = r"""(() => {
     document.getElementById('openChangelogBtn')?.addEventListener('click', () => openModal('changelogModal'));
     document.getElementById('closeChangelogBtn')?.addEventListener('click', () => closeModal('changelogModal'));
 
-    // 燈箱關閉（點空白處或關閉鈕）
     const lb = document.getElementById('imageLightbox');
     document.getElementById('closeLightboxBtn')?.addEventListener('click', closeLightbox);
     lb?.addEventListener('click', (e) => {
       if (e.target === lb) closeLightbox();
     });
 
-    // 點擊 Modal 背景遮罩關閉
     document.querySelectorAll('.modal').forEach((m) => {
       m.addEventListener('click', (e) => {
         if (e.target === m && m.id !== 'cropModal') {
@@ -2668,9 +2650,3 @@ app_js = r"""(() => {
     init();
   }
 })();
-"""
-
-with open("app.js", "w", encoding="utf-8") as f:
-    f.write(app_js.strip())
-
-print("Wrote app.js successfully, length:", len(app_js))
