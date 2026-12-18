@@ -1739,6 +1739,12 @@
     }
 
     init();
-  </script>
+  <script>
+  const DEFAULT_FEEDBACK_ENDPOINT = "https://archive-feedback-relay.pompomdigima.workers.dev";
+
+  function getFeedbackEndpoint() {
+    const saved = (localStorage.getItem("feedbackEndpoint") || "").trim();
+    return (saved || DEFAULT_FEEDBACK_ENDPOINT).replace(/\/+$/, "");
+  }
 </body>
 </html>
