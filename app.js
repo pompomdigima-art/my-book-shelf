@@ -15,38 +15,57 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   const DB_VERSION = 2;
   const STORE_NAME = 'books';
 
-  const DEFAULT_CATEGORIES = [
-    '文學小說', '漫畫', '輕小說', '推理懸疑', '奇幻科幻', '心理勵志',
-    '商業理財', '歷史傳記', '自然科學', '藝術設計', '生活旅遊', '工具書',
-    '冒險', '耽美 (BL)', '社會寫實', '語言學習', '日文檢定', '恐怖驚悚',
-    '哲學', '神怪靈異', '畫冊', '電影', '動漫', '影集', '其他'
+   // [v3.0.0] 誠品風格書籍預設分類（獨立拆分「漫畫」與「輕小說」）
+  const DEFAULT_BOOK_CATEGORIES = [
+    '文學小說', '商業理財', '心理勵志', '人文史地', '社會科學', '藝術設計',
+    '自然科普', '生活風格', '健康養生', '語言學習/工具書', '漫畫', '輕小說', '童書/青少年圖書'
   ];
 
+  // [v3.0.0] Netflix 風格影視預設分類（適用於電影 / 動漫 / 影集）
+  const DEFAULT_MEDIA_CATEGORIES = [
+    '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '犯罪戲劇',
+    '恐怖驚悚', '動漫/動畫', '紀錄片/真實故事', '節目/實境秀', '兒童家族', 'LGBTQ+/BL'
+  ];
+
+  // 綜合全預設分類（供備用與全部檢視）
+  const DEFAULT_CATEGORIES = [
+    ...DEFAULT_BOOK_CATEGORIES,
+    ...DEFAULT_MEDIA_CATEGORIES,
+    '其他'
+  ];
+
+  // [v3.0.0] 四語系完整分類字典（繁中 / 英 / 日 / 德）
   const CATEGORY_TRANSLATIONS = {
+    // 誠品書籍類別
     '文學小說': { 'zh-Hant': '文學小說', en: 'Fiction & Literature', ja: '文芸・小説', de: 'Belletristik' },
+    '商業理財': { 'zh-Hant': '商業理財', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
+    '心理勵志': { 'zh-Hant': '心理勵志', en: 'Psychology & Growth', ja: '心理・自己啓発', de: 'Psychologie & Wachstum' },
+    '人文史地': { 'zh-Hant': '人文史地', en: 'History & Humanities', ja: '人文・歴史', de: 'Geisteswissenschaften & Geschichte' },
+    '社會科學': { 'zh-Hant': '社會科學', en: 'Social Sciences', ja: '社会科学', de: 'Sozialwissenschaften' },
+    '藝術設計': { 'zh-Hant': '藝術設計', en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
+    '自然科普': { 'zh-Hant': '自然科普', en: 'Science & Nature', ja: '自然科学', de: 'Naturwissenschaften' },
+    '生活風格': { 'zh-Hant': '生活風格', en: 'Lifestyle & Travel', ja: 'ライフスタイル', de: 'Lifestyle & Reisen' },
+    '健康養生': { 'zh-Hant': '健康養生', en: 'Health & Wellness', ja: '健康・養生', de: 'Gesundheit & Wellness' },
+    '語言學習/工具書': { 'zh-Hant': '語言學習/工具書', en: 'Languages & Reference', ja: '語学・辞書', de: 'Sprachen & Nachschlagewerke' },
     '漫畫': { 'zh-Hant': '漫畫', en: 'Manga & Comics', ja: 'マンガ', de: 'Manga & Comics' },
     '輕小說': { 'zh-Hant': '輕小說', en: 'Light Novels', ja: 'ライトノベル', de: 'Light Novels' },
-    '推理懸疑': { 'zh-Hant': '推理懸疑', en: 'Mystery & Thriller', ja: 'ミステリー・サスペンス', de: 'Krimi & Thriller' },
-    '奇幻科幻': { 'zh-Hant': '奇幻科幻', en: 'Sci-Fi & Fantasy', ja: 'SF・ファンタジー', de: 'Sci-Fi & Fantasy' },
-    '心理勵志': { 'zh-Hant': '心理勵志', en: 'Psychology & Growth', ja: '心理・自己啓発', de: 'Psychologie & Wachstum' },
-    '商業理財': { 'zh-Hant': '商業理財', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
-    '歷史傳記': { 'zh-Hant': '歷史傳記', en: 'History & Biography', ja: '歴史・伝記', de: 'Geschichte & Biografie' },
-    '自然科學': { 'zh-Hant': '自然科學', en: 'Science & Nature', ja: '自然科学', de: 'Naturwissenschaften' },
-    '藝術設計': { 'zh-Hant': '藝術設計', en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
-    '生活旅遊': { 'zh-Hant': '生活旅遊', en: 'Lifestyle & Travel', ja: 'ライフスタイル・旅行', de: 'Alltag & Reisen' },
-    '工具書': { 'zh-Hant': '工具書', en: 'Reference', ja: '実用・辞典', de: 'Nachschlagewerke' },
-    '冒險': { 'zh-Hant': '冒險', en: 'Adventure', ja: 'アドベンチャー', de: 'Abenteuer' },
-    '耽美 (BL)': { 'zh-Hant': '耽美 (BL)', en: 'Boys Love (BL)', ja: 'BL', de: 'Boys Love (BL)' },
-    '社會寫實': { 'zh-Hant': '社會寫實', en: 'Social Realism', ja: '社会派・ヒューマン', de: 'Gesellschaft & Realismus' },
-    '語言學習': { 'zh-Hant': '語言學習', en: 'Language Learning', ja: '語学学習', de: 'Sprachen lernen' },
-    '日文檢定': { 'zh-Hant': '日文檢定', en: 'JLPT Prep', ja: '日本語能力試験', de: 'JLPT-Vorbereitung' },
+    '童書/青少年圖書': { 'zh-Hant': '童書/青少年圖書', en: 'Children & YA', ja: '児童書・ヤングアダルト', de: 'Kinder & Jugendbücher' },
+
+    // Netflix 影視類別
+    '動作冒險': { 'zh-Hant': '動作冒險', en: 'Action & Adventure', ja: 'アクション・アドベンチャー', de: 'Action & Abenteuer' },
+    '科幻奇幻': { 'zh-Hant': '科幻奇幻', en: 'Sci-Fi & Fantasy', ja: 'SF・ファンタジー', de: 'Sci-Fi & Fantasy' },
+    '懸疑驚悚': { 'zh-Hant': '懸疑驚悚', en: 'Mystery & Thriller', ja: 'ミステリー・サスペンス', de: 'Krimi & Thriller' },
+    '浪漫愛情': { 'zh-Hant': '浪漫愛情', en: 'Romance', ja: 'ロマンス・ラブロマンス', de: 'Romantik & Liebe' },
+    '喜劇': { 'zh-Hant': '喜劇', en: 'Comedy', ja: 'コメディ', de: 'Komödie' },
+    '犯罪戲劇': { 'zh-Hant': '犯罪戲劇', en: 'Crime & Drama', ja: '犯罪・ヒューマンドラマ', de: 'Krimi & Drama' },
     '恐怖驚悚': { 'zh-Hant': '恐怖驚悚', en: 'Horror', ja: 'ホラー', de: 'Horror' },
-    '哲學': { 'zh-Hant': '哲學', en: 'Philosophy', ja: '哲学', de: 'Philosophie' },
-    '神怪靈異': { 'zh-Hant': '神怪靈異', en: 'Supernatural & Folklore', ja: '怪異・オカルト', de: 'Übernatürliches & Folklore' },
-    '畫冊': { 'zh-Hant': '畫冊', en: 'Artbooks', ja: '画集・イラスト集', de: 'Artbooks' },
-    '電影': { 'zh-Hant': '電影', en: 'Movies', ja: '映画', de: 'Filme' },
-    '動漫': { 'zh-Hant': '動漫', en: 'Anime', ja: 'アニメ', de: 'Anime' },
-    '影集': { 'zh-Hant': '影集', en: 'TV Series', ja: 'ドラマ・シリーズ', de: 'Serien' },
+    '動漫/動畫': { 'zh-Hant': '動漫/動畫', en: 'Anime & Animation', ja: 'アニメ・アニメリスト', de: 'Anime & Animation' },
+    '紀錄片/真實故事': { 'zh-Hant': '紀錄片/真實故事', en: 'Documentaries & True Stories', ja: 'ドキュメンタリー', de: 'Dokus & Wahren Geschichten' },
+    '節目/實境秀': { 'zh-Hant': '節目/實境秀', en: 'Variety & Reality TV', ja: 'バラエティ・リアリティ', de: 'Show & Reality' },
+    '兒童家族': { 'zh-Hant': '兒童家族', en: 'Kids & Family', ja: 'キッズ・ファミリー', de: 'Kinder & Familie' },
+    'LGBTQ+/BL': { 'zh-Hant': 'LGBTQ+/BL', en: 'LGBTQ+ & BL', ja: 'LGBTQ+・BL', de: 'LGBTQ+ & BL' },
+
+    // 通用與其他
     '其他': { 'zh-Hant': '其他', en: 'Other', ja: 'その他', de: 'Sonstiges' }
   };
 
@@ -791,17 +810,29 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return t.statusDone;
   }
 
-  function getAllCategories() {
-    const set = new Set(DEFAULT_CATEGORIES.map(normalizeCategory));
+  // [v3.0.0] 根據當前媒體類型（書籍 vs 影視）動態回傳適合且現有資料庫存在的分類
+  function getAllCategories(targetMedia = state.mediaFilter) {
+    let baseList = DEFAULT_CATEGORIES;
+    if (targetMedia === 'book') {
+      baseList = DEFAULT_BOOK_CATEGORIES;
+    } else if (targetMedia === 'movie' || targetMedia === 'anime' || targetMedia === 'series') {
+      baseList = DEFAULT_MEDIA_CATEGORIES;
+    }
+
+    const set = new Set(baseList.map(normalizeCategory));
     (state.customCategories || []).forEach((c) => {
       const n = normalizeCategory(c);
       if (n) set.add(n);
     });
+
+    // 併入符合當前媒體類型的已收藏作品分類
     allItems.forEach((item) => {
-      (item.categories || []).forEach((c) => {
-        const n = normalizeCategory(c);
-        if (n) set.add(n);
-      });
+      if (targetMedia === 'all' || item.mediaType === targetMedia) {
+        (item.categories || []).forEach((c) => {
+          const n = normalizeCategory(c);
+          if (n) set.add(n);
+        });
+      }
     });
     return Array.from(set);
   }
@@ -1030,6 +1061,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const bar = document.getElementById('tabsBar');
     if (!bar) return;
     const t = getLangDict();
+    
+    // [v3.0.0] 保存點擊前的橫向捲動位置，防止重繪後自動彈回最左邊
+    const prevScrollLeft = bar.scrollLeft;
+
     const statusTabs = [
       ['all', t.allTab],
       ['reading', t.statusReading],
@@ -1038,7 +1073,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ['wishlist', t.statusWishlist],
       ['done', t.statusDone]
     ];
-    const cats = getAllCategories();
+    // 依據當前媒體類型取得誠品/Netflix 動態分類
+    const cats = getAllCategories(state.mediaFilter);
 
     const html = [
       ...statusTabs.map(([k, lbl]) =>
@@ -1052,6 +1088,20 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     ].join('');
 
     bar.innerHTML = html;
+    // 還原原本的捲動軸位置
+    bar.scrollLeft = prevScrollLeft;
+
+    // [v3.0.0] 加入電腦版滑鼠滾輪轉動自動轉換為橫向滑動
+    if (!bar.dataset.wheelBound) {
+      bar.dataset.wheelBound = 'true';
+      bar.addEventListener('wheel', (e) => {
+        if (e.deltaY !== 0) {
+          e.preventDefault();
+          bar.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+    }
+
     bar.querySelectorAll('.tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.tabFilter = btn.dataset.tab;
@@ -1610,6 +1660,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     if (lblPublisher) {
       lblPublisher.textContent = isBook ? '出版社' : (mediaType === 'movie' ? '發行商' : '製作公司／平台');
     }
+
+    // [v3.0.0] 當編輯表單的媒體類型改變時，同步重繪表單內的分類選單（誠品 vs Netflix）
+    renderFormTagSelector();
   }
 
   //  狀態為「已完成(done)」時隱藏閱讀／追更進度面板，避免已完成還顯示進度框
@@ -1630,7 +1683,10 @@ function syncCompletionProgressPanels() {
   function renderFormTagSelector() {
     const wrap = document.getElementById('tagSelector');
     if (!wrap) return;
-    const cats = getAllCategories();
+    // [v3.0.0] 取得目前編輯表單中選擇的媒體類型（預設為書籍）
+    const currentMediaType = document.getElementById('fMediaType')?.value || state.mediaFilter || 'book';
+    const cats = getAllCategories(currentMediaType);
+
     wrap.innerHTML = cats.map((c) => {
       const sel = state.selectedFormCategories.includes(c) ? 'selected' : '';
       const lbl = getCategoryDisplayName(c, state.lang);
