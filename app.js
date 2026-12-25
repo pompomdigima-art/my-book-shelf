@@ -2027,116 +2027,150 @@ function syncCompletionProgressPanels() {
     img.src = state.cropSourceData;
   }
 
-  async function lookupIsbn(rawIsbn) {
-    const clean = (rawIsbn || '').replace(/[^0-9Xx]/g, '');
-    const statusEl = document.getElementById('isbnLookupStatus');
-    if (!clean) {
-      if (statusEl) statusEl.textContent = '請先輸入或掃描 ISBN';
-      return;
+  // [v2.9.5] 清洗並驗證 ISBN（支援去除空白/連字號與 ISBN-10/13 檢核碼）
+function normalizeIsbnCode(rawIsbn) {
+  const clean = String(rawIsbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  if (clean.length === 13 && (clean.startsWith('978') || clean.startsWith('979'))) {
+    let sum = 0;
+    for (let i = 0; i < 12; i++) {
+      sum += Number(clean[i]) * (i % 2 === 0 ? 1 : 3);
     }
-    if (statusEl) statusEl.textContent = '查詢 Google Books 資料中...';
+    const check = (10 - (sum % 10)) % 10;
+    return check === Number(clean[12]) ? clean : '';
+  }
+  if (clean.length === 10) {
+    let sum = 0;
+    for (let i = 0; i < 9; i++) sum += Number(clean[i]) * (10 - i);
+    const last = clean[9] === 'X' ? 10 : Number(clean[9]);
+    return (sum + last) % 11 === 0 ? clean : '';
+  }
+  return '';
+}
 
-    try {
-      const controller = new AbortController();
-      const tid = setTimeout(() => controller.abort(), 7000);
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(clean)}`, { signal: controller.signal });
-      clearTimeout(tid);
-      if (!res.ok) throw new Error('Network error');
-      const data = await res.json();
-      const info = data?.items?.[0]?.volumeInfo;
-      if (!info) {
-        if (statusEl) statusEl.textContent = '查無此 ISBN 紀錄，可手動填寫';
-        return;
-      }
+// [v2.9.5] ISBN 查書：防呆清洗、逾時分類提示與候選封面回填
+async function lookupIsbn(rawIsbn) {
+  const rawClean = String(rawIsbn || '').replace(/[^0-9Xx]/g, '').toUpperCase();
+  const validIsbn = normalizeIsbnCode(rawClean);
+  const statusEl = document.getElementById('isbnLookupStatus');
+  const isbnInp = document.getElementById('fIsbn');
 
-      const titleInput = document.getElementById('fTitle');
-      const authorInput = document.getElementById('fAuthor');
-      const pubInput = document.getElementById('fPublisher');
-
-      if (titleInput && !titleInput.value.trim()) {
-        titleInput.value = info.subtitle ? `${info.title}：${info.subtitle}` : (info.title || '');
-      }
-      if (authorInput && !authorInput.value.trim() && Array.isArray(info.authors)) {
-        authorInput.value = info.authors.join('、');
-      }
-      if (pubInput && !pubInput.value.trim() && info.publisher) {
-        pubInput.value = info.publisher;
-      }
-
-      const candidates = [];
-      if (info.imageLinks?.thumbnail) candidates.push(info.imageLinks.thumbnail.replace(/^http:\/\//i, 'https://'));
-      if (info.imageLinks?.smallThumbnail) candidates.push(info.imageLinks.smallThumbnail.replace(/^http:\/\//i, 'https://'));
-
-      const candRow = document.getElementById('coverCandidatesRow');
-      const candStrip = document.getElementById('coverCandidates');
-      if (candidates.length > 0 && candRow && candStrip) {
-        candRow.style.display = 'block';
-        candStrip.innerHTML = candidates.map((u) => `<div class="candidate-item"><img src="${escapeHtml(u)}" alt="候選封面" /></div>`).join('');
-        candStrip.querySelectorAll('.candidate-item img').forEach((imgEl) => {
-          imgEl.addEventListener('click', async () => {
-            try {
-              const r = await fetch(imgEl.src);
-              const blob = await r.blob();
-              const reader = new FileReader();
-              reader.onload = async () => {
-                const comp = await compressImageDataUrl(String(reader.result || ''), MAX_IMAGE_PX, 0.82);
-                setCoverPreview(comp);
-                showToast('已套用候選封面');
-              };
-              reader.readAsDataURL(blob);
-            } catch {
-              setCoverPreview(imgEl.src);
-            }
-          });
-        });
-      }
-
-      if (statusEl) statusEl.textContent = '已帶入書訊！';
-      checkDuplicateHint();
-    } catch {
-      if (statusEl) statusEl.textContent = '查書連線逾時或失敗，請稍後再試';
-    }
+  if (!rawClean) {
+    if (statusEl) statusEl.textContent = '請先輸入或掃描 ISBN（支援 10 或 13 碼）';
+    return;
+  }
+  if (isbnInp) isbnInp.value = rawClean;
+  if (!validIsbn) {
+    if (statusEl) statusEl.textContent = 'ISBN 檢核碼看起來有誤，仍可手動儲存或重新確認';
+  } else if (statusEl) {
+    statusEl.textContent = `查詢 Google Books 中（${validIsbn}）...`;
   }
 
+  const queryCode = validIsbn || rawClean;
+  try {
+    const controller = new AbortController();
+    const tid = setTimeout(() => controller.abort(), 7500);
+    const res = await fetch(
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(queryCode)}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(tid);
+    if (!res.ok) throw new Error(`HTTP_${res.status}`);
+    const data = await res.json();
+    const info = data?.items?.[0]?.volumeInfo;
+    if (!info) {
+      if (statusEl) statusEl.textContent = '查無此 ISBN 書訊，可手動填寫或改用相簿建檔';
+      return;
+    }
+
+    const titleInput = document.getElementById('fTitle');
+    const authorInput = document.getElementById('fAuthor');
+    const pubInput = document.getElementById('fPublisher');
+
+    if (titleInput && !titleInput.value.trim()) {
+      titleInput.value = info.subtitle ? `${info.title}：${info.subtitle}` : (info.title || '');
+    }
+    if (authorInput && !authorInput.value.trim() && Array.isArray(info.authors)) {
+      authorInput.value = info.authors.join('、');
+    }
+    if (pubInput && !pubInput.value.trim() && info.publisher) {
+      pubInput.value = info.publisher;
+    }
+
+    const candidates = [];
+    if (info.imageLinks?.thumbnail) candidates.push(info.imageLinks.thumbnail.replace(/^http:\/\//i, 'https://'));
+    if (info.imageLinks?.smallThumbnail) candidates.push(info.imageLinks.smallThumbnail.replace(/^http:\/\//i, 'https://'));
+
+    const candRow = document.getElementById('coverCandidatesRow');
+    const candStrip = document.getElementById('coverCandidates');
+    if (candidates.length > 0 && candRow && candStrip) {
+      candRow.style.display = 'block';
+      candStrip.innerHTML = candidates.map((u) => `<div class="candidate-item"><img src="${escapeHtml(u)}" alt="候選封面" /></div>`).join('');
+      candStrip.querySelectorAll('.candidate-item img').forEach((imgEl) => {
+        imgEl.addEventListener('click', async () => {
+          try {
+            const r = await fetch(imgEl.src);
+            const blob = await r.blob();
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const comp = await compressImageDataUrl(String(reader.result || ''), MAX_IMAGE_PX, 0.82);
+              setCoverPreview(comp);
+              showToast('已套用候選封面');
+            };
+            reader.readAsDataURL(blob);
+          } catch {
+            setCoverPreview(imgEl.src);
+          }
+        });
+      });
+    }
+
+    if (statusEl) statusEl.textContent = '已帶入書訊！';
+    checkDuplicateHint();
+  } catch (err) {
+    const msg = err?.name === 'AbortError'
+      ? '查書連線逾時，請稍後再試或手動填寫'
+      : '查書服務暫時無法連線，請稍後再試或手動填寫';
+    if (statusEl) statusEl.textContent = msg;
+  }
+}
+  
   let codeReader = null;
   let scannerStream = null;
 
-  async function startScannerModal() {
-    openModal('scannerModal');
-    const statusEl = document.getElementById('scannerStatus');
-    const videoEl = document.getElementById('scannerVideo');
-    if (statusEl) statusEl.textContent = '啟動相機中...';
+  // [v2.9.5] 手機網站掃碼：優先後置鏡頭、EAN-13/UPC-A 解碼提示與切背景自動釋放
+let scannerLocked = false;
 
-    if (!window.ZXing || !navigator.mediaDevices?.getUserMedia) {
-      if (statusEl) statusEl.textContent = '此環境不支援即時相機，請改用「從相簿選條碼圖」。';
-      return;
+function releaseScannerMediaOnly() {
+  scannerLocked = false;
+  try {
+    if (codeReader) {
+      codeReader.reset();
+      codeReader = null;
     }
-
-    try {
-      codeReader = new ZXing.BrowserMultiFormatReader();
-      scannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-      videoEl.srcObject = scannerStream;
-      await videoEl.play();
-      if (statusEl) statusEl.textContent = '請將 ISBN 條碼對準框線內...';
-
-      codeReader.decodeFromVideoDevice(null, videoEl, (result) => {
-        if (result && result.getText) {
-          const text = result.getText().trim();
-          stopScannerModal();
-          openEditModal(null, { defaultMediaType: 'book' });
-          const isbnInp = document.getElementById('fIsbn');
-          if (isbnInp) isbnInp.value = text;
-          lookupIsbn(text);
-        }
-      });
-    } catch {
-      if (statusEl) statusEl.textContent = '無法開啟相機，請檢查權限或改用相簿選圖。';
+  } catch {}
+  try {
+    if (scannerStream) {
+      scannerStream.getTracks().forEach((tr) => tr.stop());
+      scannerStream = null;
     }
+  } catch {}
+  const videoEl = document.getElementById('scannerVideo');
+  if (videoEl) {
+    videoEl.pause?.();
+    videoEl.srcObject = null;
   }
+}
 
-  function stopScannerModal() {
+  // [v2.9.5] 手機網站掃碼：優先後置鏡頭、EAN-13/UPC-A 解碼提示與切背景自動釋放
+  let scannerLocked = false;
+
+  function releaseScannerMediaOnly() {
+    scannerLocked = false;
     try {
-      if (codeReader) { codeReader.reset(); codeReader = null; }
+      if (codeReader) {
+        codeReader.reset();
+        codeReader = null;
+      }
     } catch {}
     try {
       if (scannerStream) {
@@ -2144,8 +2178,84 @@ function syncCompletionProgressPanels() {
         scannerStream = null;
       }
     } catch {}
-    closeModal('scannerModal');
+    const videoEl = document.getElementById('scannerVideo');
+    if (videoEl) {
+      videoEl.pause?.();
+      videoEl.srcObject = null;
+    }
   }
+
+  async function startScannerModal() {
+    releaseScannerMediaOnly();
+    openModal('scannerModal');
+
+    const statusEl = document.getElementById('scannerStatus');
+    const videoEl = document.getElementById('scannerVideo');
+    if (statusEl) statusEl.textContent = '正在啟動後置相機...';
+
+    if (!window.ZXing || !navigator.mediaDevices?.getUserMedia) {
+      if (statusEl) {
+        statusEl.textContent = '此瀏覽器不支援即時相機（請確認為 HTTPS），可改用「從相簿選條碼圖」或手動輸入。';
+      }
+      return;
+    }
+
+    try {
+      const hints = new Map();
+      if (ZXing.DecodeHintType && ZXing.BarcodeFormat) {
+        hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+          ZXing.BarcodeFormat.EAN_13,
+          ZXing.BarcodeFormat.UPC_A,
+          ZXing.BarcodeFormat.EAN_8
+        ]);
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+      }
+
+      codeReader = new ZXing.BrowserMultiFormatReader(hints);
+      scannerStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: 'environment' },
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        }
+      });
+
+      if (!videoEl) return;
+      videoEl.srcObject = scannerStream;
+      await videoEl.play();
+      if (statusEl) statusEl.textContent = '請將書背 ISBN 條碼對準框線（若反光可改用相簿選圖）...';
+
+      codeReader.decodeFromStream(scannerStream, videoEl, (result) => {
+        if (scannerLocked || !result?.getText) return;
+        const text = result.getText().trim();
+        if (!text) return;
+        scannerLocked = true;
+        stopScannerModal();
+        openEditModal(null, { defaultMediaType: 'book' });
+        const isbnInp = document.getElementById('fIsbn');
+        if (isbnInp) isbnInp.value = text;
+        lookupIsbn(text);
+      });
+    } catch (err) {
+      releaseScannerMediaOnly();
+      const name = err?.name || '';
+      let msg = '無法開啟相機，請改用「從相簿選條碼圖」或手動輸入。';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        msg = '未取得相機權限，請到手機瀏覽器設定允許相機，或改用相簿選圖。';
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        msg = '找不到可用鏡頭，請改用「從相簿選條碼圖」或手動輸入。';
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        msg = '相機正被其他 App 占用，請關閉其他相機程式後重試或改用相簿。';
+      }
+      if (statusEl) statusEl.textContent = msg;
+    }
+  }
+
+  function stopScannerModal() {
+      releaseScannerMediaOnly();
+      closeModal('scannerModal');
+    }
 
   async function handleBatchPhotoFiles(files) {
     const statusEl = document.getElementById('batchPhotoStatus');
@@ -3005,7 +3115,14 @@ function syncCompletionProgressPanels() {
       }
     });
   }
-
+  
+  // [v2.9.5] 手機切到背景或隱藏分頁時自動釋放相機串流
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && document.getElementById('scannerModal')?.classList.contains('open')) {
+      stopScannerModal();
+    }
+  });
+  
   function registerServiceWorker() {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
