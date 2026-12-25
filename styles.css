@@ -254,11 +254,12 @@ header {
   font-weight: 600;
 }
 
+/* [跑道比例] 適度拉高桌機跑道並保留裁切防呆，避免 30px 壓扁恐龍與帽子 */
 .dino-lane-wrap {
   display: none;
   flex: 1;
-  min-width: 140px;
-  height: 30px;
+  min-width: 160px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--border);
   overflow: hidden;
