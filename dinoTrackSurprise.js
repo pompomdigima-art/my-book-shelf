@@ -183,6 +183,16 @@
     }
 
     update(dt) {
+      // [v3.1.4] 更新浮動文字位置與淡出
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.y += ft.vy * dt;
+        ft.alpha -= dt * 1.25;
+        if (ft.alpha <= 0) {
+          this.floatingTexts.splice(i, 1);
+        }
+      }
+
       this.gaitTimer -= dt;
       if (this.gaitTimer <= 0) {
         this.gait = this.gait === 'walk' ? 'jog' : 'walk';
