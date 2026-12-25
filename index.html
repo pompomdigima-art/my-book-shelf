@@ -177,7 +177,18 @@
             <input type="text" id="fVolume" placeholder="例：第 1 集、第 2 季、劇場版" />
           </div>
         </div>
-
+        
+        <!-- 集數類型：供系列合輯挑選代表集（正篇優先，避免外傳/再版誤算） -->
+        <div class="form-row">
+          <label for="fEditionType">集數類型（系列代表集判定）</label>
+          <select id="fEditionType">
+            <option value="main">正篇（預設）</option>
+            <option value="reissue">再版（新裝／完全／文庫版）</option>
+            <option value="side">外傳／番外</option>
+            <option value="special">特別篇／OAD／特典冊</option>
+          </select>
+        </div>
+        
         <div class="grid-2">
           <div class="form-row">
             <label for="fStatus">狀態</label>
