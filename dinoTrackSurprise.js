@@ -290,15 +290,20 @@
     _drawDino(ctx, x, y, { color, outfit, happy, stridePhase, scale = 0.72 }) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(scale, scale);
+      // 瘦瘦的修長比例：X 稍微收斂、Y 稍微拉長
+      const scaleX = scale * 0.82;
+      const scaleY = scale * 1.08;
+      ctx.scale(scaleX, scaleY);
 
+      // 身體（較窄、較修長）
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.ellipse(-6, -22, 18, 13, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(-5, -22, 14.5, 13.5, -0.18, 0, Math.PI * 2);
       ctx.fill();
 
+      // 頭部（略窄一點，避免大頭娃娃感）
       ctx.beginPath();
-      ctx.roundRect(4, -40, 20, 16, 7);
+      ctx.roundRect(5, -41, 17, 16, 7);
       ctx.fill();
 
       const legSwing = Math.sin(stridePhase) * 5;
@@ -357,6 +362,7 @@
 
       ctx.save();
       ctx.translate(x, y);
+      ctx.scale(0.84, 1.06);
 
       const bodyColor = kind === 'cat' ? '#F2A65A' : '#C89D7C';
       ctx.fillStyle = bodyColor;
