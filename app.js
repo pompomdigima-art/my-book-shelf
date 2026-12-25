@@ -1212,7 +1212,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     // 依據當前媒體類型取得誠品/Netflix 動態分類
     const cats = getAllCategories(state.mediaFilter);
 
-    const html = [
+    let html = [
       ...statusTabs.map(([k, lbl]) =>
         `<button type="button" class="tab ${state.tabFilter === k ? 'active' : ''}" data-tab="${escapeHtml(k)}">${escapeHtml(lbl)}</button>`
       ),
