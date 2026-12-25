@@ -520,6 +520,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     lightboxItems: [],
     lightboxIndex: -1,
     perksWallOnlyFav: false
+
+    // [v3.0.0] 批量整理模式狀態
+    isBatchMode: false,
+    batchSelectedIds: new Set()
   };
 
   function getLangDict() {
