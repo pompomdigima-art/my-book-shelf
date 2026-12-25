@@ -58,6 +58,32 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     '日劇': { 'zh-Hant': '日劇', en: 'J-Drama', ja: '日本ドラマ', de: 'J-Drama' },
     '美劇/歐美': { 'zh-Hant': '美劇/歐美', en: 'US/Western Series', ja: '海外・米ドラマ', de: 'US/Westliche Serien' },
     '陸劇': { 'zh-Hant': '陸劇', en: 'C-Drama', ja: '中国ドラマ', de: 'C-Drama' },
+
+    // [v3.1.2] 漫畫與次級題材標籤四語系字典
+    '連載中': { 'zh-Hant': '連載中', en: 'Ongoing', ja: '連載中', de: 'Laufend' },
+    '已完結': { 'zh-Hant': '已完結', en: 'Completed', ja: '完結', de: 'Abgeschlossen' },
+    '清水': { 'zh-Hant': '清水', en: 'SFW / Non-explicit', ja: '全年齢', de: 'Jugendfrei' },
+    '澀澀': { 'zh-Hant': '澀澀', en: 'NSFW / 18+', ja: 'R18', de: 'Erwachsene (18+)' },
+    '校園': { 'zh-Hant': '校園', en: 'School / Campus', ja: '学園', de: 'Schule' },
+    '職場': { 'zh-Hant': '職場', en: 'Workplace', ja: 'オフィス', de: 'Arbeitsplatz' },
+    '年齡差': { 'zh-Hant': '年齡差', en: 'Age Gap', ja: '年の差', de: 'Altersunterschied' },
+    '演藝圈': { 'zh-Hant': '演藝圈', en: 'Showbiz', ja: '芸能界', de: 'Showgeschäft' },
+    '穿越/異世界': { 'zh-Hant': '穿越/異世界', en: 'Isekai', ja: '異世界・転生', de: 'Isekai' },
+    '竹馬/青梅': { 'zh-Hant': '竹馬/青梅', en: 'Childhood Friends', ja: '幼馴染', de: 'Jugendfreunde' },
+    '先婚後愛': { 'zh-Hant': '先婚後愛', en: 'Contract Marriage', ja: '契約結婚', de: 'Vertragsehe' },
+    '巨屌': { 'zh-Hant': '巨屌', en: 'Big Penis', ja: '巨根', de: 'Großes Glied' },
+    'ABO': { 'zh-Hant': 'ABO', en: 'ABO Verse', ja: 'オメガバース', de: 'Omegaverse' },
+    'NTR': { 'zh-Hant': 'NTR', en: 'NTR', ja: '寝取られ', de: 'NTR' },
+    '巨乳': { 'zh-Hant': '巨乳', en: 'Busty', ja: '巨乳', de: 'Große Oberweite' },
+    '肌肉': { 'zh-Hant': '肌肉', en: 'Muscular', ja: '筋肉', de: 'Muskulös' },
+    '同人': { 'zh-Hant': '同人', en: 'Doujinshi', ja: '同人', de: 'Doujinshi' },
+    '年下攻': { 'zh-Hant': '年下攻', en: 'Younger Top', ja: '年下攻め', de: 'Jüngerer Seme' },
+    '忠犬攻': { 'zh-Hant': '忠犬攻', en: 'Devoted Top', ja: '忠犬攻め', de: 'Treuer Seme' },
+    '誘受/強受': { 'zh-Hant': '誘受/強受', en: 'Seductive / Strong Bottom', ja: '誘い受け・強受け', de: 'Verführerischer Bottom' },
+    '黑化/執念': { 'zh-Hant': '黑化/執念', en: 'Yandere / Obsessive', ja: 'ヤンデレ・執着', de: 'Obsessiv' },
+    '雙性/孕期': { 'zh-Hant': '雙性/孕期', en: 'Intersex / Mpreg', ja: 'ふたなり・妊娠', de: 'Intersex / Mpreg' },
+    'BDSM/主奴': { 'zh-Hant': 'BDSM/主奴', en: 'BDSM / Master & Servant', ja: 'BDSM・主従', de: 'BDSM' },
+    '人外/觸手': { 'zh-Hant': '人外/觸手', en: 'Monster / Tentacles', ja: '人外・触手', de: 'Nicht-menschlich' },
     
     // 誠品書籍類別
     '文學小說': { 'zh-Hant': '文學小說', en: 'Fiction & Literature', ja: '文芸・小説', de: 'Belletristik' },
@@ -552,9 +578,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     lightboxIndex: -1,
     perksWallOnlyFav: false,
 
-    // [v3.0.0] 批量整理模式狀態
-    isBatchMode: false,
-    batchSelectedIds: new Set()
+    // [v3.1.2] 多選標籤與次級動態篩選狀態
+    selectedCategories: new Set(), // 支援多選標籤集合
+    matchMode: 'union',            // 'intersection' (交集 ∩) | 'union' (聯集 ∪，預設)
+    mangaSubRating: 'all',         // 'sfw' (清水) | 'nsfw' (澀澀) | 'all'
+    mangaStatusFilter: 'all'       // 'ongoing' (連載中) | 'completed' (已完結) | 'all'
   };
 
   function getLangDict() {
@@ -862,13 +890,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       baseList = ['台劇', '韓劇', '日劇', '美劇/歐美', '陸劇', '犯罪戲劇', '浪漫愛情', '懸疑驚悚', '喜劇', '科幻奇幻', '節目/實境秀', 'LGBTQ+/BL', '其他'];
     }
 
-    const set = new Set(baseList.map(normalizeCategory));
-    (state.customCategories || []).forEach((c) => {
-      const n = normalizeCategory(c);
-      if (n) set.add(n);
-    });
-
-    // 併入符合當前媒體類型的已收藏作品分類
+    // 計算庫存作品中實際存在的分類數量
+    const existingCatCounts = {};
     allItems.forEach((item) => {
       if (
         targetMedia === 'all' ||
@@ -878,10 +901,23 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ) {
         (item.categories || []).forEach((c) => {
           const n = normalizeCategory(c);
-          if (n) set.add(n);
+          if (n) existingCatCounts[n] = (existingCatCounts[n] || 0) + 1;
         });
       }
     });
+
+    // 僅保留資料庫有資料、或是預設核心基礎類別/目前已選中的標籤
+    const filtered = baseList.filter((c) => {
+      const n = normalizeCategory(c);
+      return (existingCatCounts[n] || 0) > 0 || state.selectedCategories.has(c) || ['連載中', '已完結', '清水', '澀澀'].includes(c);
+    });
+
+    const set = new Set(filtered.map(normalizeCategory));
+    (state.customCategories || []).forEach((c) => {
+      const n = normalizeCategory(c);
+      if (n && existingCatCounts[n]) set.add(n);
+    });
+
     return Array.from(set);
   }
 
@@ -1151,10 +1187,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       })
     ].join('');
 
-    bar.innerHTML = html;
-    // 還原原本的捲動軸位置
-    bar.scrollLeft = prevScrollLeft;
+    // [v3.1.2] 追加純符號 下拉快選按鈕
+    html += `<button type="button" id="togglePopBtn" class="tab popover-btn" title="更多分類" style="margin-left: auto; flex-shrink: 0;">▾</button>`;
 
+    bar.innerHTML = html;
+    bar.scrollLeft = prevScrollLeft; // 還原原本的捲動軸位置
+    
     // [v3.0.0] 加入電腦版滑鼠滾輪轉動自動轉換為橫向滑動
     if (!bar.dataset.wheelBound) {
       bar.dataset.wheelBound = 'true';
@@ -1166,170 +1204,148 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       }, { passive: false });
     }
 
-    bar.querySelectorAll('.tab').forEach((btn) => {
+   // 標籤多選點擊事件處理
+    bar.querySelectorAll('.tab:not(.popover-btn)').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.tabFilter = btn.dataset.tab;
+        const val = btn.dataset.tab;
+        if (['all', 'done', 'reading', 'preorder', 'buy', 'wishlist'].includes(val)) {
+          state.tabFilter = val;
+          state.selectedCategories.clear();
+        } else {
+          state.tabFilter = 'all';
+          if (state.selectedCategories.has(val)) state.selectedCategories.delete(val);
+          else state.selectedCategories.add(val);
+        }
         state.currentPage = 1;
         renderTabsBar();
+        renderSubCategoryBar();
         renderShelf();
       });
     });
+
+    // 點擊 ▾ 彈出網格 Pop-over 快選選單
+    document.getElementById('togglePopBtn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openCategoryPopover(cats);
+    });
+
+    renderSubCategoryBar();
   }
-
-  function renderCoverHtml(src, fallbackTitle) {
-    if (isSafeImageSrc(src)) {
-      return `<img src="${escapeHtml(src)}" alt="${escapeHtml(fallbackTitle)}" loading="lazy" />`;
-    }
-    return `<div class="cover-placeholder">${escapeHtml(fallbackTitle || '無封面')}</div>`;
-  }
-
-  // [v3.0.0] 渲染已套用條件膠囊 (Active Chips) 與批量整理工具列
-  function renderActiveChipsAndBatchBar(entries) {
-    let summaryWrap = document.getElementById('shelfSummaryWrap');
-    if (!summaryWrap) {
-      summaryWrap = document.createElement('div');
-      summaryWrap.id = 'shelfSummaryWrap';
-      summaryWrap.style.cssText = 'margin: 8px 14px 0;';
-      const container = document.getElementById('shelfContainer');
-      container?.parentNode?.insertBefore(summaryWrap, container);
+  
+  // [v3.1.2] 漫畫與次級標籤專用列（含狀態連載/完結與清水/澀澀二分動態展演）
+  function renderSubCategoryBar() {
+    let subBar = document.getElementById('subCategoryBar');
+    if (!subBar) {
+      subBar = document.createElement('div');
+      subBar.id = 'subCategoryBar';
+      subBar.className = 'sub-category-bar';
+      const mainTabs = document.getElementById('tabsBar');
+      mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
     }
 
-    const hasMedia = state.mediaFilter !== 'all';
-    const hasTab = state.tabFilter !== 'all';
-    const hasSearch = Boolean(state.searchQuery.trim());
-    const isFiltered = hasMedia || hasTab || hasSearch;
+const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('漫畫') || state.selectedCategories.has('LGBTQ+/BL');
+    if (!isManga) {
+      subBar.style.display = 'none';
+      return;
+    }
+
+    subBar.style.display = 'flex';
+    const sfwTags = ['校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅', '先婚後愛'];
+    const nsfwTags = ['巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '雙性/孕期', '人外/觸手'];
+    
+    let activeSubTags = [...sfwTags, ...nsfwTags];
+    if (state.mangaSubRating === 'sfw') activeSubTags = sfwTags;
+    if (state.mangaSubRating === 'nsfw') activeSubTags = nsfwTags;
 
     let html = `
-      <div id="shelfSummaryBar" style="padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--sub); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-        <span>${escapeHtml(buildShelfSummaryText(entries))}</span>
-        <button type="button" id="toggleBatchBtn" class="btn" style="padding: 3px 8px; font-size: 11px; height: 26px; border-radius: 6px; background: ${state.isBatchMode ? 'var(--primary)' : 'var(--bg)'}; color: ${state.isBatchMode ? '#fff' : 'var(--main)'}; border: 1px solid var(--border);">
-          ${state.isBatchMode ? '✓ 退出批量' : '☑️ 批量整理'}
-        </button>
+      <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+        <span style="font-size: 11px; color: var(--sub);">追更：</span>
+        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">連載中</button>
+        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">已完結</button>
+        <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">分級：</span>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">清水</button>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">澀澀</button>
       </div>
+      <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
     `;
 
-    // 1. 渲染條件膠囊 Active Chips
-    if (isFiltered) {
-      const chips = [];
-      if (hasMedia) {
-        chips.push(`<span class="active-chip" data-clear="media">${escapeHtml(getMediaLabel(state.mediaFilter))} ✕</span>`);
-      }
-      if (hasTab) {
-        const tabLbl = ['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(state.tabFilter)
-          ? getStatusLabel(state.tabFilter)
-          : getCategoryDisplayName(state.tabFilter, state.lang);
-        chips.push(`<span class="active-chip" data-clear="tab">${escapeHtml(tabLbl)} ✕</span>`);
-      }
-      if (hasSearch) {
-        chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
-      }
-      chips.push(`<span class="active-chip clear-all" data-clear="all">重設全部 ✕</span>`);
+    html += activeSubTags.map((tag) => {
+      const active = state.selectedCategories.has(tag) ? 'active' : '';
+      return `<button type="button" class="sub-pill tag ${active}" data-subtag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
+    }).join('');
 
-      html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
-    }
+    html += `</div>`;
+    subBar.innerHTML = html;
 
-    // 2. 渲染批量整理工具列
-    if (state.isBatchMode) {
-      const selCount = state.batchSelectedIds.size;
-      html += `
-        <div class="batch-action-bar" style="margin-top: 8px; padding: 10px 14px; background: var(--primary-bg, rgba(79,70,229,0.08)); border: 1px dashed var(--primary); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;">
-          <div>已選取 <strong>${selCount}</strong> 項</div>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button type="button" id="batchSelectAllBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全選本頁</button>
-            <button type="button" id="batchClearSelectBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全不選</button>
-            <button type="button" id="batchMarkDoneBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--success, #93c47d); color: #fff;">改為已完成</button>
-            <button type="button" id="batchDeleteBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--danger, #cc4125); color: #fff;">刪除選取</button>
-          </div>
-        </div>
-      `;
-    }
-
-    summaryWrap.innerHTML = html;
-
-    // 事件監聽：膠囊單獨點擊獨立重置
-    summaryWrap.querySelectorAll('.active-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const target = chip.dataset.clear;
-        if (target === 'media') state.mediaFilter = 'all';
-        if (target === 'tab') state.tabFilter = 'all';
-        if (target === 'search') {
-          state.searchQuery = '';
-          const si = document.getElementById('searchInput');
-          if (si) si.value = '';
-        }
-        if (target === 'all') {
-          state.mediaFilter = 'all';
-          state.tabFilter = 'all';
-          state.searchQuery = '';
-          const si = document.getElementById('searchInput');
-          if (si) si.value = '';
-        }
-        state.currentPage = 1;
-        renderMediaBar();
-        renderTabsBar();
+    subBar.querySelectorAll('[data-mstatus]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.mstatus;
+        state.mangaStatusFilter = state.mangaStatusFilter === val ? 'all' : val;
+        renderSubCategoryBar();
         renderShelf();
       });
     });
 
-    // 事件監聽：批量開關切換
-    document.getElementById('toggleBatchBtn')?.addEventListener('click', () => {
-      state.isBatchMode = !state.isBatchMode;
-      if (!state.isBatchMode) state.batchSelectedIds.clear();
-      renderShelf();
+    subBar.querySelectorAll('[data-mrating]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.mrating;
+        state.mangaSubRating = state.mangaSubRating === val ? 'all' : val;
+        renderSubCategoryBar();
+        renderShelf();
+      });
     });
 
-    // 事件監聽：批量動作（全選 / 改為已完成 / 刪除）
-    if (state.isBatchMode) {
-      document.getElementById('batchSelectAllBtn')?.addEventListener('click', () => {
-        const currentEntries = getFilteredEntries();
-        currentEntries.forEach((e) => {
-          if (e.kind === 'series') e.members.forEach((m) => state.batchSelectedIds.add(m.id));
-          else if (e.item) state.batchSelectedIds.add(e.item.id);
-        });
+    subBar.querySelectorAll('[data-subtag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.subtag;
+        if (state.selectedCategories.has(tag)) state.selectedCategories.delete(tag);
+        else state.selectedCategories.add(tag);
+        renderSubCategoryBar();
+        renderActiveChipsAndBatchBar(getFilteredEntries());
         renderShelf();
       });
-
-      document.getElementById('batchClearSelectBtn')?.addEventListener('click', () => {
-        state.batchSelectedIds.clear();
-        renderShelf();
-      });
-
-      document.getElementById('batchMarkDoneBtn')?.addEventListener('click', async () => {
-        if (state.batchSelectedIds.size === 0) { showToast('請先選取要變更的作品'); return; }
-        for (const id of state.batchSelectedIds) {
-          const item = allItems.find((x) => x.id === id);
-          if (item) {
-            item.status = 'done';
-            item.updatedAt = Date.now();
-            await dbPut(item);
-          }
-        }
-        await refreshAllItems();
-        showToast(`已將 ${state.batchSelectedIds.size} 項更新為已完成`);
-        state.batchSelectedIds.clear();
-        renderTabsBar();
-        renderShelf();
-      });
-
-      document.getElementById('batchDeleteBtn')?.addEventListener('click', async () => {
-        const count = state.batchSelectedIds.size;
-        if (count === 0) { showToast('請先選取要刪除的作品'); return; }
-        const ok = window.confirm(`確定要刪除選取的 ${count} 項收藏嗎？刪除後無法恢復。`);
-        if (!ok) return;
-
-        for (const id of state.batchSelectedIds) {
-          await dbDelete(id);
-        }
-        await refreshAllItems();
-        showToast(`已刪除 ${count} 項作品`);
-        state.batchSelectedIds.clear();
-        renderTabsBar();
-        renderShelf();
-      });
-    }
+    });
   }
 
-  function renderShelf() {
+  // ▾ 彈出面板Pop-over
+  function openCategoryPopover(cats) {
+    let pop = document.getElementById('categoryPopover');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'categoryPopover';
+      pop.className = 'category-popover';
+      document.body.appendChild(pop);
+
+      document.addEventListener('click', (e) => {
+        if (!pop.contains(e.target) && e.target.id !== 'togglePopBtn') {
+          pop.classList.remove('open');
+        }
+      });
+    }
+
+    const t = getLangDict();
+    let html = `<div style="font-weight:700; margin-bottom:8px; font-size:13px;">快選分類與次級標籤</div><div class="pop-grid">`;
+    html += cats.map((c) => {
+      const active = state.selectedCategories.has(c) || state.tabFilter === c ? 'active' : '';
+      return `<button type="button" class="pop-item ${active}" data-popcat="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))}</button>`;
+    }).join('');
+    html += `</div>`;
+
+    pop.innerHTML = html;
+    pop.classList.toggle('open');
+
+    pop.querySelectorAll('[data-popcat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const c = btn.dataset.popcat;
+        if (state.selectedCategories.has(c)) state.selectedCategories.delete(c);
+        else state.selectedCategories.add(c);
+        renderTabsBar();
+        renderShelf();
+      });
+    });
+  }
+  
+function renderShelf() {
     const container = document.getElementById('shelfContainer');
     const pagBar = document.getElementById('paginationBar');
     if (!container || !pagBar) return;
@@ -1337,7 +1353,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     container.className = `shelf-grid view-${state.view}`;
     const entries = getFilteredEntries();
     
-    // [v3.0.0] 渲染畫面上方摘要、Active Chips 條件膠囊與批量整理工具列
+    // [v3.1.2] 渲染畫面上方摘要、Active Chips 條件膠囊與交集/聯集按鈕
     renderActiveChipsAndBatchBar(entries);
     
     const totalPages = Math.max(1, Math.ceil(entries.length / state.pageSize));
@@ -1362,11 +1378,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     if (state.view === 'small') {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
-          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           return `
-            <div class="small-card ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+            <div class="small-card" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
-                ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
                 ${renderCoverHtml(entry.cover, entry.title)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
               </div>
@@ -1375,11 +1389,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           `;
         }
         const it = entry.item;
-        const isSel = state.batchSelectedIds.has(it.id);
         return `
-          <div class="small-card ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
+          <div class="small-card" data-id="${escapeHtml(it.id)}">
             <div class="cover-wrap">
-              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
               ${renderCoverHtml(it.cover, it.title)}
             </div>
             <div class="small-card-title">${escapeHtml(it.title)}</div>
@@ -1389,12 +1401,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     } else if (state.view === 'list') {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
-          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           const sumTxt = t.seriesSummary(entry.info.owned, entry.info.pending);
           const matchBadge = typeof entry.matchedCount === 'number' ? ` · 符合 ${entry.matchedCount} 筆` : '';
           return `
-            <div class="list-row ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
-              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
+            <div class="list-row" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="list-thumb">${isSafeImageSrc(entry.cover) ? `<img src="${escapeHtml(entry.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" />` : '系列'}</div>
               <div class="list-body">
                 <div class="list-title">📚 ${escapeHtml(entry.title)}${entry.seriesOriginalTitle ? ` <span style="font-weight:400;color:var(--sub);font-size:12px;">(${escapeHtml(entry.seriesOriginalTitle)})</span>` : ''}</div>
@@ -1408,11 +1418,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           `;
         }
         const it = entry.item;
-        const isSel = state.batchSelectedIds.has(it.id);
         const prog = getProgressSummaryText(it);
         return `
-          <div class="list-row ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
-            ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
+          <div class="list-row" data-id="${escapeHtml(it.id)}">
             <div class="list-thumb">${isSafeImageSrc(it.cover) ? `<img src="${escapeHtml(it.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" />` : '無圖'}</div>
             <div class="list-body">
               <div class="list-title">${escapeHtml(it.title)}</div>
@@ -1428,16 +1436,14 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     } else {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
-          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           const sumTxt = t.seriesSummary(entry.info.owned, entry.info.pending);
           const matchBadge = typeof entry.matchedCount === 'number' ? `符合 ${entry.matchedCount} 筆` : '';
           const trackHint = entry.info.lastProgressItem
             ? `${t.lastWatched}：${entry.info.lastProgressItem.volume || entry.info.lastProgressItem.title}`
             : (entry.info.latestItem ? `${t.latestItem}：${entry.info.latestItem.volume || entry.info.latestItem.title}` : '');
           return `
-            <div class="book-card is-series ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+            <div class="book-card is-series" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
-                ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
                 ${renderCoverHtml(entry.cover, entry.title)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
                 <span class="page-pill">${escapeHtml(sumTxt)}</span>
@@ -1458,7 +1464,6 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         }
 
         const it = entry.item;
-        const isSel = state.batchSelectedIds.has(it.id);
         const progTxt = getProgressSummaryText(it);
         const perkCount = (it.perksList || []).length;
         const cat1 = (it.categories || [])[0] ? getCategoryDisplayName(it.categories[0], state.lang) : '';
@@ -1471,9 +1476,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         const showBar = it.status === 'reading' && pct > 0;
 
         return `
-          <div class="book-card ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
+          <div class="book-card" data-id="${escapeHtml(it.id)}">
             <div class="cover-wrap">
-              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
               ${renderCoverHtml(it.cover, it.title)}
               <span class="badge ${escapeHtml(it.status)}">${escapeHtml(getStatusLabel(it.status))}</span>
               ${progTxt ? `<span class="page-pill">${escapeHtml(progTxt)}</span>` : ''}
@@ -1496,19 +1500,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       }).join('');
     }
 
-    // 事件點擊處理（一般模式開彈窗 / 批量模式切換選取）
+    // 事件點擊處理（一般模式開彈窗）
     container.querySelectorAll('[data-id]').forEach((el) => {
       el.addEventListener('click', () => {
-        if (state.isBatchMode) {
-          const id = el.dataset.id;
-          if (state.batchSelectedIds.has(id)) {
-            state.batchSelectedIds.delete(id);
-          } else {
-            state.batchSelectedIds.add(id);
-          }
-          renderShelf();
-          return;
-        }
         state.returnToSeriesAfterDetail = false;
         openDetailModal(el.dataset.id);
       });
@@ -1516,23 +1510,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     container.querySelectorAll('[data-series]').forEach((el) => {
       el.addEventListener('click', () => {
-        if (state.isBatchMode) {
-          const seriesName = el.dataset.series;
-          const mediaType = el.dataset.media;
-          const members = getSeriesMembers(seriesName, mediaType);
-          const allChecked = members.every((m) => state.batchSelectedIds.has(m.id));
-          members.forEach((m) => {
-            if (allChecked) state.batchSelectedIds.delete(m.id);
-            else state.batchSelectedIds.add(m.id);
-          });
-          renderShelf();
-          return;
-        }
         openSeriesModal(el.dataset.series, el.dataset.media);
       });
     });
 
-    // 原有的分頁條渲染邏輯
+    // 分頁條渲染邏輯
     if (totalPages > 1) {
       const buttons = [];
       buttons.push(`<button type="button" class="page-btn" data-p="${state.currentPage - 1}" ${state.currentPage <= 1 ? 'disabled' : ''}>‹</button>`);
@@ -1556,6 +1538,94 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     }
   }
 
+function renderActiveChipsAndBatchBar(entries) {
+    let summaryWrap = document.getElementById('shelfSummaryWrap');
+    if (!summaryWrap) {
+      summaryWrap = document.createElement('div');
+      summaryWrap.id = 'shelfSummaryWrap';
+      summaryWrap.style.cssText = 'margin: 8px 14px 0;';
+      const container = document.getElementById('shelfContainer');
+      container?.parentNode?.insertBefore(summaryWrap, container);
+    }
+
+    const hasMedia = state.mediaFilter !== 'all';
+    const hasTab = state.tabFilter !== 'all';
+    const hasCats = state.selectedCategories.size > 0;
+    const hasSearch = Boolean(state.searchQuery.trim());
+    const isFiltered = hasMedia || hasTab || hasCats || hasSearch || state.mangaStatusFilter !== 'all' || state.mangaSubRating !== 'all';
+
+    let html = `
+      <div id="shelfSummaryBar" style="padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--sub); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+        <span>${escapeHtml(buildShelfSummaryText(entries))}</span>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button type="button" id="matchIntersectionBtn" class="match-btn ${state.matchMode === 'intersection' ? 'active' : ''}" title="交集（同時符合）">∩</button>
+          <button type="button" id="matchUnionBtn" class="match-btn ${state.matchMode === 'union' ? 'active' : ''}" title="聯集（符合任一）">∪</button>
+        </div>
+      </div>
+    `;
+
+    if (isFiltered) {
+      const chips = [];
+      if (hasMedia) chips.push(`<span class="active-chip" data-clear="media">${escapeHtml(getMediaLabel(state.mediaFilter))} ✕</span>`);
+      if (hasTab) chips.push(`<span class="active-chip" data-clear="tab">${escapeHtml(getStatusLabel(state.tabFilter))} ✕</span>`);
+      if (state.mangaStatusFilter !== 'all') chips.push(`<span class="active-chip" data-clear="mstatus">${escapeHtml(getCategoryDisplayName(state.mangaStatusFilter === 'ongoing' ? '連載中' : '已完結', state.lang))} ✕</span>`);
+      if (state.mangaSubRating !== 'all') chips.push(`<span class="active-chip" data-clear="mrating">${escapeHtml(getCategoryDisplayName(state.mangaSubRating === 'sfw' ? '清水' : '澀澀', state.lang))} ✕</span>`);
+
+      state.selectedCategories.forEach((c) => {
+        chips.push(`<span class="active-chip" data-clearcat="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))} ✕</span>`);
+      });
+
+      if (hasSearch) chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
+      chips.push(`<span class="active-chip clear-all" data-clear="all">重設全部 ✕</span>`);
+
+      html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
+    }
+
+    summaryWrap.innerHTML = html;
+
+    // 純符號 交集/聯集 控制切換
+    document.getElementById('matchIntersectionBtn')?.addEventListener('click', () => {
+      state.matchMode = 'intersection';
+      renderShelf();
+    });
+    document.getElementById('matchUnionBtn')?.addEventListener('click', () => {
+      state.matchMode = 'union';
+      renderShelf();
+    });
+
+    summaryWrap.querySelectorAll('.active-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const target = chip.dataset.clear;
+        const clearCat = chip.dataset.clearcat;
+
+        if (clearCat) state.selectedCategories.delete(clearCat);
+        if (target === 'media') state.mediaFilter = 'all';
+        if (target === 'tab') state.tabFilter = 'all';
+        if (target === 'mstatus') state.mangaStatusFilter = 'all';
+        if (target === 'mrating') state.mangaSubRating = 'all';
+        if (target === 'search') {
+          state.searchQuery = '';
+          const si = document.getElementById('searchInput');
+          if (si) si.value = '';
+        }
+        if (target === 'all') {
+          state.mediaFilter = 'all';
+          state.tabFilter = 'all';
+          state.mangaStatusFilter = 'all';
+          state.mangaSubRating = 'all';
+          state.selectedCategories.clear();
+          state.searchQuery = '';
+          const si = document.getElementById('searchInput');
+          if (si) si.value = '';
+        }
+        state.currentPage = 1;
+        renderMediaBar();
+        renderTabsBar();
+        renderShelf();
+      });
+    });
+  }
+  
   // =========================================================================
   // 8. 詳情 Modal、系列返回、複製建下一筆與可切上一張/下一張＋最愛燈箱
   // =========================================================================
