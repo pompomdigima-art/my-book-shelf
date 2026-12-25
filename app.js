@@ -1641,6 +1641,7 @@ function renderActiveChipsAndBatchBar(entries) {
         state.currentPage = 1;
         renderMediaBar();
         renderTabsBar();
+        renderSubCategoryBar(); // 補齊：同步刷新次級標籤列
         renderShelf();
       });
     });
