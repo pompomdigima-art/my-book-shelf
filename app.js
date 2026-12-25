@@ -1177,8 +1177,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button type="button" id="batchSelectAllBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全選本頁</button>
             <button type="button" id="batchClearSelectBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全不選</button>
-            <button type="button" id="batchMarkDoneBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--success, #10b981); color: #fff;">改為已完成</button>
-            <button type="button" id="batchDeleteBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--danger, #ef4444); color: #fff;">刪除選取</button>
+            <button type="button" id="batchMarkDoneBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--success, #d9ead3); color: #fff;">改為已完成</button>
+            <button type="button" id="batchDeleteBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--danger, #f4b2b2); color: #fff;">刪除選取</button>
           </div>
         </div>
       `;
