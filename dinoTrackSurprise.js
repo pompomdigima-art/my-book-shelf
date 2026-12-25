@@ -162,12 +162,22 @@
         const dinoX = Math.min(rect.width * 0.44, 220);
         const nearCompanion = this.companion !== 'none' && Math.abs(clickX - (dinoX - 52)) < 36;
 
-        if (this.jumpHeight <= 1) {
+        iif (this.jumpHeight <= 1) {
           this.jumpVelocity = isDoubleTap || nearCompanion ? 340 : 230;
         }
         if (isDoubleTap || nearCompanion) {
           this.happyTimer = 1.6;
         }
+
+        // [v3.1.4] 專屬點擊驚喜浮動文字特效 (+1 UP vs 📖 ✨)
+        const effectTxt = this.style === 'retro' ? '📖 ✨' : '+1 UP';
+        this.floatingTexts.push({
+          text: effectTxt,
+          x: dinoX,
+          y: (rect.height || 52) - 42,
+          alpha: 1.0,
+          vy: -32
+        });
       };
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
     }
