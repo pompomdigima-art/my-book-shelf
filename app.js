@@ -695,8 +695,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const scanFab = document.getElementById('scanFab');
     const batchPhotoFab = document.getElementById('batchPhotoFab');
     const addFab = document.getElementById('addFab');
-    if (scanFab) scanFab.textContent = t.scanBtn;
-    if (batchPhotoFab) batchPhotoFab.textContent = t.batchBtn;
+    if (scanFab) scanFab.style.display = 'none';      // [v3.1.3] 隱藏頂部獨立掃碼
+    if (batchPhotoFab) batchPhotoFab.style.display = 'none'; // [v3.1.3] 隱藏頂部獨立相簿加
     if (addFab) addFab.textContent = t.addBtn;
 
     const backBtn = document.getElementById('backToSeriesBtn');
