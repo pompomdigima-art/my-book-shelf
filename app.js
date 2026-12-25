@@ -997,6 +997,15 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       });
     }
 
+    // [v3.1.2] 漫畫追更狀態 (連載中 / 已完結) 過濾
+    if (state.mangaStatusFilter !== 'all') {
+      const targetTag = state.mangaStatusFilter === 'ongoing' ? '連載中' : '已完結';
+      sourceItems = sourceItems.filter((it) => {
+        const itemCats = normalizeCategories(it.categories, it.category);
+        return itemCats.includes(targetTag);
+      });
+    }
+
     if (state.mediaFilter !== 'all') {
       sourceItems = sourceItems.filter((item) => {
         if (item.mediaType === state.mediaFilter) return true;
