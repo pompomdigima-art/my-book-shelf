@@ -2137,31 +2137,7 @@ async function lookupIsbn(rawIsbn) {
   let codeReader = null;
   let scannerStream = null;
 
-  // [v2.9.5] 手機網站掃碼：優先後置鏡頭、EAN-13/UPC-A 解碼提示與切背景自動釋放
-let scannerLocked = false;
-
-function releaseScannerMediaOnly() {
-  scannerLocked = false;
-  try {
-    if (codeReader) {
-      codeReader.reset();
-      codeReader = null;
-    }
-  } catch {}
-  try {
-    if (scannerStream) {
-      scannerStream.getTracks().forEach((tr) => tr.stop());
-      scannerStream = null;
-    }
-  } catch {}
-  const videoEl = document.getElementById('scannerVideo');
-  if (videoEl) {
-    videoEl.pause?.();
-    videoEl.srcObject = null;
-  }
-}
-
-  // [v2.9.5] 手機網站掃碼：優先後置鏡頭、EAN-13/UPC-A 解碼提示與切背景自動釋放
+   // [v2.9.5] 手機網站掃碼：優先後置鏡頭、EAN-13/UPC-A 解碼提示與切背景自動釋放
   let scannerLocked = false;
 
   function releaseScannerMediaOnly() {
