@@ -1017,8 +1017,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     bar.querySelectorAll('.media-pill').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.mediaFilter = btn.dataset.media;
+        state.tabFilter = 'all'; // 切換媒體時自動跳回「全部」類別
         state.currentPage = 1;
         renderMediaBar();
+        renderTabsBar(); // 同步重繪分類標籤列
         renderShelf();
       });
     });
