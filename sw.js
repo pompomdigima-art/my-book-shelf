@@ -1,10 +1,12 @@
-// [v2.9.5] 升版淘汰舊快取，並補齊 index.html 載入的全域腳本
-const CACHE_NAME = 'vault-pwa-v2.9.5';
+// [v3.0.0] 升級 PWA 版本快取，確保離線資源與離線腳本完整快取
+const CACHE_NAME = 'vault-pwa-v3.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './seriesIntegrator.js',
+  './dinoTrackSurprise.js',
   './manifest.json',
   './icon.svg'
 ];
