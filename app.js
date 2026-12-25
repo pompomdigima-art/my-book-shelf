@@ -1893,7 +1893,7 @@ function syncCompletionProgressPanels() {
       {
         id: existingId || `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         mediaType: document.getElementById('fMediaType').value,
-        editionType: document.getElementById('fEditionType')?.value || 'main'
+        editionType: document.getElementById('fEditionType')?.value || 'main',
         title,
         originalTitle: document.getElementById('fOriginalTitle').value,
         author: document.getElementById('fAuthor').value,
