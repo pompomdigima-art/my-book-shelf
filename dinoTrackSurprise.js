@@ -183,8 +183,10 @@
       this.distance += speedPxPerSec * dt;
       this.stridePhase += strideFreq * dt;
 
+      // [ 跑道比例] 依畫布高度換算縮放係數，讓跳躍高度隨跑道等比收斂
+      const scaleH = Math.max(0.45, (this.canvas.height || 44) / 56);
       if (this.jumpHeight > 0 || this.jumpVelocity > 0) {
-        this.jumpHeight += this.jumpVelocity * dt;
+        this.jumpHeight += this.jumpVelocity * scaleH * dt;
         this.jumpVelocity -= 780 * dt;
         if (this.jumpHeight <= 0) {
           this.jumpHeight = 0;
@@ -216,44 +218,46 @@
       }
     }
 
+    // [STEP 2 - 跑道比例] 以畫布高度 h 為基準等比繪製地面、樹、夥伴、恐龍與粒子
     render() {
       const { width: w, height: h } = this.canvas;
       const ctx = this.ctx;
       ctx.clearRect(0, 0, w, h);
 
-      const groundY = Math.round(h * 0.78);
-      const dinoX = Math.min(w * 0.45, 220);
-      const bobY = Math.abs(Math.sin(this.stridePhase)) * (this.gait === 'jog' ? -5 : -2.5);
+      const s = Math.max(0.42, h / 58);
+      const groundY = Math.round(h * 0.8);
+      const dinoX = Math.min(w * 0.56, Math.max(64 * s, w - 36 * s));
+      const bobY = Math.abs(Math.sin(this.stridePhase)) * (this.gait === 'jog' ? -3.2 * s : -1.5 * s);
       const dinoY = groundY - this.jumpHeight + bobY;
 
       ctx.fillStyle = this.weatherState.hotSummer ? '#FFF7E6' : '#F4F8FB';
       ctx.fillRect(0, 0, w, groundY);
 
       for (const tree of this.trees) {
-        const span = w + 160;
-        const rawX = ((tree.ratioX * span - this.distance * 0.25) % span + span) % span - 80;
-        this._drawSparseTree(ctx, rawX, groundY, tree.scale);
+        const span = w + 120 * s;
+        const rawX = (((tree.ratioX * span - this.distance * 0.25) % span) + span) % span - 60 * s;
+        this._drawSparseTree(ctx, rawX, groundY, tree.scale * s * 0.72);
       }
 
       ctx.fillStyle = this.weatherState.hotSummer ? '#E8D8B5' : '#DCE5EC';
       ctx.fillRect(0, groundY, w, h - groundY);
 
       ctx.strokeStyle = '#9FB0BE';
-      ctx.lineWidth = 2;
-      const dashStep = 48;
+      ctx.lineWidth = Math.max(1, 1.5 * s);
+      const dashStep = Math.max(24, 42 * s);
       const offset = -(this.distance % dashStep);
       for (let x = offset; x < w; x += dashStep) {
         ctx.beginPath();
-        ctx.moveTo(x, groundY + 12);
-        ctx.lineTo(x + 18, groundY + 12);
+        ctx.moveTo(x, groundY + Math.max(4, h * 0.1));
+        ctx.lineTo(x + 14 * s, groundY + Math.max(4, h * 0.1));
         ctx.stroke();
       }
 
       if (this.companion !== 'none') {
-        const compOffset = this.gait === 'jog' ? 46 : 56;
-        const compX = dinoX - compOffset;
-        const compBob = Math.abs(Math.sin(this.stridePhase * 1.15 + 0.8)) * (this.gait === 'jog' ? -4.5 : -2);
-        this._drawCompanion(ctx, this.companion, compX, groundY + compBob, this.weatherState.outfit);
+        const compOffset = (this.gait === 'jog' ? 32 : 38) * s;
+        const compX = Math.max(18 * s, dinoX - compOffset);
+        const compBob = Math.abs(Math.sin(this.stridePhase * 1.15 + 0.8)) * (this.gait === 'jog' ? -2.8 * s : -1.2 * s);
+        this._drawCompanion(ctx, this.companion, compX, groundY + compBob, this.weatherState.outfit, s * 0.78);
       }
 
       this._drawDino(ctx, dinoX, dinoY, {
@@ -261,9 +265,10 @@
         outfit: this.weatherState.outfit,
         happy: this.happyTimer > 0 || this.gait === 'jog',
         stridePhase: this.stridePhase,
+        scale: s * 0.72,
       });
 
-      this._drawParticles(ctx, w, groundY);
+      this._drawParticles(ctx, w, groundY, s);
     }
 
     _drawSparseTree(ctx, x, groundY, scale) {
@@ -272,19 +277,20 @@
       ctx.scale(scale, scale);
 
       ctx.fillStyle = '#9C7A5B';
-      ctx.fillRect(-4, -28, 8, 28);
+      ctx.fillRect(-3.5, -22, 7, 22);
 
       ctx.fillStyle = '#87B88E';
       ctx.beginPath();
-      ctx.arc(0, -36, 16, 0, Math.PI * 2);
+      ctx.arc(0, -29, 13, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
-    _drawDino(ctx, x, y, { color, outfit, happy, stridePhase }) {
+    _drawDino(ctx, x, y, { color, outfit, happy, stridePhase, scale = 0.72 }) {
       ctx.save();
       ctx.translate(x, y);
+      ctx.scale(scale, scale);
 
       ctx.fillStyle = color;
       ctx.beginPath();
@@ -292,58 +298,59 @@
       ctx.fill();
 
       ctx.beginPath();
-      ctx.roundRect(4, -44, 22, 18, 8);
+      ctx.roundRect(4, -40, 20, 16, 7);
       ctx.fill();
 
-      const legSwing = Math.sin(stridePhase) * 6;
+      const legSwing = Math.sin(stridePhase) * 5;
       ctx.fillStyle = color;
-      ctx.fillRect(-10 + legSwing, -11, 6, 11);
-      ctx.fillRect(4 - legSwing, -11, 6, 11);
-
+      ctx.fillRect(-9 + legSwing, -10, 5.5, 10);
+      ctx.fillRect(4 - legSwing, -10, 5.5, 10);
+      
       ctx.fillStyle = '#1F2933';
       if (happy) {
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(18, -35, 3, Math.PI, 0);
+        ctx.arc(17, -32, 2.6, Math.PI, 0);
         ctx.stroke();
       } else {
         ctx.beginPath();
-        ctx.arc(18, -35, 2.4, 0, Math.PI * 2);
+        ctx.arc(17, -32, 2.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if (outfit === 'swim_ring') {
         ctx.strokeStyle = '#FF6B6B';
-        ctx.lineWidth = 5;
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.ellipse(-4, -15, 20, 6, 0, 0, Math.PI * 2);
+        ctx.ellipse(-4, -14, 18, 5, 0, 0, Math.PI * 2);
         ctx.stroke();
       } else if (outfit === 'raincoat') {
         ctx.fillStyle = 'rgba(255, 212, 59, 0.88)';
         ctx.beginPath();
-        ctx.ellipse(-5, -22, 19, 13, -0.12, 0, Math.PI * 2);
+        ctx.ellipse(-5, -20, 17, 11, -0.12, 0, Math.PI * 2);
         ctx.fill();
       } else if (outfit === 'beanie') {
         ctx.fillStyle = '#E05A47';
         ctx.beginPath();
-        ctx.arc(14, -44, 11, Math.PI, 0);
+        ctx.arc(13, -40, 9.5, Math.PI, 0);
         ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
-        ctx.arc(14, -57, 4, 0, Math.PI * 2);
+        ctx.arc(13, -50, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.restore();
     }
 
-    _drawCompanion(ctx, kind, x, y, outfit) {
+    _drawCompanion(ctx, kind, x, y, outfit, scale = 0.78) {
       if (kind === 'dino2') {
         this._drawDino(ctx, x, y, {
           color: '#7B9ACC',
           outfit,
           happy: false,
           stridePhase: this.stridePhase * 1.1 + 0.5,
+          scale: scale * 0.86,
         });
         return;
       }
@@ -354,43 +361,43 @@
       const bodyColor = kind === 'cat' ? '#F2A65A' : '#C89D7C';
       ctx.fillStyle = bodyColor;
       ctx.beginPath();
-      ctx.ellipse(0, -13, 12, 8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -12, 11, 7.5, 0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(9, -20, 7, 0, Math.PI * 2);
+      ctx.arc(8, -18, 6.5, 0, Math.PI * 2);
       ctx.fill();
 
       if (kind === 'cat') {
         ctx.beginPath();
-        ctx.moveTo(5, -25);
-        ctx.lineTo(8, -32);
-        ctx.lineTo(11, -25);
+        ctx.moveTo(4.5, -23);
+        ctx.lineTo(7.5, -29);
+        ctx.lineTo(10.5, -23);
         ctx.closePath();
         ctx.fill();
       } else {
         ctx.fillStyle = '#8C6239';
         ctx.beginPath();
-        ctx.ellipse(13, -18, 3, 6, 0.25, 0, Math.PI * 2);
+        ctx.ellipse(12, -16, 2.8, 5.5, 0.25, 0, Math.PI * 2);
         ctx.fill();
       }
 
       if (outfit === 'beanie') {
         ctx.fillStyle = '#E05A47';
         ctx.beginPath();
-        ctx.arc(9, -25, 6.5, Math.PI, 0);
+        ctx.arc(8, -23, 6, Math.PI, 0);
         ctx.fill();
       } else if (outfit === 'raincoat') {
         ctx.fillStyle = 'rgba(255, 212, 59, 0.85)';
         ctx.beginPath();
-        ctx.ellipse(0, -13, 12.5, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, -12, 11.5, 7.5, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
       ctx.restore();
     }
 
-    _drawParticles(ctx, w, groundY) {
+    _drawParticles(ctx, w, groundY, scale = 1) {
       const kind = this.weatherState.particle;
       if (kind === 'none') return;
 
@@ -399,29 +406,28 @@
         const py = p.y * groundY;
         if (kind === 'rain') {
           ctx.strokeStyle = 'rgba(74, 144, 226, 0.65)';
-          ctx.lineWidth = 1.5;
+          ctx.lineWidth = Math.max(1, 1.4 * scale);
           ctx.beginPath();
           ctx.moveTo(px, py);
-          ctx.lineTo(px - 3, py + 9);
+          ctx.lineTo(px - 2.5 * scale, py + 7 * scale);
           ctx.stroke();
         } else if (kind === 'snow') {
           ctx.fillStyle = '#FFFFFF';
           ctx.strokeStyle = '#CBD5E1';
           ctx.lineWidth = 1;
           ctx.beginPath();
-          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(1.8, 2.8 * scale), 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         } else if (kind === 'sun_sparkle') {
           ctx.fillStyle = 'rgba(255, 193, 7, 0.55)';
           ctx.beginPath();
-          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.arc(px, py, Math.max(1.5, 2.2 * scale), 0, Math.PI * 2);
           ctx.fill();
         }
       }
     }
-  }
-
+    
   global.DinoTrackSurprise = {
     pickRandomCompanion,
     resolveWeatherOutfit,
