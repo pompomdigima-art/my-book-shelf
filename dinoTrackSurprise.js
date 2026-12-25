@@ -62,8 +62,10 @@
       this.ctx = canvas.getContext('2d');
       this.rng = options.rng ?? Math.random;
 
+      this.style = options.style ?? 'pixel'; // [v3.1.4] 'pixel' (8-Bit 像素風) | 'retro' (歐風復古手繪風)
       this.companion = options.companion ?? pickRandomCompanion(this.rng);
       this.weatherState = resolveWeatherOutfit(options.weather ?? {});
+      this.floatingTexts = []; // [v3.1.4] 浮動文字特效陣列
 
       this.treeCount = options.treeCount ?? 3;
       this.trees = this._createSparseTrees(this.treeCount);
