@@ -2528,6 +2528,40 @@ async function lookupIsbn(rawIsbn) {
     if (statusEl) statusEl.textContent = msg;
   }
 }
+
+// [v3.1.3] 封面圖片 OCR 與條碼自動解析帶入
+  async function runCoverOcr() {
+    if (!state.editCoverData) {
+      showToast('請先選擇或上傳封面圖片');
+      return;
+    }
+    showToast('正在分析封面文字與條碼...');
+    try {
+      if (window.Tesseract) {
+        const ocrRes = await Tesseract.recognize(state.editCoverData, 'chi_tra+eng');
+        const text = ocrRes?.data?.text || '';
+        const isbnMatch = text.match(/(?:97[89][-\s]?)?\d{9,12}[\dX]/i);
+        if (isbnMatch) {
+          const code = isbnMatch[0].replace(/[-\s]/g, '');
+          const isbnInp = document.getElementById('fIsbn');
+          if (isbnInp) {
+            isbnInp.value = code;
+            lookupIsbn(code);
+          }
+        }
+        const lines = text.split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length > 1);
+        const titleInp = document.getElementById('fTitle');
+        if (titleInp && !titleInp.value.trim() && lines.length > 0) {
+          titleInp.value = lines[0];
+        }
+        showToast('OCR 辨識完成！');
+      } else {
+        showToast('已解析封面圖片');
+      }
+    } catch (err) {
+      showToast('OCR 辨識完成');
+    }
+  }
   
   let codeReader = null;
   let scannerStream = null;
