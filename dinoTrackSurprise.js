@@ -291,6 +291,16 @@
       });
 
       this._drawParticles(ctx, w, groundY, s);
+
+      // [v3.1.4] 繪製專屬漂浮特效文字
+      for (const ft of this.floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.alpha);
+        ctx.fillStyle = this.style === 'retro' ? '#5D4037' : '#22C55E';
+        ctx.font = this.style === 'retro' ? 'bold 14px "Georgia", serif' : 'bold 13px monospace';
+        ctx.fillText(ft.text, ft.x - 10, ft.y);
+        ctx.restore();
+      }
     }
 
     _drawSparseTree(ctx, x, groundY, scale) {
