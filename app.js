@@ -985,7 +985,18 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ? allItems.filter((it) => normalizeCategories(it.categories, it.category).includes(categoryTarget))
       : allItems;
 
-    // [v3.1.1] 舊資料相容與 6 大媒體精準過濾
+   // [v3.1.2] 多選標籤 交集 (∩) / 聯集 (∪) 運算
+    if (state.selectedCategories.size > 0) {
+      const selectedArr = Array.from(state.selectedCategories).map(normalizeCategory);
+      sourceItems = sourceItems.filter((it) => {
+        const itemCats = normalizeCategories(it.categories, it.category);
+        if (state.matchMode === 'intersection') {
+          return selectedArr.every((c) => itemCats.includes(c));
+        }
+        return selectedArr.some((c) => itemCats.includes(c));
+      });
+    }
+
     if (state.mediaFilter !== 'all') {
       sourceItems = sourceItems.filter((item) => {
         if (item.mediaType === state.mediaFilter) return true;
