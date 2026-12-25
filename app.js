@@ -955,6 +955,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       return 0;
     })[0];
   }
+    
+    return entries;
+  }
 
   // [v2.9.4]計算列表上方一行摘要（系列合輯算 1 筆，只列出數量 > 0 的狀態）
   function buildShelfSummaryText(entries) {
@@ -999,10 +1002,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const detail = parts.length > 0 ? `，其中${parts.join('、')}` : '';
     return `${heading} · 共 ${list.length} 筆（系列合輯以 1 筆計）${detail}`;
   }
-
-    return entries;
-  }
-
+  
   // =========================================================================
   // 7. 渲染：Media Bar、Tabs、書架與分頁
   // =========================================================================
