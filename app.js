@@ -3222,6 +3222,12 @@ async function lookupIsbn(rawIsbn) {
     document.getElementById('fTitle')?.addEventListener('input', checkDuplicateHint);
     document.getElementById('fIsbn')?.addEventListener('input', checkDuplicateHint);
     document.getElementById('lookupIsbnBtn')?.addEventListener('click', () => lookupIsbn(document.getElementById('fIsbn').value));
+    
+    // [v3.1.3] Modal 內 ISBN 輸入框右側相機掃碼鈕
+    document.getElementById('modalScanIsbnBtn')?.addEventListener('click', startScannerModal);
+
+    // [v3.1.3] Modal 內封面 OCR 辨識功能
+    document.getElementById('ocrCoverBtn')?.addEventListener('click', runCoverOcr);
 
     const coverFileInput = document.getElementById('coverFileInput');
     document.getElementById('coverPickerBox')?.addEventListener('click', () => {
