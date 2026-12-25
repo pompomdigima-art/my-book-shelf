@@ -781,6 +781,17 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const canvas = document.getElementById('dinoCanvas');
     if (!canvas) return;
 
+    // [v3.1.4] 設定開關連動：未啟用時完全隱藏 Canvas 並釋放控制器 (不耗電)
+    if (!state.enableDinoTrack) {
+      if (dinoTrackController) {
+        dinoTrackController.destroy();
+        dinoTrackController = null;
+      }
+      canvas.style.display = 'none';
+      return;
+    }
+
+    canvas.style.display = 'block';
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(180, Math.round((rect.width || 280) * dpr));
@@ -793,6 +804,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     }
 
     dinoTrackController = new DinoTrackController(canvas, {
+      style: state.dinoStyle, // [v3.1.4] 傳入選擇的雙風格 (pixel / retro)
       treeCount: 3,
       weather: {
         weatherType: 'clear',
