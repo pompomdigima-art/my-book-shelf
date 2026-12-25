@@ -427,6 +427,7 @@
         }
       }
     }
+  }
     
   global.DinoTrackSurprise = {
     pickRandomCompanion,
