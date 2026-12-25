@@ -162,7 +162,7 @@
         const dinoX = Math.min(rect.width * 0.44, 220);
         const nearCompanion = this.companion !== 'none' && Math.abs(clickX - (dinoX - 52)) < 36;
 
-        iif (this.jumpHeight <= 1) {
+        if (this.jumpHeight <= 1) {
           this.jumpVelocity = isDoubleTap || nearCompanion ? 340 : 230;
         }
         if (isDoubleTap || nearCompanion) {
