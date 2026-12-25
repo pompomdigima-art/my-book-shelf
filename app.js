@@ -1277,6 +1277,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   }
 
   function closeModal(id) {
+    // [v3.0.0] 無論透過任何方式關閉掃描視窗，均強制釋放相機鏡頭
+    if (id === 'scannerModal') {
+      releaseScannerMediaOnly();
+    }
     const m = document.getElementById(id);
     if (m) {
       m.classList.remove('open');
@@ -2145,20 +2149,26 @@ async function lookupIsbn(rawIsbn) {
     scannerLocked = false;
     try {
       if (codeReader) {
-        codeReader.reset();
+        codeReader.reset?.();
         codeReader = null;
       }
     } catch {}
     try {
       if (scannerStream) {
-        scannerStream.getTracks().forEach((tr) => tr.stop());
+        scannerStream.getTracks().forEach((tr) => {
+          tr.stop();
+          tr.enabled = false;
+        });
         scannerStream = null;
       }
     } catch {}
     const videoEl = document.getElementById('scannerVideo');
     if (videoEl) {
-      videoEl.pause?.();
-      videoEl.srcObject = null;
+      try {
+        videoEl.pause?.();
+        videoEl.srcObject = null;
+        videoEl.load?.();
+      } catch {}
     }
   }
 
