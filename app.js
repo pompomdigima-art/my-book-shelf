@@ -2609,7 +2609,13 @@ async function lookupIsbn(rawIsbn) {
         if (!text) return;
         scannerLocked = true;
         stopScannerModal();
-        openEditModal(null, { defaultMediaType: 'book' });
+
+        // [v3.1.3] 若編輯 Modal 已開啟則直接帶入，否則新建 Modal
+        const editModal = document.getElementById('editModal');
+        const isEditOpen = editModal && editModal.classList.contains('open');
+        if (!isEditOpen) {
+          openEditModal(null, { defaultMediaType: 'novel' });
+        }
         const isbnInp = document.getElementById('fIsbn');
         if (isbnInp) isbnInp.value = text;
         lookupIsbn(text);
