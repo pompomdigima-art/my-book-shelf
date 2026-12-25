@@ -924,6 +924,82 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       });
     }
 
+    // [v2.9.4]解析集數數字（供系列代表集挑最大 volume 使用，非正篇/無數字則退回 -1）
+  function parseVolumeNumber(volText) {
+    if (typeof volText === 'number' && Number.isFinite(volText)) return volText;
+    const m = String(volText || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? Number(m[1]) : -1;
+  }
+
+  // [v2.9.4]集數類型權重：正篇優先，避免外傳/特別篇/再版搶走代表集狀態
+  const EDITION_RANK = {
+    main: 4,
+    reissue: 3,
+    side: 2,
+    special: 1
+  };
+
+  function pickSeriesRepresentativeItem(members) {
+    if (!Array.isArray(members) || members.length === 0) return null;
+    const score = (it) => [
+      EDITION_RANK[it?.editionType] || EDITION_RANK.main,
+      parseVolumeNumber(it?.volume),
+      Number(it?.updatedAt) || 0
+    ];
+    return [...members].sort((a, b) => {
+      const sa = score(a);
+      const sb = score(b);
+      for (let i = 0; i < 3; i++) {
+        if (sb[i] !== sa[i]) return sb[i] - sa[i];
+      }
+      return 0;
+    })[0];
+  }
+
+  // [v2.9.4]計算列表上方一行摘要（系列合輯算 1 筆，只列出數量 > 0 的狀態）
+  function buildShelfSummaryText(entries) {
+    const list = Array.isArray(entries) ? entries : [];
+    const statusCounts = {
+      reading: 0,
+      done: 0,
+      preorder: 0,
+      buy: 0,
+      wishlist: 0
+    };
+
+    for (const entry of list) {
+      let st = 'done';
+      if (entry.kind === 'series') {
+        const rep = pickSeriesRepresentativeItem(entry.members || entry.info?.members || []);
+        st = rep?.status || entry.info?.latestItem?.status || 'done';
+      } else {
+        st = entry.item?.status || 'done';
+      }
+      if (statusCounts[st] !== undefined) statusCounts[st] += 1;
+    }
+
+    const parts = [];
+    const order = ['reading', 'done', 'preorder', 'buy', 'wishlist'];
+    for (const key of order) {
+      if (statusCounts[key] > 0) {
+        parts.push(`${getStatusLabel(key)} ${statusCounts[key]}`);
+      }
+    }
+
+    const scopeLabel = state.mediaFilter === 'all'
+      ? getLangDict().allMedia
+      : getMediaLabel(state.mediaFilter);
+    const tabLabel = state.tabFilter === 'all'
+      ? getLangDict().allTab
+      : (['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(state.tabFilter)
+        ? getStatusLabel(state.tabFilter)
+        : getCategoryDisplayName(state.tabFilter, state.lang));
+
+    const heading = state.tabFilter === 'all' ? scopeLabel : `${scopeLabel} · ${tabLabel}`;
+    const detail = parts.length > 0 ? `，其中${parts.join('、')}` : '';
+    return `${heading} · 共 ${list.length} 筆（系列合輯以 1 筆計）${detail}`;
+  }
+
     return entries;
   }
 
@@ -999,6 +1075,17 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     container.className = `shelf-grid view-${state.view}`;
     const entries = getFilteredEntries();
+    
+    // [v2.9.4] 列表上方摘要列：分頁標籤不塞數字，只在切換後顯示一行摘要
+    let summaryBar = document.getElementById('shelfSummaryBar');
+    if (!summaryBar) {
+      summaryBar = document.createElement('div');
+      summaryBar.id = 'shelfSummaryBar';
+      summaryBar.style.cssText = 'margin: 8px 14px 0; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--sub);';
+      container.parentNode?.insertBefore(summaryBar, container);
+    }
+    summaryBar.textContent = buildShelfSummaryText(entries);
+    
     const totalPages = Math.max(1, Math.ceil(entries.length / state.pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
 
