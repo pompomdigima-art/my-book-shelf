@@ -2002,16 +2002,16 @@ function renderActiveChipsAndBatchBar(entries) {
   //  狀態為「已完成(done)」時隱藏閱讀／追更進度面板，避免已完成還顯示進度框
 function syncCompletionProgressPanels() {
   const statusVal = document.getElementById('fStatus')?.value || 'done';
-  const mediaType = document.getElementById('fMediaType')?.value || 'book';
+  const mediaType = document.getElementById('fMediaType')?.value || 'novel';
   const bookProg = document.getElementById('bookProgressPanel');
   const epProg = document.getElementById('episodeProgressPanel');
 
-  if (statusVal === 'done') {
-    if (bookProg) bookProg.style.display = 'none';
-    if (epProg) epProg.style.display = 'none';
-    return;
-  }
-  syncMediaFormPanels(mediaType);
+  // [v3.1.3] 僅當狀態為【進行中 / 追番中 (reading)】時才顯示進度輸入框，其餘狀態均自動隱藏
+  const isReading = statusVal === 'reading';
+  const isBookLike = mediaType === 'novel' || mediaType === 'manga' || mediaType === 'book';
+
+  if (bookProg) bookProg.style.display = (isReading && isBookLike) ? 'block' : 'none';
+  if (epProg) epProg.style.display = (isReading && !isBookLike) ? 'block' : 'none';
 }
   
   function renderFormTagSelector() {
