@@ -1360,6 +1360,8 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
         if (state.selectedCategories.has(c)) state.selectedCategories.delete(c);
         else state.selectedCategories.add(c);
         renderTabsBar();
+        renderSubCategoryBar(); // 補齊：同步刷新次級標籤列
+        renderActiveChipsAndBatchBar(getFilteredEntries()); // 補齊：同步更新 Active Chips
         renderShelf();
       });
     });
