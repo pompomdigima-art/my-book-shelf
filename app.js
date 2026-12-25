@@ -923,7 +923,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         return 0;
       });
     }
-
+    
+    return entries;
+  }
     // [v2.9.4]解析集數數字（供系列代表集挑最大 volume 使用，非正篇/無數字則退回 -1）
   function parseVolumeNumber(volText) {
     if (typeof volText === 'number' && Number.isFinite(volText)) return volText;
@@ -955,10 +957,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       return 0;
     })[0];
   }
-    
-    return entries;
-  }
-
+  
   // [v2.9.4]計算列表上方一行摘要（系列合輯算 1 筆，只列出數量 > 0 的狀態）
   function buildShelfSummaryText(entries) {
     const list = Array.isArray(entries) ? entries : [];
