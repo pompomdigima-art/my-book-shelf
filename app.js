@@ -1123,6 +1123,152 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return `<div class="cover-placeholder">${escapeHtml(fallbackTitle || '無封面')}</div>`;
   }
 
+  // [v3.0.0] 渲染已套用條件膠囊 (Active Chips) 與批量整理工具列
+  function renderActiveChipsAndBatchBar(entries) {
+    let summaryWrap = document.getElementById('shelfSummaryWrap');
+    if (!summaryWrap) {
+      summaryWrap = document.createElement('div');
+      summaryWrap.id = 'shelfSummaryWrap';
+      summaryWrap.style.cssText = 'margin: 8px 14px 0;';
+      const container = document.getElementById('shelfContainer');
+      container?.parentNode?.insertBefore(summaryWrap, container);
+    }
+
+    const hasMedia = state.mediaFilter !== 'all';
+    const hasTab = state.tabFilter !== 'all';
+    const hasSearch = Boolean(state.searchQuery.trim());
+    const isFiltered = hasMedia || hasTab || hasSearch;
+
+    let html = `
+      <div id="shelfSummaryBar" style="padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--sub); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+        <span>${escapeHtml(buildShelfSummaryText(entries))}</span>
+        <button type="button" id="toggleBatchBtn" class="btn" style="padding: 3px 8px; font-size: 11px; height: 26px; border-radius: 6px; background: ${state.isBatchMode ? 'var(--primary)' : 'var(--bg)'}; color: ${state.isBatchMode ? '#fff' : 'var(--main)'}; border: 1px solid var(--border);">
+          ${state.isBatchMode ? '✓ 退出批量' : '☑️ 批量整理'}
+        </button>
+      </div>
+    `;
+
+    // 1. 渲染條件膠囊 Active Chips
+    if (isFiltered) {
+      const chips = [];
+      if (hasMedia) {
+        chips.push(`<span class="active-chip" data-clear="media">${escapeHtml(getMediaLabel(state.mediaFilter))} ✕</span>`);
+      }
+      if (hasTab) {
+        const tabLbl = ['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(state.tabFilter)
+          ? getStatusLabel(state.tabFilter)
+          : getCategoryDisplayName(state.tabFilter, state.lang);
+        chips.push(`<span class="active-chip" data-clear="tab">${escapeHtml(tabLbl)} ✕</span>`);
+      }
+      if (hasSearch) {
+        chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
+      }
+      chips.push(`<span class="active-chip clear-all" data-clear="all">重設全部 ✕</span>`);
+
+      html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
+    }
+
+    // 2. 渲染批量整理工具列
+    if (state.isBatchMode) {
+      const selCount = state.batchSelectedIds.size;
+      html += `
+        <div class="batch-action-bar" style="margin-top: 8px; padding: 10px 14px; background: var(--primary-bg, rgba(79,70,229,0.08)); border: 1px dashed var(--primary); border-radius: 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px;">
+          <div>已選取 <strong>${selCount}</strong> 項</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" id="batchSelectAllBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全選本頁</button>
+            <button type="button" id="batchClearSelectBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">全不選</button>
+            <button type="button" id="batchMarkDoneBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--success, #10b981); color: #fff;">改為已完成</button>
+            <button type="button" id="batchDeleteBtn" class="btn" style="padding: 4px 8px; font-size: 11px; background: var(--danger, #ef4444); color: #fff;">刪除選取</button>
+          </div>
+        </div>
+      `;
+    }
+
+    summaryWrap.innerHTML = html;
+
+    // 事件監聽：膠囊單獨點擊獨立重置
+    summaryWrap.querySelectorAll('.active-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const target = chip.dataset.clear;
+        if (target === 'media') state.mediaFilter = 'all';
+        if (target === 'tab') state.tabFilter = 'all';
+        if (target === 'search') {
+          state.searchQuery = '';
+          const si = document.getElementById('searchInput');
+          if (si) si.value = '';
+        }
+        if (target === 'all') {
+          state.mediaFilter = 'all';
+          state.tabFilter = 'all';
+          state.searchQuery = '';
+          const si = document.getElementById('searchInput');
+          if (si) si.value = '';
+        }
+        state.currentPage = 1;
+        renderMediaBar();
+        renderTabsBar();
+        renderShelf();
+      });
+    });
+
+    // 事件監聽：批量開關切換
+    document.getElementById('toggleBatchBtn')?.addEventListener('click', () => {
+      state.isBatchMode = !state.isBatchMode;
+      if (!state.isBatchMode) state.batchSelectedIds.clear();
+      renderShelf();
+    });
+
+    // 事件監聽：批量動作（全選 / 改為已完成 / 刪除）
+    if (state.isBatchMode) {
+      document.getElementById('batchSelectAllBtn')?.addEventListener('click', () => {
+        const currentEntries = getFilteredEntries();
+        currentEntries.forEach((e) => {
+          if (e.kind === 'series') e.members.forEach((m) => state.batchSelectedIds.add(m.id));
+          else if (e.item) state.batchSelectedIds.add(e.item.id);
+        });
+        renderShelf();
+      });
+
+      document.getElementById('batchClearSelectBtn')?.addEventListener('click', () => {
+        state.batchSelectedIds.clear();
+        renderShelf();
+      });
+
+      document.getElementById('batchMarkDoneBtn')?.addEventListener('click', async () => {
+        if (state.batchSelectedIds.size === 0) { showToast('請先選取要變更的作品'); return; }
+        for (const id of state.batchSelectedIds) {
+          const item = allItems.find((x) => x.id === id);
+          if (item) {
+            item.status = 'done';
+            item.updatedAt = Date.now();
+            await dbPut(item);
+          }
+        }
+        await refreshAllItems();
+        showToast(`已將 ${state.batchSelectedIds.size} 項更新為已完成`);
+        state.batchSelectedIds.clear();
+        renderTabsBar();
+        renderShelf();
+      });
+
+      document.getElementById('batchDeleteBtn')?.addEventListener('click', async () => {
+        const count = state.batchSelectedIds.size;
+        if (count === 0) { showToast('請先選取要刪除的作品'); return; }
+        const ok = window.confirm(`確定要刪除選取的 ${count} 項收藏嗎？刪除後無法恢復。`);
+        if (!ok) return;
+
+        for (const id of state.batchSelectedIds) {
+          await dbDelete(id);
+        }
+        await refreshAllItems();
+        showToast(`已刪除 ${count} 項作品`);
+        state.batchSelectedIds.clear();
+        renderTabsBar();
+        renderShelf();
+      });
+    }
+  }
+
   function renderShelf() {
     const container = document.getElementById('shelfContainer');
     const pagBar = document.getElementById('paginationBar');
@@ -1131,15 +1277,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     container.className = `shelf-grid view-${state.view}`;
     const entries = getFilteredEntries();
     
-    // [v2.9.4] 列表上方摘要列：分頁標籤不塞數字，只在切換後顯示一行摘要
-    let summaryBar = document.getElementById('shelfSummaryBar');
-    if (!summaryBar) {
-      summaryBar = document.createElement('div');
-      summaryBar.id = 'shelfSummaryBar';
-      summaryBar.style.cssText = 'margin: 8px 14px 0; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--sub);';
-      container.parentNode?.insertBefore(summaryBar, container);
-    }
-    summaryBar.textContent = buildShelfSummaryText(entries);
+    // [v3.0.0] 渲染畫面上方摘要、Active Chips 條件膠囊與批量整理工具列
+    renderActiveChipsAndBatchBar(entries);
     
     const totalPages = Math.max(1, Math.ceil(entries.length / state.pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
@@ -1163,9 +1302,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     if (state.view === 'small') {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
+          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           return `
-            <div class="small-card" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+            <div class="small-card ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
+                ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
                 ${renderCoverHtml(entry.cover, entry.title)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
               </div>
@@ -1174,9 +1315,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           `;
         }
         const it = entry.item;
+        const isSel = state.batchSelectedIds.has(it.id);
         return `
-          <div class="small-card" data-id="${escapeHtml(it.id)}">
-            <div class="cover-wrap">${renderCoverHtml(it.cover, it.title)}</div>
+          <div class="small-card ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
+            <div class="cover-wrap">
+              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
+              ${renderCoverHtml(it.cover, it.title)}
+            </div>
             <div class="small-card-title">${escapeHtml(it.title)}</div>
           </div>
         `;
@@ -1184,10 +1329,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     } else if (state.view === 'list') {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
+          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           const sumTxt = t.seriesSummary(entry.info.owned, entry.info.pending);
           const matchBadge = typeof entry.matchedCount === 'number' ? ` · 符合 ${entry.matchedCount} 筆` : '';
           return `
-            <div class="list-row" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+            <div class="list-row ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
               <div class="list-thumb">${isSafeImageSrc(entry.cover) ? `<img src="${escapeHtml(entry.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" />` : '系列'}</div>
               <div class="list-body">
                 <div class="list-title">📚 ${escapeHtml(entry.title)}${entry.seriesOriginalTitle ? ` <span style="font-weight:400;color:var(--sub);font-size:12px;">(${escapeHtml(entry.seriesOriginalTitle)})</span>` : ''}</div>
@@ -1201,9 +1348,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           `;
         }
         const it = entry.item;
+        const isSel = state.batchSelectedIds.has(it.id);
         const prog = getProgressSummaryText(it);
         return `
-          <div class="list-row" data-id="${escapeHtml(it.id)}">
+          <div class="list-row ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
+            ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
             <div class="list-thumb">${isSafeImageSrc(it.cover) ? `<img src="${escapeHtml(it.cover)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" />` : '無圖'}</div>
             <div class="list-body">
               <div class="list-title">${escapeHtml(it.title)}</div>
@@ -1219,14 +1368,16 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     } else {
       container.innerHTML = pageItems.map((entry) => {
         if (entry.kind === 'series') {
+          const isSel = entry.members.every((m) => state.batchSelectedIds.has(m.id));
           const sumTxt = t.seriesSummary(entry.info.owned, entry.info.pending);
           const matchBadge = typeof entry.matchedCount === 'number' ? `符合 ${entry.matchedCount} 筆` : '';
           const trackHint = entry.info.lastProgressItem
             ? `${t.lastWatched}：${entry.info.lastProgressItem.volume || entry.info.lastProgressItem.title}`
             : (entry.info.latestItem ? `${t.latestItem}：${entry.info.latestItem.volume || entry.info.latestItem.title}` : '');
           return `
-            <div class="book-card is-series" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
+            <div class="book-card is-series ${isSel ? 'batch-selected' : ''}" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
+                ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
                 ${renderCoverHtml(entry.cover, entry.title)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
                 <span class="page-pill">${escapeHtml(sumTxt)}</span>
@@ -1247,6 +1398,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         }
 
         const it = entry.item;
+        const isSel = state.batchSelectedIds.has(it.id);
         const progTxt = getProgressSummaryText(it);
         const perkCount = (it.perksList || []).length;
         const cat1 = (it.categories || [])[0] ? getCategoryDisplayName(it.categories[0], state.lang) : '';
@@ -1259,8 +1411,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         const showBar = it.status === 'reading' && pct > 0;
 
         return `
-          <div class="book-card" data-id="${escapeHtml(it.id)}">
+          <div class="book-card ${isSel ? 'batch-selected' : ''}" data-id="${escapeHtml(it.id)}">
             <div class="cover-wrap">
+              ${state.isBatchMode ? `<input type="checkbox" class="batch-chk" ${isSel ? 'checked' : ''} disabled />` : ''}
               ${renderCoverHtml(it.cover, it.title)}
               <span class="badge ${escapeHtml(it.status)}">${escapeHtml(getStatusLabel(it.status))}</span>
               ${progTxt ? `<span class="page-pill">${escapeHtml(progTxt)}</span>` : ''}
@@ -1282,6 +1435,66 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         `;
       }).join('');
     }
+
+    // 事件點擊處理（一般模式開彈窗 / 批量模式切換選取）
+    container.querySelectorAll('[data-id]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (state.isBatchMode) {
+          const id = el.dataset.id;
+          if (state.batchSelectedIds.has(id)) {
+            state.batchSelectedIds.delete(id);
+          } else {
+            state.batchSelectedIds.add(id);
+          }
+          renderShelf();
+          return;
+        }
+        state.returnToSeriesAfterDetail = false;
+        openDetailModal(el.dataset.id);
+      });
+    });
+
+    container.querySelectorAll('[data-series]').forEach((el) => {
+      el.addEventListener('click', () => {
+        if (state.isBatchMode) {
+          const seriesName = el.dataset.series;
+          const mediaType = el.dataset.media;
+          const members = getSeriesMembers(seriesName, mediaType);
+          const allChecked = members.every((m) => state.batchSelectedIds.has(m.id));
+          members.forEach((m) => {
+            if (allChecked) state.batchSelectedIds.delete(m.id);
+            else state.batchSelectedIds.add(m.id);
+          });
+          renderShelf();
+          return;
+        }
+        openSeriesModal(el.dataset.series, el.dataset.media);
+      });
+    });
+
+    // 原有的分頁條渲染邏輯
+    if (totalPages > 1) {
+      const buttons = [];
+      buttons.push(`<button type="button" class="page-btn" data-p="${state.currentPage - 1}" ${state.currentPage <= 1 ? 'disabled' : ''}>‹</button>`);
+      for (let p = 1; p <= totalPages; p++) {
+        buttons.push(`<button type="button" class="page-btn ${p === state.currentPage ? 'active' : ''}" data-p="${p}">${p}</button>`);
+      }
+      buttons.push(`<button type="button" class="page-btn" data-p="${state.currentPage + 1}" ${state.currentPage >= totalPages ? 'disabled' : ''}>›</button>`);
+      pagBar.innerHTML = buttons.join('');
+      pagBar.querySelectorAll('.page-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = Number(btn.dataset.p);
+          if (p >= 1 && p <= totalPages) {
+            state.currentPage = p;
+            renderShelf();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      });
+    } else {
+      pagBar.innerHTML = '';
+    }
+  }
 
     container.querySelectorAll('[data-id]').forEach((el) => {
       el.addEventListener('click', () => {
