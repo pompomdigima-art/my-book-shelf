@@ -3512,6 +3512,25 @@ async function lookupIsbn(rawIsbn) {
       renderShelf();
     });
 
+    // [v3.1.4] 小恐龍夥伴開關與雙風格選單事件監聽
+    const enableDinoChk = document.getElementById('enableDinoChk');
+    const dinoStyleSelect = document.getElementById('dinoStyleSelect');
+
+    if (enableDinoChk) enableDinoChk.checked = state.enableDinoTrack;
+    if (dinoStyleSelect) dinoStyleSelect.value = state.dinoStyle;
+
+    enableDinoChk?.addEventListener('change', (e) => {
+      state.enableDinoTrack = Boolean(e.target.checked);
+      localStorage.setItem('vault_enable_dino', String(state.enableDinoTrack));
+      initDinoTrack();
+    });
+
+    dinoStyleSelect?.addEventListener('change', (e) => {
+      state.dinoStyle = e.target.value;
+      localStorage.setItem('vault_dino_style', state.dinoStyle);
+      initDinoTrack();
+    });
+
     document.getElementById('exportJsonBtn')?.addEventListener('click', exportBackupJson);
     const importFileInput = document.getElementById('importFileInput');
     document.getElementById('importJsonBtn')?.addEventListener('click', () => {
