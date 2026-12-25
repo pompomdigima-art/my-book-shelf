@@ -1725,3 +1725,49 @@ body.theme-dark .weather-badge {
 .toast.show {
   opacity: 1;
 }
+
+/* [v3.0.0] 已套用條件膠囊 (Active Chips) 樣式 */
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 11px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+.active-chip:hover {
+  background: var(--primary);
+  color: #fff;
+}
+.active-chip.clear-all {
+  border-color: var(--sub);
+  color: var(--sub);
+}
+.active-chip.clear-all:hover {
+  background: var(--sub);
+  color: #fff;
+}
+
+/* [v3.0.0] 批量整理模式 (Batch Mode) 勾選框與選中外框樣式 */
+.batch-chk {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  pointer-events: none;
+}
+.book-card.batch-selected,
+.small-card.batch-selected,
+.list-row.batch-selected {
+  outline: 2px solid var(--primary);
+  border-radius: 10px;
+}
