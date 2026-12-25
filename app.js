@@ -1576,6 +1576,13 @@ function renderShelf() {
     }
   }
 
+function renderCoverHtml(cover, title = '') {
+  if (isSafeImageSrc(cover)) {
+    return `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" loading="lazy" />`;
+  }
+  return `<div class="cover-placeholder">${escapeHtml(title || '無封面')}</div>`;
+}
+  
 function renderActiveChipsAndBatchBar(entries) {
     let summaryWrap = document.getElementById('shelfSummaryWrap');
     if (!summaryWrap) {
