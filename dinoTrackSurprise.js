@@ -291,7 +291,7 @@
       ctx.save();
       ctx.translate(x, y);
       // 瘦瘦的修長比例：X 稍微收斂、Y 稍微拉長
-      const scaleX = scale * 0.82;
+      const scaleX = scale * 0.9;
       const scaleY = scale * 1.08;
       ctx.scale(scaleX, scaleY);
 
@@ -362,7 +362,7 @@
 
       ctx.save();
       ctx.translate(x, y);
-      ctx.scale(0.84, 1.06);
+      ctx.scale(0.9, 1.06);
 
       const bodyColor = kind === 'cat' ? '#F2A65A' : '#C89D7C';
       ctx.fillStyle = bodyColor;
