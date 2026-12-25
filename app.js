@@ -1496,42 +1496,6 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     }
   }
 
-    container.querySelectorAll('[data-id]').forEach((el) => {
-      el.addEventListener('click', () => {
-        state.returnToSeriesAfterDetail = false;
-        openDetailModal(el.dataset.id);
-      });
-    });
-
-    container.querySelectorAll('[data-series]').forEach((el) => {
-      el.addEventListener('click', () => {
-        openSeriesModal(el.dataset.series, el.dataset.media);
-      });
-    });
-
-    if (totalPages > 1) {
-      const buttons = [];
-      buttons.push(`<button type="button" class="page-btn" data-p="${state.currentPage - 1}" ${state.currentPage <= 1 ? 'disabled' : ''}>‹</button>`);
-      for (let p = 1; p <= totalPages; p++) {
-        buttons.push(`<button type="button" class="page-btn ${p === state.currentPage ? 'active' : ''}" data-p="${p}">${p}</button>`);
-      }
-      buttons.push(`<button type="button" class="page-btn" data-p="${state.currentPage + 1}" ${state.currentPage >= totalPages ? 'disabled' : ''}>›</button>`);
-      pagBar.innerHTML = buttons.join('');
-      pagBar.querySelectorAll('.page-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const p = Number(btn.dataset.p);
-          if (p >= 1 && p <= totalPages) {
-            state.currentPage = p;
-            renderShelf();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-      });
-    } else {
-      pagBar.innerHTML = '';
-    }
-  }
-
   // =========================================================================
   // 8. 詳情 Modal、系列返回、複製建下一筆與可切上一張/下一張＋最愛燈箱
   // =========================================================================
