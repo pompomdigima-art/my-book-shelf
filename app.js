@@ -375,7 +375,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     const validTypes = ['book', 'movie', 'anime', 'series'];
     const mediaType = validTypes.includes(raw.mediaType) ? raw.mediaType : 'book';
-
+    
+// 集數類型相容：舊資料無此欄位時預設 main（正篇）
+    const validEditionTypes = ['main', 'reissue', 'side', 'special'];
+    const editionType = validEditionTypes.includes(raw.editionType) ? raw.editionType : 'main';
+// 集數類型相容
+    
     const validStatuses = ['done', 'reading', 'preorder', 'buy', 'wishlist'];
     const status = validStatuses.includes(raw.status) ? raw.status : 'done';
 
@@ -388,6 +393,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return {
       id: sanitizeText(String(raw.id || ''), 80) || `item_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
       mediaType,
+      editionType,
       title,
       originalTitle: sanitizeText(raw.originalTitle, 240),
       author: sanitizeText(raw.author, 160),
@@ -1514,6 +1520,21 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     }
   }
 
+  //  狀態為「已完成(done)」時隱藏閱讀／追更進度面板，避免已完成還顯示進度框
+function syncCompletionProgressPanels() {
+  const statusVal = document.getElementById('fStatus')?.value || 'done';
+  const mediaType = document.getElementById('fMediaType')?.value || 'book';
+  const bookProg = document.getElementById('bookProgressPanel');
+  const epProg = document.getElementById('episodeProgressPanel');
+
+  if (statusVal === 'done') {
+    if (bookProg) bookProg.style.display = 'none';
+    if (epProg) epProg.style.display = 'none';
+    return;
+  }
+  syncMediaFormPanels(mediaType);
+}
+  
   function renderFormTagSelector() {
     const wrap = document.getElementById('tagSelector');
     if (!wrap) return;
@@ -1641,7 +1662,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const mediaType = source?.mediaType || options.defaultMediaType || (state.mediaFilter !== 'all' ? state.mediaFilter : 'book');
     document.getElementById('fMediaType').value = mediaType;
     syncMediaFormPanels(mediaType);
-
+    // [STEP 3] 依目前狀態決定是否隱藏閱讀／追更進度面板
+    syncCompletionProgressPanels();
+    
     const draft = options.draft || null;
 
     if (draft) {
@@ -1680,6 +1703,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     if (seriesOrigInput) seriesOrigInput.value = matchedSeriesOrig;
 
     document.getElementById('fStatus').value = draft?.status || (isClone ? 'buy' : (source?.status || options.defaultStatus || 'done'));
+    // 同步帶入集數類型（舊資料缺省為 main 正篇）
+    const editionSel = document.getElementById('fEditionType');
+    if (editionSel) editionSel.value = source?.editionType || 'main';
     document.getElementById('fDate').value = existingItem?.date || new Date().toISOString().slice(0, 10);
 
     document.getElementById('fCurrentPage').value = isClone ? 0 : (source?.currentPage || '');
@@ -1780,6 +1806,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       {
         id: existingId || `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
         mediaType: document.getElementById('fMediaType').value,
+        editionType: document.getElementById('fEditionType')?.value || 'main'
         title,
         originalTitle: document.getElementById('fOriginalTitle').value,
         author: document.getElementById('fAuthor').value,
@@ -2606,6 +2633,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     document.getElementById('closeModalBtn')?.addEventListener('click', () => closeModal('editModal'));
     document.getElementById('fMediaType')?.addEventListener('change', (e) => syncMediaFormPanels(e.target.value));
+    // 切換狀態時即時隱藏或恢復閱讀／追更進度欄位
+    document.getElementById('fStatus')?.addEventListener('change', syncCompletionProgressPanels);
     document.getElementById('fAcquisition')?.addEventListener('change', (e) => {
       const row = document.getElementById('borrowSourceRow');
       if (row) row.style.display = e.target.value === 'borrowed' ? 'block' : 'none';
