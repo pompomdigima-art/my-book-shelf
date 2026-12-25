@@ -579,10 +579,14 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     perksWallOnlyFav: false,
 
     // [v3.1.2] 多選標籤與次級動態篩選狀態
-    selectedCategories: new Set(), // 支援多選標籤集合
-    matchMode: 'union',            // 'intersection' (交集 ∩) | 'union' (聯集 ∪，預設)
-    mangaSubRating: 'all',         // 'sfw' (清水) | 'nsfw' (澀澀) | 'all'
-    mangaStatusFilter: 'all'       // 'ongoing' (連載中) | 'completed' (已完結) | 'all'
+    selectedCategories: new Set(),
+    matchMode: 'union',
+    mangaSubRating: 'all',
+    mangaStatusFilter: 'all',
+
+    // [v3.1.4] 雙風格小恐龍夥伴與設定開關狀態
+    enableDinoTrack: localStorage.getItem('vault_enable_dino') !== 'false',
+    dinoStyle: localStorage.getItem('vault_dino_style') || 'pixel' // 'pixel' (8-Bit 像素風 A) | 'retro' (歐風復古風 D)
   };
 
   function getLangDict() {
