@@ -322,58 +322,80 @@
     _drawDino(ctx, x, y, { color, outfit, happy, stridePhase, scale = 0.72 }) {
       ctx.save();
       ctx.translate(x, y);
-      // 瘦瘦的修長比例：X 稍微收斂、Y 稍微拉長
+
+      // [v3.1.4] 8-Bit 極簡像素風 (A) 繪製邏輯
+      if (this.style === 'pixel') {
+        ctx.scale(scale * 1.1, scale * 1.1);
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(-12, -26, 20, 16); // 像素身體
+        ctx.fillRect(2, -40, 16, 16);   // 像素頭部
+
+        const legSwing = Math.sin(stridePhase) > 0 ? 3 : -3;
+        ctx.fillRect(-10 + legSwing, -10, 5, 10);
+        ctx.fillRect(2 - legSwing, -10, 5, 10);
+
+        // 像素眼睛
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(10, -36, 4, 4);
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(12, -34, 2, 2);
+
+        // 像素配件
+        if (outfit === 'raincoat') {
+          ctx.fillStyle = '#FFEB3B';
+          ctx.fillRect(-13, -27, 22, 18);
+        } else if (outfit === 'beanie') {
+          ctx.fillStyle = '#E53935';
+          ctx.fillRect(2, -44, 16, 5);
+        }
+        ctx.restore();
+        return;
+      }
+
+      // [v3.1.4] 歐風復古手繪風 (D) 繪製邏輯（帶圓眼鏡與手持小書本）
       const scaleX = scale * 0.9;
       const scaleY = scale * 1.08;
       ctx.scale(scaleX, scaleY);
 
-      // 身體（較窄、較修長）
-      ctx.fillStyle = color;
+      // 身體（暖綠色手繪質感）
+      ctx.fillStyle = '#558B2F';
       ctx.beginPath();
       ctx.ellipse(-5, -22, 14.5, 13.5, -0.18, 0, Math.PI * 2);
       ctx.fill();
 
-      // 頭部（略窄一點，避免大頭娃娃感）
+      // 頭部
       ctx.beginPath();
       ctx.roundRect(5, -41, 17, 16, 7);
       ctx.fill();
 
       const legSwing = Math.sin(stridePhase) * 5;
-      ctx.fillStyle = color;
+      ctx.fillStyle = '#558B2F';
       ctx.fillRect(-9 + legSwing, -10, 5.5, 10);
       ctx.fillRect(4 - legSwing, -10, 5.5, 10);
       
-      ctx.fillStyle = '#1F2933';
-      if (happy) {
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(17, -32, 2.6, Math.PI, 0);
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(17, -32, 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // 復古圓框眼鏡
+      ctx.strokeStyle = '#3E2723';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(15, -34, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
 
-      if (outfit === 'swim_ring') {
-        ctx.strokeStyle = '#FF6B6B';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(-4, -14, 18, 5, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      } else if (outfit === 'raincoat') {
-        ctx.fillStyle = 'rgba(255, 212, 59, 0.88)';
+      // 歐風捧書本
+      ctx.fillStyle = '#8D6E63';
+      ctx.fillRect(2, -22, 10, 13);
+      ctx.fillStyle = '#FFF8E1';
+      ctx.fillRect(4, -20, 8, 11);
+
+      // 配件
+      if (outfit === 'raincoat') {
+        ctx.fillStyle = 'rgba(255, 212, 59, 0.9)';
         ctx.beginPath();
         ctx.ellipse(-5, -20, 17, 11, -0.12, 0, Math.PI * 2);
         ctx.fill();
       } else if (outfit === 'beanie') {
-        ctx.fillStyle = '#E05A47';
+        ctx.fillStyle = '#D84315';
         ctx.beginPath();
         ctx.arc(13, -40, 9.5, Math.PI, 0);
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(13, -50, 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
