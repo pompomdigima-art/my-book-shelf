@@ -36,6 +36,29 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
   // [v3.0.0] 四語系完整分類字典（繁中 / 英 / 日 / 德）
   const CATEGORY_TRANSLATIONS = {
+    // [v3.1.1] 廣義地區/語系標籤
+    '華文': { 'zh-Hant': '華文', en: 'Chinese Literature', ja: '華文・中国語', de: 'Chinesisch' },
+    '日文翻譯': { 'zh-Hant': '日文翻譯', en: 'Japanese Trans.', ja: '邦訳・日本', de: 'Japanisch Trans.' },
+    '歐美翻譯': { 'zh-Hant': '歐美翻譯', en: 'Western Trans.', ja: '英米・欧米翻訳', de: 'Westlich Trans.' },
+    '台漫': { 'zh-Hant': '台漫', en: 'Taiwanese Manga', ja: '台湾マンガ', de: 'Taiwanischer Manga' },
+    '日漫': { 'zh-Hant': '日漫', en: 'Japanese Manga', ja: '日本マンガ', de: 'Japanischer Manga' },
+    '韓漫': { 'zh-Hant': '韓漫', en: 'Webtoon / Korean', ja: 'ウェブトゥーン・韓漫', de: 'Webtoon / Koreanisch' },
+    '美漫': { 'zh-Hant': '美漫', en: 'Western Comics', ja: 'アメコミ・欧米', de: 'US Comics' },
+    '國片': { 'zh-Hant': '國片', en: 'Domestic Movies', ja: '邦画・国産映画', de: 'Heimische Filme' },
+    '日影': { 'zh-Hant': '日影', en: 'Japanese Movies', ja: '日本映画', de: 'Japanische Filme' },
+    '韓影': { 'zh-Hant': '韓影', en: 'Korean Movies', ja: '韓国映画', de: 'Koreanische Filme' },
+    '美影/歐美': { 'zh-Hant': '美影/歐美', en: 'Hollywood / Western', ja: '洋画・欧米', de: 'Hollywood / Westlich' },
+    '陸港影': { 'zh-Hant': '陸港影', en: 'Chinese/HK Movies', ja: '中国・香港映画', de: 'Chinesische/HK Filme' },
+    '日本動畫': { 'zh-Hant': '日本動畫', en: 'Japanese Anime', ja: '日本アニメ', de: 'Japanisches Anime' },
+    '台灣/國產': { 'zh-Hant': '台灣/國產', en: 'Domestic Animation', ja: '台湾・国産アニメ', de: 'Heimisches Anime' },
+    '歐美動畫': { 'zh-Hant': '歐美動畫', en: 'Western Animation', ja: '海外・欧米アニメ', de: 'Westliches Anime' },
+    '中國動畫': { 'zh-Hant': '中國動畫', en: 'Chinese Animation', ja: '中国アニメ', de: 'Chinesisches Anime' },
+    '台劇': { 'zh-Hant': '台劇', en: 'Taiwan Drama', ja: '台湾ドラマ', de: 'Taiwanisches Drama' },
+    '韓劇': { 'zh-Hant': '韓劇', en: 'K-Drama', ja: '韓流・韓国ドラマ', de: 'K-Drama' },
+    '日劇': { 'zh-Hant': '日劇', en: 'J-Drama', ja: '日本ドラマ', de: 'J-Drama' },
+    '美劇/歐美': { 'zh-Hant': '美劇/歐美', en: 'US/Western Series', ja: '海外・米ドラマ', de: 'US/Westliche Serien' },
+    '陸劇': { 'zh-Hant': '陸劇', en: 'C-Drama', ja: '中国ドラマ', de: 'C-Drama' },
+    
     // 誠品書籍類別
     '文學小說': { 'zh-Hant': '文學小說', en: 'Fiction & Literature', ja: '文芸・小説', de: 'Belletristik' },
     '商業理財': { 'zh-Hant': '商業理財', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
@@ -81,10 +104,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       appTitle: '閱讀與影音收藏庫',
       searchPlaceholder: '搜尋書名、原文名、作者、出版社、系列、心得或特典...',
       allMedia: '全部',
-      mediaBook: '📚 書籍',
+      mediaNovel: '📚 小說',
+      mediaManga: '📖 漫畫',
       mediaMovie: '🎬 電影',
       mediaAnime: '✨ 動漫',
       mediaSeries: '📺 影集',
+      mediaBook: '📚 書籍',
       allTab: '全部',
       statusDone: '已完成 / 已看完',
       statusReading: '進行中 / 追番中',
@@ -124,11 +149,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     'en': {
       appTitle: 'Media & Book Vault',
       searchPlaceholder: 'Search title, original title, author, publisher, series, notes, perks...',
-      allMedia: 'All',
-      mediaBook: '📚 Books',
+      allMedia: '全部',
+      mediaNovel: '📚 Novel',
+      mediaManga: '📖 Manga',
       mediaMovie: '🎬 Movies',
       mediaAnime: '✨ Anime',
       mediaSeries: '📺 Series',
+      mediaBook: '📚 Books',
       allTab: 'All',
       statusDone: 'Completed',
       statusReading: 'In Progress',
@@ -169,10 +196,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       appTitle: '読書・映像コレクション庫',
       searchPlaceholder: 'タイトル、原題、著者、出版社、シリーズ、感想、特典を検索...',
       allMedia: 'すべて',
-      mediaBook: '📚 書籍',
+      mediaNovel: '📚 小説',
+      mediaManga: '📖 マンガ',
       mediaMovie: '🎬 映画',
       mediaAnime: '✨ アニメ',
       mediaSeries: '📺 ドラマ',
+      mediaBook: '📚 書籍',
       allTab: 'すべて',
       statusDone: '完了・視聴済',
       statusReading: '進行中・視聴中',
@@ -213,10 +242,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       appTitle: 'Medien- & Bucharchiv',
       searchPlaceholder: 'Titel, Originaltitel, Autor, Verlag, Reihe, Notizen, Extras suchen...',
       allMedia: 'Alle',
-      mediaBook: '📚 Bücher',
+      mediaNovel: '📚 Romane',
+      mediaManga: '📖 Manga',
       mediaMovie: '🎬 Filme',
       mediaAnime: '✨ Anime',
       mediaSeries: '📺 Serien',
+      mediaBook: '📚 Bücher',
       allTab: 'Alle',
       statusDone: 'Abgeschlossen',
       statusReading: 'Laufend',
@@ -796,12 +827,14 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // =========================================================================
   // 6. 篩選、排序、分頁與系列追更統計（接軌 seriesIntegrator.js）
   // =========================================================================
-  function getMediaLabel(type) {
+    function getMediaLabel(type) {
     const t = getLangDict();
-    if (type === 'book') return t.mediaBook;
+    if (type === 'novel') return t.mediaNovel || '📚 小說';
+    if (type === 'manga') return t.mediaManga || '📖 漫畫';
     if (type === 'movie') return t.mediaMovie;
     if (type === 'anime') return t.mediaAnime;
     if (type === 'series') return t.mediaSeries;
+    if (type === 'book') return t.mediaBook || t.mediaNovel;
     return t.allMedia;
   }
 
@@ -814,13 +847,19 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return t.statusDone;
   }
 
-  // [v3.0.0] 根據當前媒體類型（書籍 vs 影視）動態回傳適合且現有資料庫存在的分類
+  // [v3.1.1] 依據 6 大媒體類型動態載入專屬地區標籤與預設分類
   function getAllCategories(targetMedia = state.mediaFilter) {
     let baseList = DEFAULT_CATEGORIES;
-    if (targetMedia === 'book') {
-      baseList = DEFAULT_BOOK_CATEGORIES;
-    } else if (targetMedia === 'movie' || targetMedia === 'anime' || targetMedia === 'series') {
-      baseList = DEFAULT_MEDIA_CATEGORIES;
+    if (targetMedia === 'novel') {
+      baseList = ['華文', '日文翻譯', '歐美翻譯', '文學小說', '商業理財', '心理勵志', '人文史地', '社會科學', '藝術設計', '自然科普', '生活風格', '健康養生', '語言學習/工具書', '童書/青少年圖書', '其他'];
+    } else if (targetMedia === 'manga') {
+      baseList = ['台漫', '日漫', '韓漫', '美漫', '漫畫', '輕小說', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', 'LGBTQ+/BL', '其他'];
+    } else if (targetMedia === 'movie') {
+      baseList = ['國片', '日影', '韓影', '美影/歐美', '陸港影', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '犯罪戲劇', '恐怖驚悚', '紀錄片/真實故事', 'LGBTQ+/BL', '其他'];
+    } else if (targetMedia === 'anime') {
+      baseList = ['日本動畫', '台灣/國產', '歐美動畫', '中國動畫', '動漫/動畫', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '兒童家族', 'LGBTQ+/BL', '其他'];
+    } else if (targetMedia === 'series') {
+      baseList = ['台劇', '韓劇', '日劇', '美劇/歐美', '陸劇', '犯罪戲劇', '浪漫愛情', '懸疑驚悚', '喜劇', '科幻奇幻', '節目/實境秀', 'LGBTQ+/BL', '其他'];
     }
 
     const set = new Set(baseList.map(normalizeCategory));
@@ -831,7 +870,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     // 併入符合當前媒體類型的已收藏作品分類
     allItems.forEach((item) => {
-      if (targetMedia === 'all' || item.mediaType === targetMedia) {
+      if (
+        targetMedia === 'all' ||
+        item.mediaType === targetMedia ||
+        (targetMedia === 'novel' && item.mediaType === 'book') ||
+        (targetMedia === 'manga' && item.mediaType === 'book')
+      ) {
         (item.categories || []).forEach((c) => {
           const n = normalizeCategory(c);
           if (n) set.add(n);
@@ -901,15 +945,30 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ? normalizeCategory(state.tabFilter)
       : null;
 
-    const sourceItems = categoryTarget
+    let sourceItems = categoryTarget
       ? allItems.filter((it) => normalizeCategories(it.categories, it.category).includes(categoryTarget))
       : allItems;
 
+    // [v3.1.1] 舊資料相容與 6 大媒體精準過濾
+    if (state.mediaFilter !== 'all') {
+      sourceItems = sourceItems.filter((item) => {
+        if (item.mediaType === state.mediaFilter) return true;
+        if (item.mediaType === 'book') {
+          const cats = normalizeCategories(item.categories, item.category);
+          const isManga = cats.includes('漫畫') || cats.includes('輕小說');
+          if (state.mediaFilter === 'manga' && isManga) return true;
+          if (state.mediaFilter === 'novel' && !isManga) return true;
+        }
+        return false;
+      });
+    }
+
+    // [v3.1.1] 電腦版與手機版同步合併同系列作品
     const built = buildHomeDisplayItems(sourceItems, {
       mergeSeries: state.groupSeries,
       searchQuery: state.searchQuery,
       statusFilter: statusOrCat,
-      mediaFilter: state.mediaFilter
+      mediaFilter: 'all'
     });
 
     const entries = built.map((node) => {
@@ -1043,7 +1102,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   function renderMediaBar() {
     const bar = document.getElementById('mediaBar');
     if (!bar) return;
-    const types = ['all', 'book', 'movie', 'anime', 'series'];
+    // [v3.1.1] 拆分為 6 大媒體列
+    const types = ['all', 'novel', 'manga', 'movie', 'anime', 'series'];
     bar.innerHTML = types.map((tKey) => {
       const active = state.mediaFilter === tKey ? 'active' : '';
       return `<button type="button" class="media-pill ${active}" data-media="${escapeHtml(tKey)}">${escapeHtml(getMediaLabel(tKey))}</button>`;
