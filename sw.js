@@ -1,4 +1,5 @@
-const CACHE_NAME = 'vault-pwa-v4.0.0';
+// [v2.9.5] 升版淘汰舊快取，並補齊 index.html 載入的全域腳本
+const CACHE_NAME = 'vault-pwa-v2.9.5';
 const CORE_ASSETS = [
   './',
   './index.html',
