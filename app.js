@@ -519,7 +519,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     cropRotation: 0,
     lightboxItems: [],
     lightboxIndex: -1,
-    perksWallOnlyFav: false
+    perksWallOnlyFav: false,
 
     // [v3.0.0] 批量整理模式狀態
     isBatchMode: false,
