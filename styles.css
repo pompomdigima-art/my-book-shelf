@@ -1775,6 +1775,15 @@ body.theme-dark .weather-badge {
 /* [v3.1.2] 橫向標籤列補齊右側邊界與純符號按鈕樣式 */
 #tabsBar {
   padding-right: 16px !important;
+  transition: all 0.2s ease-in-out;
+}
+
+/* [v3.2.2] 分類標籤列全寬向下多行展開樣式 */
+#tabsBar.is-expanded {
+  flex-wrap: wrap !important;
+  overflow-x: visible !important;
+  white-space: normal !important;
+  padding-bottom: 8px !important;
 }
 
 .match-btn, .popover-btn {
