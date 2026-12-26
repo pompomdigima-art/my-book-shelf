@@ -1998,8 +1998,9 @@ function renderActiveChipsAndBatchBar(entries) {
   // =========================================================================
   // 9. 新增 / 編輯表單、複製建下一筆與儲存（接軌 alignSeriesName）
   // =========================================================================
-  function syncMediaFormPanels(mediaType) {
-    const isBook = mediaType === 'book';
+ function syncMediaFormPanels(mediaType) {
+    // [v3.2.1] 判定小說 (novel)、漫畫 (manga) 與傳統書籍 (book) 同屬圖書出版大類
+    const isBookLike = mediaType === 'novel' || mediaType === 'manga' || mediaType === 'book';
     const bookProg = document.getElementById('bookProgressPanel');
     const epProg = document.getElementById('episodeProgressPanel');
     const bookExtra = document.getElementById('bookExtraPanel');
@@ -2007,19 +2008,18 @@ function renderActiveChipsAndBatchBar(entries) {
     const lblAuthor = document.getElementById('lblAuthor');
     const lblPublisher = document.getElementById('lblPublisher');
 
-    if (bookProg) bookProg.style.display = isBook ? 'block' : 'none';
-    if (epProg) epProg.style.display = isBook ? 'none' : 'block';
-    if (bookExtra) bookExtra.style.display = isBook ? 'block' : 'none';
+    // 進度輸入框顯示由 syncCompletionProgressPanels 統一管控
+    if (bookExtra) bookExtra.style.display = isBookLike ? 'block' : 'none';
     if (movieExtra) movieExtra.style.display = mediaType === 'movie' ? 'block' : 'none';
 
     if (lblAuthor) {
-      lblAuthor.textContent = isBook ? '作者' : (mediaType === 'movie' ? '導演' : '原作／監督');
+      lblAuthor.textContent = isBookLike ? '作者' : (mediaType === 'movie' ? '導演' : '原作／監督');
     }
     if (lblPublisher) {
-      lblPublisher.textContent = isBook ? '出版社' : (mediaType === 'movie' ? '發行商' : '製作公司／平台');
+      lblPublisher.textContent = isBookLike ? '出版社' : (mediaType === 'movie' ? '發行商' : '製作公司／平台');
     }
 
-    // [v3.0.0] 當編輯表單的媒體類型改變時，同步重繪表單內的分類選單（誠品 vs Netflix）
+    // [v3.2.1] 當表單媒體切換時，同步重繪對應媒體的推薦標籤膠囊
     renderFormTagSelector();
   }
 
