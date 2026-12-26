@@ -2038,11 +2038,11 @@ function syncCompletionProgressPanels() {
   if (epProg) epProg.style.display = (isReading && !isBookLike) ? 'block' : 'none';
 }
   
-  function renderFormTagSelector() {
+    function renderFormTagSelector() {
     const wrap = document.getElementById('tagSelector');
     if (!wrap) return;
-    // [v3.0.0] 取得目前編輯表單中選擇的媒體類型（預設為書籍）
-    const currentMediaType = document.getElementById('fMediaType')?.value || state.mediaFilter || 'book';
+    // [v3.2.1] 取得當前 Modal 中選擇的 6 大媒體類型
+    const currentMediaType = document.getElementById('fMediaType')?.value || (state.mediaFilter !== 'all' ? state.mediaFilter : 'novel');
     const cats = getAllCategories(currentMediaType);
 
     wrap.innerHTML = cats.map((c) => {
