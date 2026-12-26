@@ -2165,9 +2165,21 @@ function syncCompletionProgressPanels() {
     document.getElementById('coverCandidatesRow').style.display = 'none';
     document.getElementById('isbnLookupStatus').textContent = '';
 
-    const mediaType = source?.mediaType || options.defaultMediaType || (state.mediaFilter !== 'all' ? state.mediaFilter : 'book');
-    document.getElementById('fMediaType').value = mediaType;
-    syncMediaFormPanels(mediaType);
+    // [v3.2.1] 動態補齊 Modal 內 fMediaType 下拉選單的 6 大媒體選項
+    const mediaSelect = document.getElementById('fMediaType');
+    if (mediaSelect) {
+      mediaSelect.innerHTML = `
+        <option value="novel">📚 小說</option>
+        <option value="manga">📖 漫畫</option>
+        <option value="movie">🎬 電影</option>
+        <option value="anime">✨ 動漫</option>
+        <option value="series">📺 影集</option>
+      `;
+    }
+
+    const mediaType = source?.mediaType || options.defaultMediaType || (state.mediaFilter !== 'all' ? state.mediaFilter : 'novel');
+    if (mediaSelect) mediaSelect.value = mediaType === 'book' ? 'novel' : mediaType;
+    syncMediaFormPanels(mediaSelect ? mediaSelect.value : mediaType);
     // [STEP 3] 依目前狀態決定是否隱藏閱讀／追更進度面板
     syncCompletionProgressPanels();
     
