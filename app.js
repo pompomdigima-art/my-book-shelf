@@ -1175,35 +1175,15 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // =========================================================================
   // 7. 渲染：Media Bar、Tabs、書架與分頁
   // =========================================================================
-  function renderMediaBar() {
-    const bar = document.getElementById('mediaBar');
-    if (!bar) return;
-    // [v3.1.1] 拆分為 6 大媒體列
-    const types = ['all', 'novel', 'manga', 'movie', 'anime', 'series'];
-    bar.innerHTML = types.map((tKey) => {
-      const active = state.mediaFilter === tKey ? 'active' : '';
-      return `<button type="button" class="media-pill ${active}" data-media="${escapeHtml(tKey)}">${escapeHtml(getMediaLabel(tKey))}</button>`;
-    }).join('');
-
-    bar.querySelectorAll('.media-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.mediaFilter = btn.dataset.media;
-        state.tabFilter = 'all'; // 切換媒體時自動跳回「全部」類別
-        state.currentPage = 1;
-        renderMediaBar();
-        renderTabsBar(); // 同步重繪分類標籤列
-        renderShelf();
-      });
-    });
-  }
-
   function renderTabsBar() {
     const bar = document.getElementById('tabsBar');
     if (!bar) return;
     const t = getLangDict();
     
-    // [v3.0.0] 保存點擊前的橫向捲動位置，防止重繪後自動彈回最左邊
     const prevScrollLeft = bar.scrollLeft;
+
+    // [v3.2.2] 連動套用全寬展開 CSS 類別
+    bar.classList.toggle('is-expanded', Boolean(state.isTabsExpanded));
 
     const statusTabs = [
       ['all', t.allTab],
@@ -1213,7 +1193,6 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ['wishlist', t.statusWishlist],
       ['done', t.statusDone]
     ];
-    // 依據當前媒體類型取得誠品/Netflix 動態分類
     const cats = getAllCategories(state.mediaFilter);
 
     let html = [
@@ -1222,29 +1201,35 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       ),
       ...cats.map((c) => {
         const displayName = getCategoryDisplayName(c, state.lang);
-        const active = state.tabFilter === c ? 'active' : '';
+        const active = state.selectedCategories.has(c) || state.tabFilter === c ? 'active' : '';
         return `<button type="button" class="tab ${active}" data-tab="${escapeHtml(c)}">${escapeHtml(displayName)}</button>`;
       })
     ].join('');
 
-    // [v3.1.2] 追加純符號 下拉快選按鈕
-    html += `<button type="button" id="togglePopBtn" class="tab popover-btn" title="更多分類" style="margin-left: auto; flex-shrink: 0;">▾</button>`;
+    // [v3.2.2] 按鈕圖示連動：展開時顯示 ▴，收合時顯示 ▾
+    const toggleIcon = state.isTabsExpanded ? '▴' : '▾';
+    html += `<button type="button" id="togglePopBtn" class="tab popover-btn" title="展開/收合標籤" style="margin-left: auto; flex-shrink: 0;">${toggleIcon}</button>`;
 
     bar.innerHTML = html;
-    bar.scrollLeft = prevScrollLeft; // 還原原本的捲動軸位置
+    if (!state.isTabsExpanded) bar.scrollLeft = prevScrollLeft;
     
-    // [v3.0.0] 加入電腦版滑鼠滾輪轉動自動轉換為橫向滑動
+    // [v3.2.2] 自動感測：無溢出時隱藏 ▾ 按鈕；有溢出或展開時顯示
+    const toggleBtn = document.getElementById('togglePopBtn');
+    if (toggleBtn) {
+      const hasOverflow = bar.scrollWidth > bar.clientWidth || state.isTabsExpanded;
+      toggleBtn.style.display = hasOverflow ? 'inline-block' : 'none';
+    }
+
     if (!bar.dataset.wheelBound) {
       bar.dataset.wheelBound = 'true';
       bar.addEventListener('wheel', (e) => {
-        if (e.deltaY !== 0) {
+        if (!state.isTabsExpanded && e.deltaY !== 0) {
           e.preventDefault();
           bar.scrollLeft += e.deltaY;
         }
       }, { passive: false });
     }
 
-   // 標籤多選點擊事件處理
     bar.querySelectorAll('.tab:not(.popover-btn)').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.tab;
@@ -1263,10 +1248,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       });
     });
 
-    // 點擊 ▾ 彈出網格 Pop-over 快選選單
+    // [v3.2.2] 點擊 ▾ / ▴ 直接切換全寬多行展開與單行滑動
     document.getElementById('togglePopBtn')?.addEventListener('click', (e) => {
       e.stopPropagation();
-      openCategoryPopover(cats);
+      state.isTabsExpanded = !state.isTabsExpanded;
+      renderTabsBar();
     });
 
     renderSubCategoryBar();
