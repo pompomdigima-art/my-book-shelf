@@ -61,6 +61,17 @@
         <span class="weather-badge" id="weatherBadge">--°</span>
       </div>
 
+      <!-- [v3.3.4] 頂部 Mini 音樂播放器 (預設佔據 4 格 = 40% 寬度) -->
+      <div class="mini-music-player" id="miniMusicPlayer">
+        <div class="player-info" id="playerTrackTitle">🎵 尚未播放音樂</div>
+        <div class="player-controls">
+          <button type="button" class="player-btn" id="playerPlayBtn" title="播放 / 暫停">▶</button>
+          <button type="button" class="player-btn" id="playerNextBtn" title="下一首">⏭</button>
+          <button type="button" class="player-btn" id="playerShuffleBtn" title="隨機播放模式">🔀</button>
+          <button type="button" class="player-btn" id="openMusicModalBtn" title="打開音樂庫">📂</button>
+        </div>
+      </div>
+
       <div class="right-controls">
         <div class="sort-group">
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
