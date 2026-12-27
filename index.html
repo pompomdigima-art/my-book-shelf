@@ -688,12 +688,15 @@
         <div class="sub-panel-title">📤 上傳音樂檔（支援 .mp3 / .m4a / .wav / .flac）</div>
         <div class="grid-2" style="margin-bottom:8px;">
           <div class="form-row" style="margin-bottom:0;">
-            <label for="musicCategorySelect">選擇上傳至分類</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <label for="musicCategorySelect" style="margin-bottom:0;">選擇上傳至分類</label>
+              <button type="button" class="copy-mini-btn" id="addCustomMusicCatBtn">＋ 新增分類</button>
+            </div>
             <select id="musicCategorySelect">
-              <option value="📖 沉浸閱讀">📖 沉浸閱讀</option>
-              <option value="☕ 咖啡廳">☕ 咖啡廳</option>
-              <option value="🌧️ 雨聲自然">🌧️ 雨聲自然</option>
-              <option value="🔥 動漫熱血">🔥 動漫熱血</option>
+              <option value="沉浸閱讀">沉浸閱讀</option>
+              <option value="咖啡廳">咖啡廳</option>
+              <option value="雨聲自然">雨聲自然</option>
+              <option value="動漫熱血">動漫熱血</option>
               <option value="其他">其他</option>
             </select>
           </div>
