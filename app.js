@@ -15,28 +15,65 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   const DB_VERSION = 2;
   const STORE_NAME = 'books';
 
-   // [v3.0.0] 誠品風格書籍預設分類（獨立拆分「漫畫」與「輕小說」）
-  const DEFAULT_BOOK_CATEGORIES = [
-    '文學小說', '商業理財', '心理勵志', '人文史地', '社會科學', '藝術設計',
-    '自然科普', '生活風格', '健康養生', '語言學習/工具書', '漫畫', '輕小說', '童書/青少年圖書'
-  ];
+  // =========================================================================
+  // [v3.4.0] 集中式全站分類地圖 (CATEGORY_CONFIG)
+  // 100% 純文字無 Icon 標籤，未來新增/修改只需在此處更動
+  // =========================================================================
+  const CATEGORY_CONFIG = {
+    // 4 大媒體類型 (全站僅此處保有 Icon)
+    mediaTypes: [
+      { key: 'book', label: '📚 書籍' },
+      { key: 'movie', label: '🎬 電影' },
+      { key: 'anime', label: '✨ 動漫' },
+      { key: 'series', label: '📺 影集' }
+    ],
 
-  // [v3.0.0] Netflix 風格影視預設分類（適用於電影 / 動漫 / 影集）
-  const DEFAULT_MEDIA_CATEGORIES = [
-    '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '犯罪戲劇',
-    '恐怖驚悚', '動漫/動畫', '紀錄片/真實故事', '節目/實境秀', '兒童家族', 'LGBTQ+/BL'
-  ];
+    // 【書籍】17 大主類別
+    bookMainCategories: [
+      '文學書', '漫畫', '輕小說', '藝術設計', '自然科普', '心理勵志',
+      '商業財經', '人文史哲', '社會科學', '語言學習', '考試用書', '親子教育',
+      '醫學保健', '食譜', '旅遊', '程式語言', '其他'
+    ],
 
-  // 綜合全預設分類（供備用與全部檢視）
-  const DEFAULT_CATEGORIES = [
-    ...DEFAULT_BOOK_CATEGORIES,
-    ...DEFAULT_MEDIA_CATEGORIES,
-    '其他'
-  ];
+    // 【書籍】雙層細項類別 (含全套 BL 與地區分類)
+    bookSubCategories: {
+      '文學書': [
+        '華文', '日文翻譯', '歐美翻譯',
+        '中文現代文學', '世界文學論集', '歐美文學', '世界文學', '日本文學', '韓國文學', '詩',
+        '武俠/歷史小說', '推理/驚悚小說', '言情小說', '科幻/奇幻小說', '其他類型'
+      ],
+      '漫畫': [
+        '台漫', '日漫', '韓漫', '美漫',
+        '科幻冒險', '熱血運動', '神怪靈異', '校園青春', '勵志搞笑', '政治宗教', '職場職人', '動漫畫冊', 'BL', 'GL/百合',
+        '連載中', '已完結', '清水', '澀澀', '校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅',
+        '先婚後愛', '巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '忠犬攻', '誘受/強受',
+        '黑化/執念', '雙性/孕期', 'BDSM/主奴', '人外/觸手'
+      ],
+      '輕小說': [
+        '華文', '日文翻譯', '歐美翻譯',
+        '奇幻魔法/科幻冒險', '驚悚推理/神怪靈異', '戀愛故事', 'BL', 'GL/百合', '無腦爽看', '轉生/異世界',
+        '連載中', '已完結', '清水', '澀澀', '校園', '職場', '年齡差', '演藝圈', '竹馬/青梅',
+        '先婚後愛', 'ABO', '年下攻', '忠犬攻', '誘受/強受', '黑化/執念'
+      ]
+    },
 
-  // [v3.0.0] 四語系完整分類字典（繁中 / 英 / 日 / 德）
+    // 【影視】綜合題材標籤 (動漫 / 電影 / 影集)
+    mediaCategories: [
+      '科幻/奇幻', '熱血/運動', '驚悚/推理', '神怪/靈異', '校園/青春', '勵志/搞笑',
+      '戀愛故事', '政治/宗教', '職場/職人', '武俠/歷史', '言情', 'BL', 'GL/百合',
+      '無腦爽看', '轉生/異世界', '同人/二次創作', '其他'
+    ],
+
+    // 【影視】專屬屬性/改編標籤 (可複選)
+    adaptationTags: [
+      '漫畫改編', '小說改編', '遊戲改編', '原創作品', '真人真事', '特攝/偶戲', '紀錄片'
+    ]
+  };
+
+  // [v3.4.0] 4 語系完整分類字典（繁中 / 英 / 日 / 德）
+  // 100% 對齊 CATEGORY_CONFIG 所有主分類、細項分類與改編屬性
   const CATEGORY_TRANSLATIONS = {
-    // [v3.1.1] 廣義地區/語系標籤
+    // 地區與來源標籤
     '華文': { 'zh-Hant': '華文', en: 'Chinese Literature', ja: '華文・中国語', de: 'Chinesisch' },
     '日文翻譯': { 'zh-Hant': '日文翻譯', en: 'Japanese Trans.', ja: '邦訳・日本', de: 'Japanisch Trans.' },
     '歐美翻譯': { 'zh-Hant': '歐美翻譯', en: 'Western Trans.', ja: '英米・欧米翻訳', de: 'Westlich Trans.' },
@@ -50,7 +87,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     '美影/歐美': { 'zh-Hant': '美影/歐美', en: 'Hollywood / Western', ja: '洋画・欧米', de: 'Hollywood / Westlich' },
     '陸港影': { 'zh-Hant': '陸港影', en: 'Chinese/HK Movies', ja: '中国・香港映画', de: 'Chinesische/HK Filme' },
     '日本動畫': { 'zh-Hant': '日本動畫', en: 'Japanese Anime', ja: '日本アニメ', de: 'Japanisches Anime' },
-    '台灣/國產': { 'zh-Hant': '台灣/國產', en: 'Domestic Animation', ja: '台湾・国産アニメ', de: 'Heimisches Anime' },
+    '台灣動畫': { 'zh-Hant': '台灣', en: 'Taiwan Animation', ja: '台湾アニメ', de: 'Taiwanisch Anime' },
     '歐美動畫': { 'zh-Hant': '歐美動畫', en: 'Western Animation', ja: '海外・欧米アニメ', de: 'Westliches Anime' },
     '中國動畫': { 'zh-Hant': '中國動畫', en: 'Chinese Animation', ja: '中国アニメ', de: 'Chinesisches Anime' },
     '台劇': { 'zh-Hant': '台劇', en: 'Taiwan Drama', ja: '台湾ドラマ', de: 'Taiwanisches Drama' },
@@ -59,7 +96,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     '美劇/歐美': { 'zh-Hant': '美劇/歐美', en: 'US/Western Series', ja: '海外・米ドラマ', de: 'US/Westliche Serien' },
     '陸劇': { 'zh-Hant': '陸劇', en: 'C-Drama', ja: '中国ドラマ', de: 'C-Drama' },
 
-    // [v3.1.2] 漫畫與次級題材標籤四語系字典
+    // BL 與次級題材細項標籤
     '連載中': { 'zh-Hant': '連載中', en: 'Ongoing', ja: '連載中', de: 'Laufend' },
     '已完結': { 'zh-Hant': '已完結', en: 'Completed', ja: '完結', de: 'Abgeschlossen' },
     '清水': { 'zh-Hant': '清水', en: 'SFW / Non-explicit', ja: '全年齢', de: 'Jugendfrei' },
@@ -84,40 +121,83 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     '雙性/孕期': { 'zh-Hant': '雙性/孕期', en: 'Intersex / Mpreg', ja: 'ふたなり・妊娠', de: 'Intersex / Mpreg' },
     'BDSM/主奴': { 'zh-Hant': 'BDSM/主奴', en: 'BDSM / Master & Servant', ja: 'BDSM・主従', de: 'BDSM' },
     '人外/觸手': { 'zh-Hant': '人外/觸手', en: 'Monster / Tentacles', ja: '人外・触手', de: 'Nicht-menschlich' },
-    
-    // 誠品書籍類別
-    '文學小說': { 'zh-Hant': '文學小說', en: 'Fiction & Literature', ja: '文芸・小説', de: 'Belletristik' },
-    '商業理財': { 'zh-Hant': '商業理財', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
-    '心理勵志': { 'zh-Hant': '心理勵志', en: 'Psychology & Growth', ja: '心理・自己啓発', de: 'Psychologie & Wachstum' },
-    '人文史地': { 'zh-Hant': '人文史地', en: 'History & Humanities', ja: '人文・歴史', de: 'Geisteswissenschaften & Geschichte' },
-    '社會科學': { 'zh-Hant': '社會科學', en: 'Social Sciences', ja: '社会科学', de: 'Sozialwissenschaften' },
-    '藝術設計': { 'zh-Hant': '藝術設計', en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
-    '自然科普': { 'zh-Hant': '自然科普', en: 'Science & Nature', ja: '自然科学', de: 'Naturwissenschaften' },
-    '生活風格': { 'zh-Hant': '生活風格', en: 'Lifestyle & Travel', ja: 'ライフスタイル', de: 'Lifestyle & Reisen' },
-    '健康養生': { 'zh-Hant': '健康養生', en: 'Health & Wellness', ja: '健康・養生', de: 'Gesundheit & Wellness' },
-    '語言學習/工具書': { 'zh-Hant': '語言學習/工具書', en: 'Languages & Reference', ja: '語学・辞書', de: 'Sprachen & Nachschlagewerke' },
+
+    // 書籍 17 大主類別
+    '文學書': { 'zh-Hant': '文學書', en: 'Literature', ja: '文学・文芸', de: 'Literatur' },
     '漫畫': { 'zh-Hant': '漫畫', en: 'Manga & Comics', ja: 'マンガ', de: 'Manga & Comics' },
     '輕小說': { 'zh-Hant': '輕小說', en: 'Light Novels', ja: 'ライトノベル', de: 'Light Novels' },
-    '童書/青少年圖書': { 'zh-Hant': '童書/青少年圖書', en: 'Children & YA', ja: '児童書・ヤングアダルト', de: 'Kinder & Jugendbücher' },
+    '藝術設計': { 'zh-Hant': '藝術設計', en: 'Art & Design', ja: 'アート・デザイン', de: 'Kunst & Design' },
+    '自然科普': { 'zh-Hant': '自然科普', en: 'Science & Nature', ja: '自然科学', de: 'Naturwissenschaften' },
+    '心理勵志': { 'zh-Hant': '心理勵志', en: 'Psychology & Growth', ja: '心理・自己啓発', de: 'Psychologie & Wachstum' },
+    '商業財經': { 'zh-Hant': '商業財經', en: 'Business & Finance', ja: 'ビジネス・マネー', de: 'Wirtschaft & Finanzen' },
+    '人文史哲': { 'zh-Hant': '人文史哲', en: 'History & Philosophy', ja: '人文・歴史・哲学', de: 'Geschichte & Philosophie' },
+    '社會科學': { 'zh-Hant': '社會科學', en: 'Social Sciences', ja: '社会科学', de: 'Sozialwissenschaften' },
+    '語言學習': { 'zh-Hant': '語言學習', en: 'Language Learning', ja: '語学・修得', de: 'Sprachlernen' },
+    '考試用書': { 'zh-Hant': '考試用書', en: 'Exam & Test Prep', ja: '試験・資格', de: 'Prüfungsvorbereitung' },
+    '親子教育': { 'zh-Hant': '親子教育', en: 'Parenting & Education', ja: '育児・教育', de: 'Erziehung & Bildung' },
+    '醫學保健': { 'zh-Hant': '醫學保健', en: 'Health & Medicine', ja: '醫療・健康', de: 'Gesundheit & Medizin' },
+    '食譜': { 'zh-Hant': '食譜', en: 'Cookbooks & Recipes', ja: '料理・レシピ', de: 'Kochbücher' },
+    '旅遊': { 'zh-Hant': '旅遊', en: 'Travel & Guidebooks', ja: '旅行・ガイド', de: 'Reisen & Reiseführer' },
+    '程式語言': { 'zh-Hant': '程式語言', en: 'Programming', ja: 'プログラミング', de: 'Programmierung' },
 
-    // Netflix 影視類別
-    '動作冒險': { 'zh-Hant': '動作冒險', en: 'Action & Adventure', ja: 'アクション・アドベンチャー', de: 'Action & Abenteuer' },
-    '科幻奇幻': { 'zh-Hant': '科幻奇幻', en: 'Sci-Fi & Fantasy', ja: 'SF・ファンタジー', de: 'Sci-Fi & Fantasy' },
-    '懸疑驚悚': { 'zh-Hant': '懸疑驚悚', en: 'Mystery & Thriller', ja: 'ミステリー・サスペンス', de: 'Krimi & Thriller' },
-    '浪漫愛情': { 'zh-Hant': '浪漫愛情', en: 'Romance', ja: 'ロマンス・ラブロマンス', de: 'Romantik & Liebe' },
-    '喜劇': { 'zh-Hant': '喜劇', en: 'Comedy', ja: 'コメディ', de: 'Komödie' },
-    '犯罪戲劇': { 'zh-Hant': '犯罪戲劇', en: 'Crime & Drama', ja: '犯罪・ヒューマンドラマ', de: 'Krimi & Drama' },
-    '恐怖驚悚': { 'zh-Hant': '恐怖驚悚', en: 'Horror', ja: 'ホラー', de: 'Horror' },
-    '動漫/動畫': { 'zh-Hant': '動漫/動畫', en: 'Anime & Animation', ja: 'アニメ・アニメリスト', de: 'Anime & Animation' },
-    '紀錄片/真實故事': { 'zh-Hant': '紀錄片/真實故事', en: 'Documentaries & True Stories', ja: 'ドキュメンタリー', de: 'Dokus & Wahren Geschichten' },
-    '節目/實境秀': { 'zh-Hant': '節目/實境秀', en: 'Variety & Reality TV', ja: 'バラエティ・リアリティ', de: 'Show & Reality' },
-    '兒童家族': { 'zh-Hant': '兒童家族', en: 'Kids & Family', ja: 'キッズ・ファミリー', de: 'Kinder & Familie' },
-    'LGBTQ+/BL': { 'zh-Hant': 'LGBTQ+/BL', en: 'LGBTQ+ & BL', ja: 'LGBTQ+・BL', de: 'LGBTQ+ & BL' },
+     // === 文學書次級細項 ===
+    '中文現代文學': { 'zh-Hant': '中文現代文學', en: 'Modern Chinese Lit.', ja: '現代中国文学', de: 'Moderne chinesische Lit.' },
+    '世界文學論集': { 'zh-Hant': '世界文學論集', en: 'World Lit. Essays', ja: '世界文学論集', de: 'Weltliteratur-Essays' },
+    '歐美文學': { 'zh-Hant': '歐美文學', en: 'Western Literature', ja: '英米・欧米文学', de: 'Westliche Literatur' },
+    '世界文學': { 'zh-Hant': '世界文學', en: 'World Literature', ja: '世界文学', de: 'Weltliteratur' },
+    '日本文學': { 'zh-Hant': '日本文學', en: 'Japanese Literature', ja: '日本文学', de: 'Japanische Literatur' },
+    '韓國文學': { 'zh-Hant': '韓國文學', en: 'Korean Literature', ja: '韓国文学', de: 'Koreanische Literatur' },
+    '詩': { 'zh-Hant': '詩', en: 'Poetry', ja: '詩・歌集', de: 'Poesie' },
+    '武俠/歷史小說': { 'zh-Hant': '武俠/歷史小說', en: 'Wuxia & Historical', ja: '武侠・歴史小説', de: 'Wuxia & Historisch' },
+    '推理/驚悚小說': { 'zh-Hant': '推理/驚悚小說', en: 'Mystery & Thriller', ja: '推理・サスペンス', de: 'Krimi & Thriller' },
+    '言情小說': { 'zh-Hant': '言情小說', en: 'Romance Fiction', ja: '恋愛・ロマンス', de: 'Liebesromane' },
+    '科幻/奇幻小說': { 'zh-Hant': '科幻/奇幻小說', en: 'Sci-Fi & Fantasy Lit.', ja: 'SF・ファンタジー小説', de: 'Sci-Fi & Fantasy' },
+    '其他類型': { 'zh-Hant': '其他類型', en: 'Other Genres', ja: 'その他ジャンル', de: 'Andere Genres' },
 
-    // 通用與其他
+    // === 漫畫次級細項 ===
+    '科幻冒險': { 'zh-Hant': '科幻冒險', en: 'Sci-Fi Adventure', ja: 'SF・冒険', de: 'Sci-Fi Abenteuer' },
+    '熱血運動': { 'zh-Hant': '熱血運動', en: 'Sports & Action', ja: '熱血・スポーツ', de: 'Sport & Action' },
+    '神怪靈異': { 'zh-Hant': '神怪靈異', en: 'Supernatural & Horror', ja: '怪異・オカルト', de: 'Übernatürlich' },
+    '校園青春': { 'zh-Hant': '校園青春', en: 'School & Youth', ja: '学園・青春', de: 'Schule & Jugend' },
+    '勵志搞笑': { 'zh-Hant': '勵志搞笑', en: 'Inspirational & Comedy', ja: 'ギャグ・コメディ', de: 'Komödie' },
+    '政治宗教': { 'zh-Hant': '政治宗教', en: 'Politics & Religion', ja: '政治・宗教', de: 'Politik & Religion' },
+    '職場職人': { 'zh-Hant': '職場職人', en: 'Workplace & Profession', ja: 'お仕事・職人', de: 'Beruf & Arbeitswelt' },
+    '動漫畫冊': { 'zh-Hant': '動漫畫冊', en: 'Artbooks & Illustration', ja: '画集・イラスト集', de: 'Artbooks' },
+
+    // === 輕小說次級細項 ===
+    '奇幻魔法/科幻冒險': { 'zh-Hant': '奇幻魔法/科幻冒險', en: 'Fantasy & Sci-Fi Novel', ja: 'ファンタジー・SF魔法', de: 'Fantasy & Sci-Fi' },
+    '驚悚推理/神怪靈異': { 'zh-Hant': '驚悚推理/神怪靈異', en: 'Mystery & Supernatural Novel', ja: 'サスペンス・怪異', de: 'Krimi & Übernatürlich' },
+    '戀愛故事': { 'zh-Hant': '戀愛故事', en: 'Love Stories', ja: 'ラブコメ・恋愛', de: 'Liebesgeschichten' },
+    '無腦爽看': { 'zh-Hant': '無腦爽看', en: 'Mindless Entertainment', ja: '爽快・無脳', de: 'Leichte Unterhaltung' },
+    '轉生/異世界': { 'zh-Hant': '轉生/異世界', en: 'Isekai & Reincarnation', ja: '異世界・転生', de: 'Isekai' },
+
+    // 通用題材
+    '科幻/奇幻': { 'zh-Hant': '科幻/奇幻', en: 'Sci-Fi & Fantasy', ja: 'SF・ファンタジー', de: 'Sci-Fi & Fantasy' },
+    '熱血/運動': { 'zh-Hant': '熱血/運動', en: 'Action & Sports', ja: '熱血・スポーツ', de: 'Action & Sport' },
+    '驚悚/推理': { 'zh-Hant': '驚悚/推理', en: 'Thriller & Mystery', ja: 'サスペンス・ミステリー', de: 'Thriller & Krimi' },
+    '校園/青春': { 'zh-Hant': '校園/青春', en: 'Campus & Youth', ja: '学園・青春', de: 'Schule & Jugend' },
+    '勵志/搞笑': { 'zh-Hant': '勵志/搞笑', en: 'Comedy & Growth', ja: 'コメディ・成長', de: 'Komödie & Wachstum' },
+    '政治/宗教': { 'zh-Hant': '政治/宗教', en: 'Politics & Religion', ja: '政治・宗教', de: 'Politik & Religion' },
+    '職場/職人': { 'zh-Hant': '職場/職人', en: 'Workplace & Drama', ja: '職場・お仕事', de: 'Arbeitswelt' },
+    '武俠/歷史': { 'zh-Hant': '武俠/歷史', en: 'Wuxia & History', ja: '時代劇・歴史', de: 'Historisch' },
+    '言情': { 'zh-Hant': '言情', en: 'Romance', ja: '恋愛', de: 'Romantik' },
+    'BL': { 'zh-Hant': 'BL', en: 'BL / Yaoi', ja: 'BL', de: 'BL / Boys Love' },
+    'GL/百合': { 'zh-Hant': 'GL/百合', en: 'GL / Yuri', ja: '百合・GL', de: 'GL / Yuri' },
+    '同人/二次創作': { 'zh-Hant': '同人/二次創作', en: 'Doujin & Fanwork', ja: '同人・二次創作', de: 'Doujinshi & Fanwork' },
+
+    // 影視 7 大改編標籤
+    '漫畫改編': { 'zh-Hant': '漫畫改編', en: 'Manga Adaptation', ja: 'マンガ原作', de: 'Manga-Adaption' },
+    '小說改編': { 'zh-Hant': '小說改編', en: 'Novel Adaptation', ja: '小説原作', de: 'Roman-Adaption' },
+    '遊戲改編': { 'zh-Hant': '遊戲改編', en: 'Game Adaptation', ja: 'ゲーム原作', de: 'Spiel-Adaption' },
+    '原創作品': { 'zh-Hant': '原創作品', en: 'Original Work', ja: 'オリジナル作品', de: 'Originalwerk' },
+    '真人真事': { 'zh-Hant': '真人真事', en: 'Based on True Story', ja: '実話ベース', de: 'Wahre Begebenheit' },
+    '特攝/偶戲': { 'zh-Hant': '特攝/偶戲', en: 'Tokusatsu & Puppetry', ja: '特撮・人形劇', de: 'Tokusatsu' },
+    '紀錄片': { 'zh-Hant': '紀錄片', en: 'Documentary', ja: 'ドキュメンタリー', de: 'Dokumentation' },
+
+    // 通用
     '其他': { 'zh-Hant': '其他', en: 'Other', ja: 'その他', de: 'Sonstiges' }
   };
-
+    
   const FONT_SIZE_LABELS = {
     sm: { 'zh-Hant': '小', en: 'Small', ja: '小', de: 'Klein' },
     md: { 'zh-Hant': '中', en: 'Medium', ja: '中', de: 'Mittel' },
