@@ -168,6 +168,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       latestItem: '最新一筆',
       perkBadge: (n) => `🎁 ${n}`,
       fontPreview: '字體預覽：閱讀是一場跨越時空的溫柔對話（v2.9）。',
+      mangaTracking: '追更：',
+      mangaRating: '分級：',
       backupWarn: (days) => days === null
         ? '尚未匯出過 JSON 備份，建議定期匯出備份以免瀏覽器清除資料。'
         : `距離上次匯出 JSON 備份已過 ${days} 天，建議趁現在備份一份。`
@@ -214,6 +216,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       latestItem: 'Latest',
       perkBadge: (n) => `🎁 ${n}`,
       fontPreview: 'Font preview: Reading is a quiet conversation across time (v2.9).',
+      mangaTracking: 'Status:',
+      mangaRating: 'Rating:',
       backupWarn: (days) => days === null
         ? 'No JSON backup exported yet. Export periodically to protect your library.'
         : `It has been ${days} days since your last JSON backup.`
@@ -260,6 +264,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       latestItem: '最新更新',
       perkBadge: (n) => `🎁 ${n}`,
       fontPreview: 'フォントプレビュー：読書は時空を超えた静かな対話です（v2.9）。',
+      mangaTracking: '連載：',
+      mangaRating: '区分:',
       backupWarn: (days) => days === null
         ? 'JSONバックアップがまだありません。定期的な書き出しをおすすめします。'
         : `前回のJSONバックアップから ${days} 日が経過しています。`
@@ -306,6 +312,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       latestItem: 'Aktuell',
       perkBadge: (n) => `🎁 ${n}`,
       fontPreview: 'Schriftvorschau: Lesen ist ein Gespräch über Zeiten hinweg (v2.9).',
+      mangaTracking: 'Status:',
+      mangaRating: 'Freigabe:',
       backupWarn: (days) => days === null
         ? 'Noch kein JSON-Backup erstellt. Bitte regelmäßig exportieren.'
         : `Letztes JSON-Backup vor ${days} Tagen.`
