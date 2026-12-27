@@ -3501,12 +3501,23 @@ async function lookupIsbn(rawIsbn) {
     document.getElementById('settingsBtn')?.addEventListener('click', () => openModal('settingsModal'));
     document.getElementById('mSettingsBtn')?.addEventListener('click', () => { morePop?.classList.remove('open'); openModal('settingsModal'); });
 
+     // [v3.4.0] 獨立狀態選單切換事件綁定
+    const statusSelect = document.getElementById('statusFilterSelect');
+    if (statusSelect) {
+      statusSelect.addEventListener('change', (e) => {
+        state.tabFilter = e.target.value;
+        state.currentPage = 1;
+        renderShelf();
+      });
+    }
+
     document.getElementById('sortSelect')?.addEventListener('change', (e) => {
       state.sortBy = e.target.value;
       localStorage.setItem('vault_sort_by', state.sortBy);
-      updateSortOptionsLabels();
+      state.currentPage = 1;
       renderShelf();
     });
+    
     document.getElementById('sortDirBtn')?.addEventListener('click', () => {
       if (state.sortBy === 'default') return;
       state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
