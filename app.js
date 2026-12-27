@@ -1054,13 +1054,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // =========================================================================
     function getMediaLabel(type) {
     const t = getLangDict();
-    if (type === 'novel') return t.mediaNovel || '📚 小說';
-    if (type === 'manga') return t.mediaManga || '📖 漫畫';
-    if (type === 'movie') return t.mediaMovie;
-    if (type === 'anime') return t.mediaAnime;
-    if (type === 'series') return t.mediaSeries;
-    if (type === 'book') return t.mediaBook || t.mediaNovel;
-    return t.allMedia;
+    if (type === 'book') return t.mediaBook || '📚 書籍';
+    if (type === 'movie') return t.mediaMovie || '🎬 電影';
+    if (type === 'anime') return t.mediaAnime || '✨ 動漫';
+    if (type === 'series') return t.mediaSeries || '📺 影集';
+    return t.allMedia || '全部';
   }
 
   function getStatusLabel(status) {
