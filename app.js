@@ -532,11 +532,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return out;
   }
 
+ // [v3.4.0] 資料層純化：100% 採用純淨 4 大媒體型態 (book / movie / anime / series)
   function normalizeItemRecord(raw, idx = 0) {
     if (!raw || typeof raw !== 'object') return null;
     const title = sanitizeText(raw.title, 240);
     if (!title) return null;
 
+    // 刪除所有舊版猜測與轉換邏輯，確保書籍即為 book，漫畫為 book 下之標籤
     const validTypes = ['book', 'movie', 'anime', 'series'];
     const mediaType = validTypes.includes(raw.mediaType) ? raw.mediaType : 'book';
     
