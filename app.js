@@ -1368,6 +1368,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // =========================================================================
   // 7. 渲染：Media Bar、Tabs、書架與分頁
   // =========================================================================
+ // [v3.4.5] 媒體列固定為 4 大媒體加全部 (書籍/電影/動漫/影集)，小說與漫畫歸於書籍分類項下
   function renderMediaBar() {
     const bar = document.getElementById('mediaBar');
     if (!bar) return;
@@ -1375,8 +1376,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     const mediaOptions = [
       ['all', t.allMedia],
-      ['novel', t.mediaNovel],
-      ['manga', t.mediaManga],
+      ['book', t.mediaBook],
       ['movie', t.mediaMovie],
       ['anime', t.mediaAnime],
       ['series', t.mediaSeries]
