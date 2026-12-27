@@ -1597,12 +1597,39 @@ function renderShelf() {
     const pageItems = entries.slice(start, start + state.pageSize);
     const t = getLangDict();
 
+    // [v3.4.0] 智慧情境空狀態提示 (根據當前過濾狀態顯示客製化溫暖文字)
     if (pageItems.length === 0) {
+      let emptyIcon = '🍃';
+      let emptyMsg = t.emptyTitle;
+      let emptyHint = t.emptySub;
+
+      if (state.tabFilter === 'buy') {
+        emptyIcon = '🛒';
+        emptyMsg = '目前沒有待搶購／想買的作品';
+        emptyHint = '點擊右下角「＋ 新增」隨時記錄想買清單！';
+      } else if (state.tabFilter === 'preorder') {
+        emptyIcon = '📦';
+        emptyMsg = '目前沒有待進貨／預購中的作品';
+        emptyHint = '預購熱門新書或影視周邊，隨時掌握進貨狀態！';
+      } else if (state.tabFilter === 'reading') {
+        emptyIcon = '📺';
+        emptyMsg = '目前沒有進行中／追番中的作品';
+        emptyHint = '快把正在觀看或閱讀的作品設為「進行中」吧！';
+      } else if (state.tabFilter === 'wishlist') {
+        emptyIcon = '📋';
+        emptyMsg = '目前沒有待看清單';
+        emptyHint = '點擊「＋ 新增」把想看的書或影集收藏起來！';
+      } else if (state.tabFilter === 'done') {
+        emptyIcon = '🏆';
+        emptyMsg = '目前沒有已完成／已看完的作品';
+        emptyHint = '完成閱讀或追劇後標記「已完成」，獲得成就感！';
+      }
+
       container.innerHTML = `
         <div class="empty-state" style="grid-column: 1 / -1;">
-          <div style="font-size:32px; margin-bottom:8px;">🍃</div>
-          <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(t.emptyTitle)}</div>
-          <div style="font-size:12px;">${escapeHtml(t.emptySub)}</div>
+          <div style="font-size:36px; margin-bottom:8px;">${emptyIcon}</div>
+          <div style="font-weight:700; margin-bottom:4px; font-size:15px;">${escapeHtml(emptyMsg)}</div>
+          <div style="font-size:12px; color:var(--sub);">${escapeHtml(emptyHint)}</div>
         </div>
       `;
       pagBar.innerHTML = '';
