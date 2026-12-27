@@ -1697,10 +1697,11 @@ function renderActiveChipsAndBatchBar(entries) {
         chips.push(`<span class="active-chip" data-clearcat="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))} ✕</span>`);
       });
 
-      if (hasSearch) chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
-      chips.push(`<span class="active-chip clear-all" data-clear="all">重設全部 ✕</span>`);
-
-      html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
+     if (hasSearch) chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
+      // [v3.3.2] 移除獨立的「重設全部 ✕」晶片，點選上方主標籤列【全部】即可恢復初始狀態
+      if (chips.length > 0) {
+        html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
+      }
     }
 
     summaryWrap.innerHTML = html;
