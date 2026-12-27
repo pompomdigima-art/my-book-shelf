@@ -791,19 +791,29 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
   function initDinoTrack() {
     const canvas = document.getElementById('dinoCanvas');
+    const laneWrap = document.getElementById('dinoLaneWrap');
     if (!canvas) return;
 
-    // [v3.1.4] 設定開關連動：未啟用時完全隱藏 Canvas 並釋放控制器 (不耗電)
+    // [v3.3.3] 關閉小恐龍時 100% 隱藏整個外框與天氣標籤，完全釋放頂部空間
     if (!state.enableDinoTrack) {
+      if (laneWrap) laneWrap.style.display = 'none';
+      canvas.style.display = 'none';
       if (dinoTrackController) {
         dinoTrackController.destroy();
         dinoTrackController = null;
       }
-      canvas.style.display = 'none';
       return;
     }
 
+    // [v3.3.3] 10 格動態小工具列網格配額 (預設恐龍佔 6 格 = 60% 寬度)
+    if (laneWrap) {
+      laneWrap.style.display = 'flex';
+      const sharePct = (Number(state.dinoGridShare || 6) / 10) * 100;
+      laneWrap.style.flex = `0 1 ${sharePct}%`;
+      laneWrap.style.maxWidth = `${sharePct}%`;
+    }
     canvas.style.display = 'block';
+
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.max(180, Math.round((rect.width || 280) * dpr));
