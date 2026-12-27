@@ -1072,45 +1072,37 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return t.statusDone;
   }
 
-  // [v3.1.1] 依據 6 大媒體類型動態載入專屬地區標籤與預設分類
+  // [v3.4.0] 首頁分類標籤清單：100% 讀取 CATEGORY_CONFIG (純文字無 Emoji 雜訊)
   function getAllCategories(targetMedia = state.mediaFilter) {
-    let baseList = DEFAULT_CATEGORIES;
-    if (targetMedia === 'novel') {
-      baseList = ['華文', '日文翻譯', '歐美翻譯', '文學小說', '商業理財', '心理勵志', '人文史地', '社會科學', '藝術設計', '自然科普', '生活風格', '健康養生', '語言學習/工具書', '童書/青少年圖書', '其他'];
-    } else if (targetMedia === 'manga') {
-     // [v3.2.1] 移除重複的「漫畫」與跨類的「輕小說」標籤
-      baseList = ['台漫', '日漫', '韓漫', '美漫', '連載中', '已完結', '清水', '澀澀', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'movie') {
-      baseList = ['國片', '日影', '韓影', '美影/歐美', '陸港影', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '犯罪戲劇', '恐怖驚悚', '紀錄片/真實故事', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'anime') {
-      baseList = ['日本動畫', '台灣/國產', '歐美動畫', '中國動畫', '動漫/動畫', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '兒童家族', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'series') {
-      baseList = ['台劇', '韓劇', '日劇', '美劇/歐美', '陸劇', '犯罪戲劇', '浪漫愛情', '懸疑驚悚', '喜劇', '科幻奇幻', '節目/實境秀', 'LGBTQ+/BL', '其他'];
+    let baseList = [];
+    if (targetMedia === 'book' || targetMedia === 'novel' || targetMedia === 'manga') {
+      const subCats = [];
+      Object.values(CATEGORY_CONFIG.bookSubCategories).forEach((list) => subCats.push(...list));
+      baseList = [...CATEGORY_CONFIG.bookMainCategories, ...subCats];
+    } else if (targetMedia === 'movie' || targetMedia === 'anime' || targetMedia === 'series') {
+      baseList = [...CATEGORY_CONFIG.mediaCategories, ...CATEGORY_CONFIG.adaptationTags];
+    } else {
+      const subCats = [];
+      Object.values(CATEGORY_CONFIG.bookSubCategories).forEach((list) => subCats.push(...list));
+      baseList = [...CATEGORY_CONFIG.bookMainCategories, ...subCats, ...CATEGORY_CONFIG.mediaCategories, ...CATEGORY_CONFIG.adaptationTags];
     }
 
-    // 計算庫存作品中實際存在的分類數量
     const existingCatCounts = {};
     allItems.forEach((item) => {
-      if (
-        targetMedia === 'all' ||
-        item.mediaType === targetMedia ||
-        (targetMedia === 'novel' && item.mediaType === 'book') ||
-        (targetMedia === 'manga' && item.mediaType === 'book')
-      ) {
+      if (targetMedia === 'all' || item.mediaType === targetMedia) {
         (item.categories || []).forEach((c) => {
-          const n = normalizeCategory(c);
-          if (n) existingCatCounts[n] = (existingCatCounts[n] || 0) + 1;
+          const norm = normalizeCategory(c);
+          if (norm) existingCatCounts[norm] = (existingCatCounts[norm] || 0) + 1;
         });
       }
     });
 
-    // 僅保留資料庫有資料、或是預設核心基礎類別/目前已選中的標籤
-    const filtered = baseList.filter((c) => {
+    const set = new Set();
+    baseList.forEach((c) => {
       const n = normalizeCategory(c);
-      return (existingCatCounts[n] || 0) > 0 || state.selectedCategories.has(c) || ['連載中', '已完結', '清水', '澀澀'].includes(c);
+      if (n && existingCatCounts[n]) set.add(n);
     });
 
-    const set = new Set(filtered.map(normalizeCategory));
     (state.customCategories || []).forEach((c) => {
       const n = normalizeCategory(c);
       if (n && existingCatCounts[n]) set.add(n);
