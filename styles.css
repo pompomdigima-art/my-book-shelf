@@ -1843,6 +1843,39 @@ body.theme-dark .weather-badge {
   border-color: var(--primary);
 }
 
+/* [v3.3.1] PWA 更新提示 Toast 樣式 */
+.pwa-update-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* [v3.3.2 預載] Modal 行內 26px 微型標籤搜尋框 */
+.micro-tag-search {
+  height: 26px !important;
+  width: 140px !important;
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
 /* 快選Pop-over網格面板 */
 .category-popover {
   position: fixed;
