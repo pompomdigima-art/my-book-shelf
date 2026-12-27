@@ -369,12 +369,18 @@
         </div>
 
         <div class="form-row">
-          <label>分類標籤（可複選，點擊切換）</label>
+          <label>主分類標籤（可複選，點擊切換）</label>
           <div class="tag-selector" id="tagSelector"></div>
           <div style="display:flex; gap:6px;">
             <input type="text" id="newCustomCatInput" placeholder="新增自訂分類..." style="flex:1;" />
             <button type="button" class="icon-btn" id="addCustomCatBtn">＋ 加入</button>
           </div>
+        </div>
+
+        <!-- [v3.4.0] 雙層細項類別動態展開容器 (勾選文學書/漫畫/輕小說時自動展開) -->
+        <div class="form-row" id="subTagSelectorWrap" style="display:none; margin-top:10px;">
+          <label for="subTagSelector" id="subTagSelectorLabel">細項分類（可複選）</label>
+          <div id="subTagSelector" class="tag-selector"></div>
         </div>
 
         <div class="form-row">
