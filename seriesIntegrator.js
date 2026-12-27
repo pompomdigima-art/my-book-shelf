@@ -6,7 +6,11 @@
   'use strict';
 
   function normalizeSeriesKey(mediaType = '', seriesName = '') {
-    const cleanType = String(mediaType ?? '').trim().toLowerCase();
+    let cleanType = String(mediaType ?? '').trim().toLowerCase();
+    // [v3.2.3] 將 book, novel, manga 歸併為相同的圖書大類 Key，解決電腦版大卡片同系列無法合併問題
+    if (cleanType === 'book' || cleanType === 'novel' || cleanType === 'manga') {
+      cleanType = 'book_group';
+    }
     const cleanSeries = String(seriesName ?? '')
       .trim()
       .replace(/\s+/g, ' ')
