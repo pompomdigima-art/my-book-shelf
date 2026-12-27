@@ -1,12 +1,12 @@
 // [v3.0.0] 升級 PWA 版本快取，確保離線資源與離線腳本完整快取
-const CACHE_NAME = 'vault-pwa-v3.2.0';
+const CACHE_NAME = 'vault-pwa-v3.2.4';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
   './seriesIntegrator.js',
   './dinoTrackSurprise.js',
+  './app.js',
   './manifest.json',
   './icon.svg'
 ];
