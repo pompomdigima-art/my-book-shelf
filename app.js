@@ -2025,6 +2025,30 @@ function renderActiveChipsAndBatchBar(entries) {
     state.lightboxIndex = -1;
   }
 
+  // [v3.4.0] 詳情 Modal 無 Icon 純文字層級箭頭路徑 (Breadcrumb Path)
+  function renderBreadcrumbPath(item) {
+    if (!item) return '';
+    const mediaLabel = item.mediaType === 'book' ? '書籍' : (item.mediaType === 'movie' ? '電影' : (item.mediaType === 'anime' ? '動漫' : '影集'));
+    const paths = [
+      { label: mediaLabel, type: 'media', value: item.mediaType }
+    ];
+
+    const cats = normalizeCategories(item.categories, item.category);
+    cats.forEach((c) => {
+      const displayName = getCategoryDisplayName(c, state.lang);
+      paths.push({ label: displayName, type: 'cat', value: c });
+    });
+
+    return `
+      <div class="breadcrumb-path">
+        ${paths.map((p, idx) => `
+          <span class="breadcrumb-item" data-btype="${p.type}" data-bval="${escapeHtml(p.value)}">${escapeHtml(p.label)}</span>
+          ${idx < paths.length - 1 ? '<span class="breadcrumb-arrow">➔</span>' : ''}
+        `).join('')}
+      </div>
+    `;
+  }
+
   function openDetailModal(id) {
     const item = allItems.find((x) => x.id === id);
     if (!item) return;
@@ -2101,8 +2125,9 @@ function renderActiveChipsAndBatchBar(entries) {
       infoCards.push(['分類', item.categories.map((c) => getCategoryDisplayName(c, state.lang)).join('、')]);
     }
 
-    const body = document.getElementById('detailBody');
+     const body = document.getElementById('detailBody');
     body.innerHTML = `
+      ${renderBreadcrumbPath(item)}
       <div class="detail-hero">
         <div class="detail-cover" id="detailCoverBox" style="${isSafeImageSrc(item.cover) ? 'cursor:zoom-in;' : ''}">
           ${renderCoverHtml(item.cover, item.title)}
