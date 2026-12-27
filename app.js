@@ -2236,12 +2236,9 @@ function syncCompletionProgressPanels() {
     
     const draft = options.draft || null;
 
-    if (draft) {
-      document.getElementById('fTitle').value = draft.title || '';
-      document.getElementById('fOriginalTitle').value = '';
-      document.getElementById('fVolume').value = draft.volume || '';
-      setCoverPreview('');
-    } else if (isClone && source) {
+    const validStatuses = ['done', 'reading', 'preorder', 'buy', 'wishlist'];
+    const safeDraftStatus = validStatuses.includes(draft?.status) ? draft.status : '';
+    else if (isClone && source) {
       const members = getSeriesMembers(source.series, mediaType);
       const nextDraft = createNextVolumeDraft({
         seriesName: source.series || source.title,
