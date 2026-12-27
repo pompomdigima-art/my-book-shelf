@@ -81,6 +81,16 @@
       </div>
 
       <div class="right-controls">
+        <!-- [v3.4.0] 獨立狀態選單：狀態與題材標籤徹底分層，版面整齊不衝突 -->
+        <select id="statusFilterSelect" class="status-select" style="margin-right: 4px;">
+          <option value="all">狀態：全部</option>
+          <option value="reading">進行中 / 追番中</option>
+          <option value="preorder">待進貨 / 預購中</option>
+          <option value="buy">待搶購 / 想買</option>
+          <option value="wishlist">待看清單</option>
+          <option value="done">已完成 / 已看完</option>
+        </select>
+
         <div class="sort-group">
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
             <option value="default">預設順序</option>
