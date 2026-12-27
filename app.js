@@ -823,9 +823,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     if (dinoTrackController) {
       dinoTrackController.destroy();
+      dinoTrackController = null;
     }
 
-     // [v3.2.4] 計算選定的夥伴角色
+    // [v3.2.4] 計算選定的夥伴角色
     let comp = state.dinoCompanion;
     if (comp === 'random') {
       const pool = ['none', 'cat', 'dog', 'dino2'];
@@ -835,7 +836,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const normalizedStyle = state.dinoStyle === 'handdrawn' ? 'retro' : state.dinoStyle;
     dinoTrackController = new DinoTrackController(canvas, {
       style: normalizedStyle,
-      companion: comp, // [v3.2.4] 指定夥伴角色
+      companion: comp,
       treeCount: 3,
       weather: {
         weatherType: 'clear',
