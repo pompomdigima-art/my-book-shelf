@@ -54,7 +54,15 @@
     </div>
 
     <div class="controls-row">
-      <div class="media-bar" id="mediaBar"></div>
+      <div class="controls-row">
+      <!-- [v3.4.0] 頂部媒體切換列：小說與漫畫整合正名為「📚 書籍」（僅此 4 大媒體保留 Icon） -->
+      <div class="media-bar" id="mediaBar">
+        <button type="button" class="media-btn active" data-media="all">全部</button>
+        <button type="button" class="media-btn" data-media="book">📚 書籍</button>
+        <button type="button" class="media-btn" data-media="movie">🎬 電影</button>
+        <button type="button" class="media-btn" data-media="anime">✨ 動漫</button>
+        <button type="button" class="media-btn" data-media="series">📺 影集</button>
+      </div>
 
       <div class="dino-lane-wrap" id="dinoLaneWrap" title="點擊小恐龍跳躍／互動；雙擊或點夥伴可觸發驚喜">
         <canvas id="dinoCanvas" width="320" height="52"></canvas>
