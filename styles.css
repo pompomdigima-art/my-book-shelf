@@ -1990,3 +1990,49 @@ body.theme-dark .weather-badge {
   background: var(--primary);
   color: #fff;
 }
+
+/* [v3.4.0] 獨立狀態選單樣式 */
+.status-select {
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 4px 8px;
+  font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* [v3.4.0] 詳情 Modal 無 Icon 純文字層級箭頭 (Breadcrumb Path) */
+.breadcrumb-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: calc(13px * var(--font-scale));
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.breadcrumb-item {
+  cursor: pointer;
+  color: var(--primary);
+  transition: opacity 0.15s ease;
+}
+
+.breadcrumb-item:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.breadcrumb-arrow {
+  color: var(--sub);
+  font-size: 11px;
+  margin: 0 2px;
+  user-select: none;
+}
