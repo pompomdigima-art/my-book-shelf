@@ -2415,20 +2415,19 @@ function syncCompletionProgressPanels() {
     document.getElementById('coverCandidatesRow').style.display = 'none';
     document.getElementById('isbnLookupStatus').textContent = '';
 
-    // [v3.2.1] 動態補齊 Modal 內 fMediaType 下拉選單的 6 大媒體選項
+    // [v3.4.0] Modal 媒體選單重構：純淨 4 大類（漫畫與小說歸於書籍標籤項下）
     const mediaSelect = document.getElementById('fMediaType');
     if (mediaSelect) {
       mediaSelect.innerHTML = `
-        <option value="novel">📚 小說</option>
-        <option value="manga">📖 漫畫</option>
+        <option value="book">📚 書籍</option>
         <option value="movie">🎬 電影</option>
         <option value="anime">✨ 動漫</option>
         <option value="series">📺 影集</option>
       `;
     }
 
-    const mediaType = source?.mediaType || options.defaultMediaType || (state.mediaFilter !== 'all' ? state.mediaFilter : 'novel');
-    if (mediaSelect) mediaSelect.value = mediaType === 'book' ? 'novel' : mediaType;
+    const mediaType = source?.mediaType || options.defaultMediaType || (state.mediaFilter !== 'all' ? state.mediaFilter : 'book');
+    if (mediaSelect) mediaSelect.value = mediaType;
     syncMediaFormPanels(mediaSelect ? mediaSelect.value : mediaType);
     // [STEP 3] 依目前狀態決定是否隱藏閱讀／追更進度面板
     syncCompletionProgressPanels();
