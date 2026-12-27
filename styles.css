@@ -1876,6 +1876,83 @@ body.theme-dark .weather-badge {
   vertical-align: middle;
 }
 
+/* [v3.3.4] 頂部 Mini 音樂播放器樣式 (4 格配額 = 40% 寬度) */
+.mini-music-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  height: 52px;
+  flex: 0 1 40%;
+  max-width: 40%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.mini-music-player .player-info {
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 55%;
+  font-weight: 500;
+}
+
+.mini-music-player .player-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.player-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.player-btn:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.player-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* 音樂曲目單列項目 */
+.track-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.track-row:hover {
+  background: var(--surface);
+}
+
+.track-row.playing {
+  background: rgba(47, 111, 94, 0.12);
+  border-left: 3px solid var(--primary);
+}
 /* 快選Pop-over網格面板 */
 .category-popover {
   position: fixed;
