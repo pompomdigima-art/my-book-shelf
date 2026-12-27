@@ -1198,6 +1198,42 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // =========================================================================
   // 7. 渲染：Media Bar、Tabs、書架與分頁
   // =========================================================================
+  function renderMediaBar() {
+    const bar = document.getElementById('mediaBar');
+    if (!bar) return;
+    const t = getLangDict();
+
+    const mediaOptions = [
+      ['all', t.allMedia],
+      ['novel', t.mediaNovel],
+      ['manga', t.mediaManga],
+      ['movie', t.mediaMovie],
+      ['anime', t.mediaAnime],
+      ['series', t.mediaSeries]
+    ];
+
+    bar.innerHTML = mediaOptions
+      .map(([key, label]) =>
+        `<button type="button" class="media-pill ${state.mediaFilter === key ? 'active' : ''}" data-media="${escapeHtml(key)}">${escapeHtml(label)}</button>`
+      )
+      .join('');
+
+    bar.querySelectorAll('.media-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.media || 'all';
+        state.mediaFilter = val;
+        state.tabFilter = 'all';
+        state.selectedCategories.clear();
+        state.mangaStatusFilter = 'all';
+        state.mangaSubRating = 'all';
+        state.currentPage = 1;
+        renderMediaBar();
+        renderTabsBar();
+        renderShelf();
+      });
+    });
+  }
+  
   function renderTabsBar() {
     const bar = document.getElementById('tabsBar');
     if (!bar) return;
