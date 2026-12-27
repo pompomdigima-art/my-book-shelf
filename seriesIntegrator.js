@@ -89,8 +89,10 @@
 
     const fullSeriesMap = new Map();
     for (const item of entries) {
-      if (!item?.series || !String(item.series).trim()) continue;
-      const key = normalizeSeriesKey(item.mediaType, item.series);
+      // [v3.3.3] 優先取手填系列名，留白時嘗試自動推導標題
+      const effectiveSeries = String(item?.series ?? '').trim() || inferSeriesTitle(item?.title);
+      if (!effectiveSeries) continue;
+      const key = normalizeSeriesKey(item.mediaType, effectiveSeries);
       if (!fullSeriesMap.has(key)) {
         fullSeriesMap.set(key, []);
       }
