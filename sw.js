@@ -1,5 +1,5 @@
-// [v3.0.0] 升級 PWA 版本快取，確保離線資源與離線腳本完整快取
-const CACHE_NAME = 'vault-pwa-v3.3.0';
+// [v3.4.0] 升級 PWA 版本快取至 v3.4.0 (書籍正名、雙層細項分類與狀態獨立分層)
+const CACHE_NAME = 'vault-pwa-v3.4.0';
 const CORE_ASSETS = [
   './',
   './index.html',
