@@ -3934,14 +3934,15 @@ async function lookupIsbn(rawIsbn) {
       if (box) {
         box.innerHTML = `
           <div style="font-size:13px; line-height:1.6;">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">🚀 v3.2.0 重大升級履歷</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">🎉 v3.4.0 重大升級履歷</div>
             <ul style="padding-left:18px; margin:0 0 10px;">
-              <li>新增/編輯 Modal 媒體選擇升級為 6 大類，推薦標籤膠囊隨媒體即時連動。</li>
-              <li>分類標籤列全寬向下展開功能（自動感測溢出，點擊 ▾/▴ 彈性切換）。</li>
-              <li>漫畫分類純化（移除重複與跨類標籤）。</li>
-              <li>次級標籤與追更/分級提示標題 100% 支援四語系動態翻譯。</li>
-              <li>電腦版同系列作品合併 Key 歸一化（跨類別與舊資料完全整合）。</li>
-              <li>設定 Modal 補齊小恐龍夥伴開關、風格與角色切換（柴犬/貓咪/小藍龍/無）。</li>
+              <li><strong>書籍正名與資料層純化：</strong>小說與漫畫統一歸於「📚 書籍」，徹底刪除舊相容碼。</li>
+              <li><strong>首頁選單獨立分層：</strong>狀態選單與題材標籤列徹底分離，版面簡潔不衝突。</li>
+              <li><strong>純文字去 Icon 規範：</strong>僅 4 大媒體保留 Icon，其餘標籤與音樂分類 100% 採用純文字膠囊。</li>
+              <li><strong>集中式 CATEGORY_CONFIG 字典：</strong>提供書籍 17 大類、三大雙層細項與 7 大改編屬性標籤。</li>
+              <li><strong>⚡ 同系列標籤連動自動同步：</strong>修改某一集標籤存檔，全系列自動一鍵連動同步。</li>
+              <li><strong>🎵 本地音樂庫升級：</strong>支援單曲循環 🔂 與自訂新增音樂分類。</li>
+              <li><strong>詳情頁層級箭頭路徑：</strong>無 Icon 箭頭路徑，點擊可直接跳轉篩選同類作品。</li>
             </ul>
           </div>
         `;
