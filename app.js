@@ -638,14 +638,15 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   let allItems = [];
   let dinoTrackController = null;
 
-  // [v3.3.4] 本地音樂播放狀態
+ // [v3.4.0] 本地音樂播放狀態 (升級單曲循環 🔂 與自訂分類)
   const audioState = {
     audioElement: new Audio(),
     playlist: [], // 當前播放清單
     currentIndex: -1,
     isPlaying: false,
-    isShuffle: true, // 預設開啟隨機播放
+    playMode: 'shuffle', // 'list' (順序 🔁) | 'shuffle' (隨機 🔀) | 'single' (單曲循環 🔂)
     currentCategory: '全部',
+    customCategories: JSON.parse(localStorage.getItem('vault_custom_music_cats') || '[]'),
     tracks: [] // 庫存所有歌曲元資料
   };
 
