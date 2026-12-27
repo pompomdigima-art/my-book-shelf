@@ -2213,6 +2213,27 @@ function renderActiveChipsAndBatchBar(entries) {
       el.addEventListener('click', () => openDetailModal(el.dataset.sibId));
     });
 
+    // [v3.4.0] 點擊層級箭頭標籤直接跳轉首頁並自動過濾該標籤
+    body.querySelectorAll('.breadcrumb-item').forEach((bEl) => {
+      bEl.addEventListener('click', () => {
+        const type = bEl.dataset.btype;
+        const val = bEl.dataset.bval;
+        closeModal('detailModal');
+        if (type === 'media') {
+          state.mediaFilter = val;
+          renderMediaBar();
+        } else if (type === 'cat') {
+          state.selectedCategories.clear();
+          state.selectedCategories.add(val);
+          state.tabFilter = val;
+          renderTabsBar();
+          renderActiveChips();
+        }
+        state.currentPage = 1;
+        renderShelf();
+      });
+    });
+
     openModal('detailModal');
   }
 
