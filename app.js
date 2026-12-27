@@ -1284,6 +1284,7 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
     }
 
     subBar.style.display = 'flex';
+    const t = getLangDict(); // [v3.2.3] 載入多語系字典
     const sfwTags = ['校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅', '先婚後愛'];
     const nsfwTags = ['巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '雙性/孕期', '人外/觸手'];
     
@@ -1291,14 +1292,15 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
     if (state.mangaSubRating === 'sfw') activeSubTags = sfwTags;
     if (state.mangaSubRating === 'nsfw') activeSubTags = nsfwTags;
 
+    // [v3.2.3] 使用 getCategoryDisplayName 與 t 進行 100% 動態四語系翻譯
     let html = `
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-        <span style="font-size: 11px; color: var(--sub);">追更：</span>
-        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">連載中</button>
-        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">已完結</button>
-        <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">分級：</span>
-        <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">清水</button>
-        <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">澀澀</button>
+        <span style="font-size: 11px; color: var(--sub);">${escapeHtml(t.mangaTracking || '追更：')}</span>
+        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">${escapeHtml(getCategoryDisplayName('連載中', state.lang))}</button>
+        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">${escapeHtml(getCategoryDisplayName('已完結', state.lang))}</button>
+        <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級：')}</span>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">${escapeHtml(getCategoryDisplayName('清水', state.lang))}</button>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">${escapeHtml(getCategoryDisplayName('澀澀', state.lang))}</button>
       </div>
       <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
     `;
