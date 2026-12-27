@@ -3827,6 +3827,212 @@ async function lookupIsbn(rawIsbn) {
 
     applyAppearance();
     fetchWeatherByLocation(false);
+
+    // [v3.3.4] 初始化音樂庫並載入曲目
+    initMusicDatabase().then(() => {
+      refreshMusicTracksList();
+    }).catch(() => {});
+
+    bindMusicPlayerEvents();
+  }
+
+  // -------------------------------------------------------------------------
+  // [v3.3.4] 音樂播放器控制核心邏輯
+  // -------------------------------------------------------------------------
+  async function refreshMusicTracksList() {
+    audioState.tracks = await dbGetAllMusicTracks();
+    renderMusicModalUI();
+  }
+
+  function playTrackAtIndex(index) {
+    if (index < 0 || index >= audioState.playlist.length) return;
+    audioState.currentIndex = index;
+    const track = audioState.playlist[index];
+    if (!track || !track.file) return;
+
+    const blobUrl = URL.createObjectURL(track.file);
+    audioState.audioElement.src = blobUrl;
+    audioState.audioElement.play().then(() => {
+      audioState.isPlaying = true;
+      updateMiniPlayerUI();
+      renderMusicModalUI();
+    }).catch(() => {});
+  }
+
+  function updateMiniPlayerUI() {
+    const titleEl = document.getElementById('playerTrackTitle');
+    const playBtn = document.getElementById('playerPlayBtn');
+    const shuffleBtn = document.getElementById('playerShuffleBtn');
+
+    if (shuffleBtn) {
+      if (audioState.isShuffle) shuffleBtn.classList.add('active');
+      else shuffleBtn.classList.remove('active');
+    }
+
+    if (audioState.currentIndex >= 0 && audioState.playlist[audioState.currentIndex]) {
+      const cur = audioState.playlist[audioState.currentIndex];
+      if (titleEl) titleEl.textContent = `🎵 ${cur.title}`;
+    } else {
+      if (titleEl) titleEl.textContent = '🎵 點擊播放音樂';
+    }
+
+    if (playBtn) playBtn.textContent = audioState.isPlaying ? '❚❚' : '▶';
+  }
+
+  function playNextTrack() {
+    if (audioState.playlist.length === 0) return;
+    let nextIdx = 0;
+    if (audioState.isShuffle) {
+      nextIdx = Math.floor(Math.random() * audioState.playlist.length);
+    } else {
+      nextIdx = (audioState.currentIndex + 1) % audioState.playlist.length;
+    }
+    playTrackAtIndex(nextIdx);
+  }
+
+  function bindMusicPlayerEvents() {
+    audioState.audioElement.addEventListener('ended', () => {
+      playNextTrack();
+    });
+
+    document.getElementById('playerPlayBtn')?.addEventListener('click', () => {
+      if (audioState.playlist.length === 0) {
+        if (audioState.tracks.length > 0) {
+          audioState.playlist = [...audioState.tracks];
+          playTrackAtIndex(0);
+        } else {
+          openModal('musicModal');
+        }
+        return;
+      }
+      if (audioState.isPlaying) {
+        audioState.audioElement.pause();
+        audioState.isPlaying = false;
+      } else {
+        audioState.audioElement.play();
+        audioState.isPlaying = true;
+      }
+      updateMiniPlayerUI();
+    });
+
+    document.getElementById('playerNextBtn')?.addEventListener('click', () => {
+      playNextTrack();
+    });
+
+    document.getElementById('playerShuffleBtn')?.addEventListener('click', () => {
+      audioState.isShuffle = !audioState.isShuffle;
+      updateMiniPlayerUI();
+      showToast(audioState.isShuffle ? '已開啟隨機播放模式 🔀' : '已開啟順序播放模式 🔁');
+    });
+
+    document.getElementById('openMusicModalBtn')?.addEventListener('click', () => openModal('musicModal'));
+    document.getElementById('musicBtn')?.addEventListener('click', () => openModal('musicModal'));
+    document.getElementById('mMusicBtn')?.addEventListener('click', () => openModal('musicModal'));
+    document.getElementById('closeMusicBtn')?.addEventListener('click', () => closeModal('musicModal'));
+
+    // 音檔上傳選擇
+    const pickBtn = document.getElementById('pickMusicFilesBtn');
+    const fileInput = document.getElementById('musicFilesInput');
+    pickBtn?.addEventListener('click', () => fileInput?.click());
+
+    fileInput?.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+      const cat = document.getElementById('musicCategorySelect')?.value || '📖 沉浸閱讀';
+      const statusEl = document.getElementById('musicUploadStatus');
+      if (statusEl) statusEl.textContent = `正在處理上傳 ${files.length} 首音檔...`;
+
+      for (const file of files) {
+        const trackRecord = {
+          id: `track_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title: file.name.replace(/\.[^/.]+$/, ''),
+          category: cat,
+          file: file,
+          createdAt: Date.now()
+        };
+        await dbSaveMusicTrack(trackRecord);
+      }
+      if (statusEl) statusEl.textContent = `成功上傳 ${files.length} 首音檔！`;
+      await refreshMusicTracksList();
+      fileInput.value = '';
+    });
+
+    document.getElementById('playCategoryAllBtn')?.addEventListener('click', () => {
+      const filtered = audioState.currentCategory === '全部'
+        ? audioState.tracks
+        : audioState.tracks.filter((t) => t.category === audioState.currentCategory);
+      if (filtered.length === 0) {
+        showToast('該分類尚無音檔');
+        return;
+      }
+      audioState.playlist = [...filtered];
+      playTrackAtIndex(0);
+      showToast(`開始播放「${audioState.currentCategory}」全曲目 🎵`);
+    });
+  }
+
+  function renderMusicModalUI() {
+    const listWrap = document.getElementById('musicTrackList');
+    const tabsWrap = document.getElementById('musicCategoryTabs');
+    if (!listWrap) return;
+
+    const categories = ['全部', '📖 沉浸閱讀', '☕ 咖啡廳', '🌧️ 雨聲自然', '🔥 動漫熱血', '其他'];
+    if (tabsWrap) {
+      tabsWrap.innerHTML = categories.map((c) => {
+        const active = audioState.currentCategory === c ? 'active' : '';
+        return `<button type="button" class="media-btn ${active}" data-mcat="${escapeHtml(c)}">${escapeHtml(c)}</button>`;
+      }).join('');
+
+      tabsWrap.querySelectorAll('.media-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audioState.currentCategory = btn.dataset.mcat;
+          renderMusicModalUI();
+        });
+      });
+    }
+
+    const filtered = audioState.currentCategory === '全部'
+      ? audioState.tracks
+      : audioState.tracks.filter((t) => t.category === audioState.currentCategory);
+
+    if (filtered.length === 0) {
+      listWrap.innerHTML = `<div style="text-align:center; padding:20px; color:var(--sub); font-size:13px;">該分類暫無音檔，請在上方上傳 🎵</div>`;
+      return;
+    }
+
+    listWrap.innerHTML = filtered.map((t) => {
+      const isCur = audioState.playlist[audioState.currentIndex]?.id === t.id;
+      return `
+        <div class="track-row ${isCur ? 'playing' : ''}">
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:600;">${escapeHtml(t.title)}</div>
+            <div style="font-size:11px; color:var(--sub);">${escapeHtml(t.category)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-action-btn primary" data-playid="${escapeHtml(t.id)}">▶ 播放</button>
+            <button type="button" class="mini-action-btn danger" data-delid="${escapeHtml(t.id)}">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listWrap.querySelectorAll('[data-playid]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.playid;
+        audioState.playlist = [...filtered];
+        const idx = audioState.playlist.findIndex((x) => x.id === id);
+        if (idx >= 0) playTrackAtIndex(idx);
+      });
+    });
+
+    listWrap.querySelectorAll('[data-delid]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.delid;
+        await dbDeleteMusicTrack(id);
+        await refreshMusicTracksList();
+        showToast('已刪除音檔');
+      });
+    });
   }
 
   if (document.readyState === 'loading') {
