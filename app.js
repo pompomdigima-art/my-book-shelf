@@ -4094,9 +4094,20 @@ async function lookupIsbn(rawIsbn) {
   function renderMusicModalUI() {
     const listWrap = document.getElementById('musicTrackList');
     const tabsWrap = document.getElementById('musicCategoryTabs');
+    const selectEl = document.getElementById('musicCategorySelect');
     if (!listWrap) return;
 
-    const categories = ['全部', '📖 沉浸閱讀', '☕ 咖啡廳', '🌧️ 雨聲自然', '🔥 動漫熱血', '其他'];
+    // [v3.4.0] 分類純文字去 Icon + 整合自訂分類
+    const defaultCats = ['沉浸閱讀', '咖啡廳', '雨聲自然', '動漫熱血', '其他'];
+    const allCustomCats = [...defaultCats, ...audioState.customCategories];
+    const categories = ['全部', ...allCustomCats];
+
+    // 同步上傳下拉選單
+    if (selectEl) {
+      const curVal = selectEl.value;
+      selectEl.innerHTML = allCustomCats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (allCustomCats.includes(curVal)) selectEl.value = curVal;
+    }
     if (tabsWrap) {
       tabsWrap.innerHTML = categories.map((c) => {
         const active = audioState.currentCategory === c ? 'active' : '';
