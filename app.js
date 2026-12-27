@@ -2273,7 +2273,7 @@ function syncCompletionProgressPanels() {
     const seriesOrigInput = document.getElementById('fSeriesOriginalTitle');
     if (seriesOrigInput) seriesOrigInput.value = matchedSeriesOrig;
 
-    document.getElementById('fStatus').value = draft?.status || (isClone ? 'buy' : (source?.status || options.defaultStatus || 'done'));
+    document.getElementById('fStatus').value = safeDraftStatus || (isClone ? 'buy' : (source?.status || options.defaultStatus || 'done'));
     // 同步帶入集數類型（舊資料缺省為 main 正篇）
     const editionSel = document.getElementById('fEditionType');
     if (editionSel) editionSel.value = source?.editionType || 'main';
