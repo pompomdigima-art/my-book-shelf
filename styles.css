@@ -1283,7 +1283,7 @@ body.theme-dark .weather-badge {
   margin-bottom: 4px;
 }
 
-.form-row input,
+.form-row input:not([type="checkbox"]),
 .form-row select,
 .form-row textarea {
   width: 100%;
@@ -1294,6 +1294,20 @@ body.theme-dark .weather-badge {
   background: var(--surface);
   color: var(--text);
   font-family: inherit;
+}
+
+/* [v3.3.1] 修正 Checkbox 跑版與單行排版 */
+.setting-checkbox-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.setting-checkbox-row input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  cursor: pointer;
 }
 
 .grid-2 {
