@@ -2238,7 +2238,12 @@ function syncCompletionProgressPanels() {
 
     const validStatuses = ['done', 'reading', 'preorder', 'buy', 'wishlist'];
     const safeDraftStatus = validStatuses.includes(draft?.status) ? draft.status : '';
-    else if (isClone && source) {
+    if (safeDraftStatus) {
+      document.getElementById('fTitle').value = draft.title || '';
+      document.getElementById('fOriginalTitle').value = draft.originalTitle || '';
+      document.getElementById('fVolume').value = draft.volume || '';
+      setCoverPreview(draft.cover || '');
+    }else if (isClone && source) {
       const members = getSeriesMembers(source.series, mediaType);
       const nextDraft = createNextVolumeDraft({
         seriesName: source.series || source.title,
