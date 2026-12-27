@@ -2115,11 +2115,18 @@ function syncCompletionProgressPanels() {
     function renderFormTagSelector() {
     const wrap = document.getElementById('tagSelector');
     if (!wrap) return;
-    // [v3.2.1] 取得當前 Modal 中選擇的 6 大媒體類型
+    
+    // [v3.3.2] 取得當前 Modal 選擇的媒體全套常駐標籤
     const currentMediaType = document.getElementById('fMediaType')?.value || (state.mediaFilter !== 'all' ? state.mediaFilter : 'novel');
-    const cats = getAllCategories(currentMediaType);
+    const cats = getFormCategories(currentMediaType);
 
-    wrap.innerHTML = cats.map((c) => {
+    // [v3.3.2] 讀取 26px 微型搜尋框的輸入關鍵字進行動態過濾
+    const searchVal = (document.getElementById('formTagSearchInput')?.value || '').trim().toLowerCase();
+    const filteredCats = searchVal
+      ? cats.filter((c) => getCategoryDisplayName(c, state.lang).toLowerCase().includes(searchVal) || c.toLowerCase().includes(searchVal))
+      : cats;
+
+    wrap.innerHTML = filteredCats.map((c) => {
       const sel = state.selectedFormCategories.includes(c) ? 'selected' : '';
       const lbl = getCategoryDisplayName(c, state.lang);
       return `<button type="button" class="tag-chip ${sel}" data-cat="${escapeHtml(c)}">${escapeHtml(lbl)}</button>`;
@@ -2136,8 +2143,14 @@ function syncCompletionProgressPanels() {
         renderFormTagSelector();
       });
     });
-  }
 
+    // 綁定 26px 行內微型標籤搜尋框事件
+    const tagSearchInput = document.getElementById('formTagSearchInput');
+    if (tagSearchInput && !tagSearchInput.dataset.bound) {
+      tagSearchInput.dataset.bound = 'true';
+      tagSearchInput.addEventListener('input', () => renderFormTagSelector());
+    }
+  }
   function renderStarPicker() {
     const picker = document.getElementById('starPicker');
     if (!picker) return;
