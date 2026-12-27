@@ -2655,13 +2655,26 @@ function syncCompletionProgressPanels() {
     const record = normalizeItemRecord(preAligned);
     await dbPut(record);
 
-    if (record.series && seriesOrigVal) {
-      const targetLower = record.series.toLowerCase();
-      const sameSeries = allItems.filter((x) =>
-        normalizeSeriesText(x.series).toLowerCase() === targetLower && x.id !== record.id && !x.seriesOriginalTitle
+    // [v3.4.0] ⚡ 同系列標籤連動自動同步 (Series Category Auto-Sync)
+    let syncedSeriesCount = 0;
+    if (record.series) {
+      const targetSeriesKey = normalizeSeriesText(record.series).toLowerCase();
+      const siblings = allItems.filter((x) =>
+        x.id !== record.id &&
+        x.mediaType === record.mediaType &&
+        normalizeSeriesText(x.series).toLowerCase() === targetSeriesKey
       );
-      for (const peer of sameSeries) {
-        await dbPut({ ...peer, seriesOriginalTitle: seriesOrigVal });
+
+      for (const sibling of siblings) {
+        const updatedCategories = [...record.categories];
+        const updatedPeer = {
+          ...sibling,
+          categories: updatedCategories,
+          category: updatedCategories[0] || '',
+          seriesOriginalTitle: seriesOrigVal || sibling.seriesOriginalTitle
+        };
+        await dbPut(updatedPeer);
+        syncedSeriesCount++;
       }
     }
 
@@ -2669,8 +2682,12 @@ function syncCompletionProgressPanels() {
     renderTabsBar();
     renderShelf();
     closeModal('editModal');
-    showToast(getLangDict().savedToast);
 
+    if (syncedSeriesCount > 0) {
+      showToast(`已自動將最新分類標籤同步套用至《${record.series}》全系列共 ${syncedSeriesCount + 1} 集！`);
+    } else {
+      showToast(getLangDict().savedToast);
+    }
     if (state.activeSeriesContext) {
       openSeriesModal(state.activeSeriesContext.seriesName, state.activeSeriesContext.mediaType);
     }
