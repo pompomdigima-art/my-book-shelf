@@ -1875,7 +1875,7 @@ body.theme-dark .weather-badge {
   vertical-align: middle;
 }
 
-/* [v3.3.4] 頂部 Mini 音樂播放器樣式 (4 格配額 = 40% 寬度) */
+/* [v3.4.5] 音樂播放器與右側控制群組緊密靠最右對齊，維護頂部俐落排版 */
 .mini-music-player {
   display: flex;
   align-items: center;
@@ -1884,9 +1884,11 @@ body.theme-dark .weather-badge {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 6px 10px;
-  height: 52px;
-  flex: 0 1 40%;
-  max-width: 40%;
+  height: 42px;
+  flex: 0 0 auto;
+  min-width: 180px;
+  max-width: 250px;
+  margin-left: auto; /* 推至最右側與控制區緊靠 */
   box-sizing: border-box;
   overflow: hidden;
 }
