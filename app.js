@@ -554,8 +554,74 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // 3. IndexedDB 與狀態管理
   // =========================================================================
   let db = null;
+  let musicDb = null; // [v3.3.4] 音樂 IndexedDB 資料庫實例
   let allItems = [];
   let dinoTrackController = null;
+
+  // [v3.3.4] 本地音樂播放狀態
+  const audioState = {
+    audioElement: new Audio(),
+    playlist: [], // 當前播放清單
+    currentIndex: -1,
+    isPlaying: false,
+    isShuffle: true, // 預設開啟隨機播放
+    currentCategory: '全部',
+    tracks: [] // 庫存所有歌曲元資料
+  };
+
+  // -------------------------------------------------------------------------
+  // [v3.3.4] IndexedDB 本地音樂庫資料庫初始化
+  // -------------------------------------------------------------------------
+  async function initMusicDatabase() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('VaultMusicVaultDB', 1);
+      req.onupgradeneeded = (e) => {
+        const mdb = e.target.result;
+        if (!mdb.objectStoreNames.contains('tracks')) {
+          const store = mdb.createObjectStore('tracks', { keyPath: 'id' });
+          store.createIndex('category', 'category', { unique: false });
+        }
+      };
+      req.onsuccess = (e) => {
+        musicDb = e.target.result;
+        resolve(musicDb);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbSaveMusicTrack(trackRecord) {
+    if (!musicDb) return;
+    return new Promise((resolve, reject) => {
+      const tx = musicDb.transaction('tracks', 'readwrite');
+      const store = tx.objectStore('tracks');
+      const req = store.put(trackRecord);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbGetAllMusicTracks() {
+    if (!musicDb) return [];
+    return new Promise((resolve, reject) => {
+      const tx = musicDb.transaction('tracks', 'readonly');
+      const store = tx.objectStore('tracks');
+      const req = store.getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function dbDeleteMusicTrack(id) {
+    if (!musicDb) return;
+    return new Promise((resolve, reject) => {
+      const tx = musicDb.transaction('tracks', 'readwrite');
+      const store = tx.objectStore('tracks');
+      const req = store.delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  }
 
   const state = {
     lang: localStorage.getItem('vault_lang') || 'zh-Hant',
