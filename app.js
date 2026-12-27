@@ -2269,20 +2269,22 @@ function syncCompletionProgressPanels() {
   if (epProg) epProg.style.display = (isReading && !isBookLike) ? 'block' : 'none';
 }
   
-    function renderFormTagSelector() {
+    // [v3.4.0] Modal 雙層標籤選擇器 (主分類 + 次級細項動態展開 + 26px 微型搜尋)
+  function renderFormTagSelector() {
     const wrap = document.getElementById('tagSelector');
+    const subWrap = document.getElementById('subTagSelectorWrap');
+    const subContainer = document.getElementById('subTagSelector');
     if (!wrap) return;
-    
-    // [v3.3.2] 取得當前 Modal 選擇的媒體全套常駐標籤
-    const currentMediaType = document.getElementById('fMediaType')?.value || (state.mediaFilter !== 'all' ? state.mediaFilter : 'novel');
+
+    const currentMediaType = document.getElementById('fMediaType')?.value || (state.mediaFilter !== 'all' ? state.mediaFilter : 'book');
     const cats = getFormCategories(currentMediaType);
 
-    // [v3.3.2] 讀取 26px 微型搜尋框的輸入關鍵字進行動態過濾
     const searchVal = (document.getElementById('formTagSearchInput')?.value || '').trim().toLowerCase();
     const filteredCats = searchVal
       ? cats.filter((c) => getCategoryDisplayName(c, state.lang).toLowerCase().includes(searchVal) || c.toLowerCase().includes(searchVal))
       : cats;
 
+    // 1. 渲染主分類膠囊
     wrap.innerHTML = filteredCats.map((c) => {
       const sel = state.selectedFormCategories.includes(c) ? 'selected' : '';
       const lbl = getCategoryDisplayName(c, state.lang);
@@ -2301,13 +2303,52 @@ function syncCompletionProgressPanels() {
       });
     });
 
-    // 綁定 26px 行內微型標籤搜尋框事件
+    // 2. 檢查選中的主分類是否有次級細項 (如：文學書、漫畫、輕小說)
+    if (subWrap && subContainer) {
+      const selectedSubCats = [];
+      state.selectedFormCategories.forEach((cat) => {
+        if (CATEGORY_CONFIG.bookSubCategories[cat]) {
+          selectedSubCats.push(...CATEGORY_CONFIG.bookSubCategories[cat]);
+        }
+      });
+
+      if (selectedSubCats.length > 0) {
+        subWrap.style.display = 'block';
+        const filteredSubCats = searchVal
+          ? selectedSubCats.filter((sc) => getCategoryDisplayName(sc, state.lang).toLowerCase().includes(searchVal) || sc.toLowerCase().includes(searchVal))
+          : selectedSubCats;
+
+        subContainer.innerHTML = filteredSubCats.map((sc) => {
+          const sel = state.selectedFormCategories.includes(sc) ? 'selected' : '';
+          const lbl = getCategoryDisplayName(sc, state.lang);
+          return `<button type="button" class="tag-chip ${sel}" data-subcat="${escapeHtml(sc)}">${escapeHtml(lbl)}</button>`;
+        }).join('');
+
+        subContainer.querySelectorAll('.tag-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            const sc = chip.dataset.subcat;
+            if (state.selectedFormCategories.includes(sc)) {
+              state.selectedFormCategories = state.selectedFormCategories.filter((x) => x !== sc);
+            } else {
+              state.selectedFormCategories.push(sc);
+            }
+            renderFormTagSelector();
+          });
+        });
+      } else {
+        subWrap.style.display = 'none';
+        subContainer.innerHTML = '';
+      }
+    }
+
+    // 3. 綁定 26px 行內微型標籤搜尋框事件
     const tagSearchInput = document.getElementById('formTagSearchInput');
     if (tagSearchInput && !tagSearchInput.dataset.bound) {
       tagSearchInput.dataset.bound = 'true';
       tagSearchInput.addEventListener('input', () => renderFormTagSelector());
     }
   }
+  
   function renderStarPicker() {
     const picker = document.getElementById('starPicker');
     if (!picker) return;
