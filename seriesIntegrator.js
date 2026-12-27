@@ -5,6 +5,17 @@
 ((global) => {
   'use strict';
 
+  // [v3.3.3] 智慧標題歸併推導：當系列名稱留白時，嘗試解析「書名 N」或「書名 第N集」推導出系列名稱
+  function inferSeriesTitle(title = '') {
+    const clean = String(title ?? '').trim();
+    if (!clean) return '';
+    const match = clean.match(/^(.+?)\s*(?:[第vV]?[olOL\.]*\s*\d+(?:\.\d+)?\s*[集卷話期]?|[\\(（]\d+[\\)）])$/);
+    if (match && match[1] && match[1].trim().length >= 2) {
+      return match[1].trim();
+    }
+    return '';
+  }
+
   function normalizeSeriesKey(mediaType = '', seriesName = '') {
     let cleanType = String(mediaType ?? '').trim().toLowerCase();
     // [v3.2.3] 將 book, novel, manga 歸併為相同的圖書大類 Key，解決電腦版大卡片同系列無法合併問題
