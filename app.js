@@ -3941,14 +3941,26 @@ async function lookupIsbn(rawIsbn) {
     }).catch(() => {});
   }
 
+ // [v3.4.0] 播放器 UI 更新 (支援 🔁 順序 / 🔀 隨機 / 🔂 單曲循環 三態)
   function updateMiniPlayerUI() {
     const titleEl = document.getElementById('playerTrackTitle');
     const playBtn = document.getElementById('playerPlayBtn');
-    const shuffleBtn = document.getElementById('playerShuffleBtn');
+    const modeBtn = document.getElementById('playerShuffleBtn');
 
-    if (shuffleBtn) {
-      if (audioState.isShuffle) shuffleBtn.classList.add('active');
-      else shuffleBtn.classList.remove('active');
+    if (modeBtn) {
+      if (audioState.playMode === 'single') {
+        modeBtn.textContent = '🔂';
+        modeBtn.title = '單曲循環模式';
+        modeBtn.classList.add('active');
+      } else if (audioState.playMode === 'shuffle') {
+        modeBtn.textContent = '🔀';
+        modeBtn.title = '隨機播放模式';
+        modeBtn.classList.add('active');
+      } else {
+        modeBtn.textContent = '🔁';
+        modeBtn.title = '順序播放模式';
+        modeBtn.classList.remove('active');
+      }
     }
 
     if (audioState.currentIndex >= 0 && audioState.playlist[audioState.currentIndex]) {
@@ -3961,10 +3973,14 @@ async function lookupIsbn(rawIsbn) {
     if (playBtn) playBtn.textContent = audioState.isPlaying ? '❚❚' : '▶';
   }
 
+  // [v3.4.0] 下一首邏輯 (含單曲循環 🔂 判斷)
   function playNextTrack() {
     if (audioState.playlist.length === 0) return;
     let nextIdx = 0;
-    if (audioState.isShuffle) {
+
+    if (audioState.playMode === 'single') {
+      nextIdx = audioState.currentIndex >= 0 ? audioState.currentIndex : 0;
+    } else if (audioState.playMode === 'shuffle') {
       nextIdx = Math.floor(Math.random() * audioState.playlist.length);
     } else {
       nextIdx = (audioState.currentIndex + 1) % audioState.playlist.length;
