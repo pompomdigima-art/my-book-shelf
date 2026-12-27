@@ -1830,26 +1830,9 @@ function renderActiveChipsAndBatchBar(entries) {
       </div>
     `;
 
-    if (isFiltered) {
-      const chips = [];
-      if (hasMedia) chips.push(`<span class="active-chip" data-clear="media">${escapeHtml(getMediaLabel(state.mediaFilter))} ✕</span>`);
-      if (hasTab) chips.push(`<span class="active-chip" data-clear="tab">${escapeHtml(getStatusLabel(state.tabFilter))} ✕</span>`);
-      if (state.mangaStatusFilter !== 'all') chips.push(`<span class="active-chip" data-clear="mstatus">${escapeHtml(getCategoryDisplayName(state.mangaStatusFilter === 'ongoing' ? '連載中' : '已完結', state.lang))} ✕</span>`);
-      if (state.mangaSubRating !== 'all') chips.push(`<span class="active-chip" data-clear="mrating">${escapeHtml(getCategoryDisplayName(state.mangaSubRating === 'sfw' ? '清水' : '澀澀', state.lang))} ✕</span>`);
-
-      state.selectedCategories.forEach((c) => {
-        chips.push(`<span class="active-chip" data-clearcat="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))} ✕</span>`);
-      });
-
-     if (hasSearch) chips.push(`<span class="active-chip" data-clear="search">🔍 "${escapeHtml(state.searchQuery)}" ✕</span>`);
-      // [v3.3.2] 移除獨立的「重設全部 ✕」晶片，點選上方主標籤列【全部】即可恢復初始狀態
-      if (chips.length > 0) {
-        html += `<div class="active-chips-bar" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">${chips.join('')}</div>`;
-      }
-    }
-
+    // [v3.4.5] 移除交/聯集下排帶有叉叉 (✕) 的條件膠囊晶片，僅保留上方數據摘要與 ∩ / ∪ 按鈕
     summaryWrap.innerHTML = html;
-
+  
     // 純符號 交集/聯集 控制切換
     document.getElementById('matchIntersectionBtn')?.addEventListener('click', () => {
       state.matchMode = 'intersection';
