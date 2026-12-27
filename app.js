@@ -2338,6 +2338,12 @@ function syncCompletionProgressPanels() {
     state.editPerksList = isClone ? [] : (source?.perksList ? source.perksList.map((x) => ({ ...x })) : []);
     renderPerkEditList();
 
+    // [v3.3.2] 在 Modal 標籤標題旁注入 26px 行內微型標籤搜尋框
+    const tagSectionLabel = document.querySelector('#tagSelector')?.previousElementSibling;
+    if (tagSectionLabel && tagSectionLabel.tagName === 'LABEL' && !document.getElementById('formTagSearchInput')) {
+      tagSectionLabel.innerHTML = `分類標籤（可複選）<input type="search" id="formTagSearchInput" class="micro-tag-search" placeholder="🔍 搜尋標籤..." autocomplete="off" />`;
+    }
+
     state.selectedFormCategories = normalizeCategories(source?.categories, source?.category);
     renderFormTagSelector();
 
