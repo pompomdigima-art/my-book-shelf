@@ -4017,10 +4017,32 @@ async function lookupIsbn(rawIsbn) {
       playNextTrack();
     });
 
+    // [v3.4.0] 循環切換播放模式：順序(🔁) ➔ 隨機(🔀) ➔ 單曲循環(🔂)
     document.getElementById('playerShuffleBtn')?.addEventListener('click', () => {
-      audioState.isShuffle = !audioState.isShuffle;
+      if (audioState.playMode === 'list') {
+        audioState.playMode = 'shuffle';
+        showToast('已開啟隨機播放模式 🔀');
+      } else if (audioState.playMode === 'shuffle') {
+        audioState.playMode = 'single';
+        showToast('已開啟單曲循環模式 🔂');
+      } else {
+        audioState.playMode = 'list';
+        showToast('已開啟順序播放模式 🔁');
+      }
       updateMiniPlayerUI();
-      showToast(audioState.isShuffle ? '已開啟隨機播放模式 🔀' : '已開啟順序播放模式 🔁');
+    });
+
+    // [v3.4.0] ＋ 新增自訂音樂分類事件綁定
+    document.getElementById('addCustomMusicCatBtn')?.addEventListener('click', () => {
+      const name = prompt('請輸入要新增的音樂分類名稱：');
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      if (!audioState.customCategories.includes(cleanName)) {
+        audioState.customCategories.push(cleanName);
+        localStorage.setItem('vault_custom_music_cats', JSON.stringify(audioState.customCategories));
+        refreshMusicTracksList();
+        showToast(`已新增音樂分類「${cleanName}」🎵`);
+      }
     });
 
     document.getElementById('openMusicModalBtn')?.addEventListener('click', () => openModal('musicModal'));
