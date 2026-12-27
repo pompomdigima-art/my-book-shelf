@@ -1404,30 +1404,20 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     });
   }
   
+  // [v3.4.0] 渲染首頁標籤列 (狀態與類別獨立分層：狀態在選單中，此處全為分類標籤)
   function renderTabsBar() {
     const bar = document.getElementById('tabsBar');
     if (!bar) return;
     const t = getLangDict();
-    
+
     const prevScrollLeft = bar.scrollLeft;
 
-    // [v3.2.2] 連動套用全寬展開 CSS 類別
     bar.classList.toggle('is-expanded', Boolean(state.isTabsExpanded));
 
-    const statusTabs = [
-      ['all', t.allTab],
-      ['reading', t.statusReading],
-      ['preorder', t.statusPreorder],
-      ['buy', t.statusBuy],
-      ['wishlist', t.statusWishlist],
-      ['done', t.statusDone]
-    ];
     const cats = getAllCategories(state.mediaFilter);
 
     let html = [
-      ...statusTabs.map(([k, lbl]) =>
-        `<button type="button" class="tab ${state.tabFilter === k ? 'active' : ''}" data-tab="${escapeHtml(k)}">${escapeHtml(lbl)}</button>`
-      ),
+      `<button type="button" class="tab ${state.tabFilter === 'all' && state.selectedCategories.size === 0 ? 'active' : ''}" data-tab="all">${escapeHtml(t.allTab)}</button>`,
       ...cats.map((c) => {
         const displayName = getCategoryDisplayName(c, state.lang);
         const active = state.selectedCategories.has(c) || state.tabFilter === c ? 'active' : '';
@@ -1435,47 +1425,30 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       })
     ].join('');
 
-    // [v3.2.2] 按鈕圖示連動：展開時顯示 ▴，收合時顯示 ▾
-    const toggleIcon = state.isTabsExpanded ? '▴' : '▾';
-    html += `<button type="button" id="togglePopBtn" class="tab popover-btn" title="展開/收合標籤" style="margin-left: auto; flex-shrink: 0;">${toggleIcon}</button>`;
-
     bar.innerHTML = html;
-    if (!state.isTabsExpanded) bar.scrollLeft = prevScrollLeft;
-    
-    // [v3.2.2] 自動感測：無溢出時隱藏 ▾ 按鈕；有溢出或展開時顯示
-    const toggleBtn = document.getElementById('togglePopBtn');
-    if (toggleBtn) {
-      const hasOverflow = bar.scrollWidth > bar.clientWidth || state.isTabsExpanded;
-      toggleBtn.style.display = hasOverflow ? 'inline-block' : 'none';
-    }
+    bar.scrollLeft = prevScrollLeft;
 
-    if (!bar.dataset.wheelBound) {
-      bar.dataset.wheelBound = 'true';
-      bar.addEventListener('wheel', (e) => {
-        if (!state.isTabsExpanded && e.deltaY !== 0) {
-          e.preventDefault();
-          bar.scrollLeft += e.deltaY;
-        }
-      }, { passive: false });
-    }
-
-    bar.querySelectorAll('.tab:not(.popover-btn)').forEach((btn) => {
+    bar.querySelectorAll('.tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const val = btn.dataset.tab;
-        if (['all', 'done', 'reading', 'preorder', 'buy', 'wishlist'].includes(val)) {
-          state.tabFilter = val;
+        const tabKey = btn.dataset.tab;
+        if (tabKey === 'all') {
+          state.tabFilter = 'all';
           state.selectedCategories.clear();
         } else {
-          state.tabFilter = 'all';
-          if (state.selectedCategories.has(val)) state.selectedCategories.delete(val);
-          else state.selectedCategories.add(val);
+          if (state.selectedCategories.has(tabKey)) {
+            state.selectedCategories.delete(tabKey);
+          } else {
+            state.selectedCategories.add(tabKey);
+          }
+          state.tabFilter = state.selectedCategories.size === 1 ? Array.from(state.selectedCategories)[0] : 'all';
         }
         state.currentPage = 1;
         renderTabsBar();
-        renderSubCategoryBar();
+        renderActiveChips();
         renderShelf();
       });
     });
+  }
 
     // [v3.2.2] 點擊 ▾ / ▴ 直接切換全寬多行展開與單行滑動
     document.getElementById('togglePopBtn')?.addEventListener('click', (e) => {
