@@ -1367,13 +1367,15 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
     if (state.mangaSubRating === 'sfw') activeSubTags = sfwTags;
     if (state.mangaSubRating === 'nsfw') activeSubTags = nsfwTags;
 
-    // [v3.2.3] 使用 getCategoryDisplayName 與 t 進行 100% 動態四語系翻譯
+    // [v3.3.2] 補齊顯式的【全部】按鈕，讓狀態選擇更清晰
     let html = `
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
         <span style="font-size: 11px; color: var(--sub);">${escapeHtml(t.mangaTracking || '追更：')}</span>
+        <button type="button" class="sub-pill ${state.mangaStatusFilter === 'all' ? 'active' : ''}" data-mstatus="all">${escapeHtml(t.allTab || '全部')}</button>
         <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">${escapeHtml(getCategoryDisplayName('連載中', state.lang))}</button>
         <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">${escapeHtml(getCategoryDisplayName('已完結', state.lang))}</button>
         <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級：')}</span>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'all' ? 'active' : ''}" data-mrating="all">${escapeHtml(t.allTab || '全部')}</button>
         <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">${escapeHtml(getCategoryDisplayName('清水', state.lang))}</button>
         <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">${escapeHtml(getCategoryDisplayName('澀澀', state.lang))}</button>
       </div>
