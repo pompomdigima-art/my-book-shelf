@@ -652,6 +652,47 @@
     </div>
   </div>
 
+  <!-- 13. 本地音樂庫與音檔上傳 Modal -->
+  <div class="modal" id="musicModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">🎵 本地音樂庫與音檔管理</div>
+        <button type="button" class="close-btn" id="closeMusicBtn" aria-label="關閉">✕</button>
+      </div>
+
+      <!-- 音檔上傳區 -->
+      <div class="sub-panel">
+        <div class="sub-panel-title">📤 上傳音樂檔（支援 .mp3 / .m4a / .wav / .flac）</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="musicCategorySelect">選擇上傳至分類</label>
+            <select id="musicCategorySelect">
+              <option value="📖 沉浸閱讀">📖 沉浸閱讀</option>
+              <option value="☕ 咖啡廳">☕ 咖啡廳</option>
+              <option value="🌧️ 雨聲自然">🌧️ 雨聲自然</option>
+              <option value="🔥 動漫熱血">🔥 動漫熱血</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin-bottom:0; display:flex; align-items:flex-end;">
+            <button type="button" class="btn btn-primary" id="pickMusicFilesBtn" style="width:100%;">選擇多首音檔上傳</button>
+            <input type="file" id="musicFilesInput" accept="audio/*" multiple style="display:none;" />
+          </div>
+        </div>
+        <div class="status-note" id="musicUploadStatus">音檔純本地離線儲存，100% 零廣告。</div>
+      </div>
+
+      <!-- 音樂分類與播放控制 -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
+        <div class="media-bar" id="musicCategoryTabs" style="margin:0;"></div>
+        <button type="button" class="mini-action-btn primary" id="playCategoryAllBtn">▶ 播放當前分類所有歌曲</button>
+      </div>
+
+      <!-- 音樂曲目清單 -->
+      <div id="musicTrackList" class="perk-edit-list" style="max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
   <!-- 全螢幕圖片燈箱（特典／海報放大） -->
   <div class="lightbox" id="imageLightbox" aria-hidden="true">
     <button type="button" class="lightbox-close" id="closeLightboxBtn" aria-label="關閉燈箱">✕</button>
