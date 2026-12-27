@@ -822,8 +822,9 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       comp = pool[Math.floor(Math.random() * pool.length)];
     }
 
+    const normalizedStyle = state.dinoStyle === 'handdrawn' ? 'retro' : state.dinoStyle;
     dinoTrackController = new DinoTrackController(canvas, {
-      style: state.dinoStyle,
+      style: normalizedStyle,
       companion: comp, // [v3.2.4] 指定夥伴角色
       treeCount: 3,
       weather: {
