@@ -595,11 +595,12 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     // [v3.1.4] 雙風格小恐龍夥伴與設定開關狀態
     enableDinoTrack: localStorage.getItem('vault_enable_dino') !== 'false',
     dinoStyle: localStorage.getItem('vault_dino_style') || 'pixel',
+    // [v3.2.4] 小恐龍夥伴角色選擇（'random' 隨機 | 'dog' 柴犬 | 'cat' 貓咪 | 'dino2' 小藍龍 | 'none' 無夥伴）
+    dinoCompanion: localStorage.getItem('vault_dino_companion') || 'random',
 
     // [v3.2.2] 分類標籤列向下全寬多行展開狀態
     isTabsExpanded: false
   };
-
   function getLangDict() {
     return I18N[state.lang] || I18N['zh-Hant'];
   }
