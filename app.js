@@ -1119,19 +1119,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return Array.from(set);
   }
 
-  // [v3.3.2] Modal 表單專用：100% 常駐保留該媒體的全套預設標籤（不受 0 筆過濾影響）
+  // [v3.4.0] Modal 表單專用標籤清單：100% 讀取 CATEGORY_CONFIG
   function getFormCategories(targetMedia = state.mediaFilter) {
-    let baseList = DEFAULT_CATEGORIES;
-    if (targetMedia === 'novel') {
-      baseList = ['華文', '日文翻譯', '歐美翻譯', '文學小說', '商業理財', '心理勵志', '人文史地', '社會科學', '藝術設計', '自然科普', '生活風格', '健康養生', '語言學習/工具書', '童書/青少年圖書', '其他'];
-    } else if (targetMedia === 'manga') {
-      baseList = ['台漫', '日漫', '韓漫', '美漫', '連載中', '已完結', '清水', '澀澀', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'movie') {
-      baseList = ['國片', '日影', '韓影', '美影/歐美', '陸港影', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '犯罪戲劇', '恐怖驚悚', '紀錄片/真實故事', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'anime') {
-      baseList = ['日本動畫', '台灣/國產', '歐美動畫', '中國動畫', '動漫/動畫', '動作冒險', '科幻奇幻', '懸疑驚悚', '浪漫愛情', '喜劇', '兒童家族', 'LGBTQ+/BL', '其他'];
-    } else if (targetMedia === 'series') {
-      baseList = ['台劇', '韓劇', '日劇', '美劇/歐美', '陸劇', '犯罪戲劇', '浪漫愛情', '懸疑驚悚', '喜劇', '科幻奇幻', '節目/實境秀', 'LGBTQ+/BL', '其他'];
+    let baseList = [];
+    if (targetMedia === 'book' || targetMedia === 'novel' || targetMedia === 'manga') {
+      baseList = [...CATEGORY_CONFIG.bookMainCategories];
+    } else {
+      baseList = [...CATEGORY_CONFIG.mediaCategories, ...CATEGORY_CONFIG.adaptationTags];
     }
 
     const set = new Set(baseList.map(normalizeCategory));
