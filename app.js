@@ -1458,7 +1458,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     });
 
     renderSubCategoryBar();
-  }
+  
   
   // [v3.1.2] 漫畫與次級標籤專用列（含狀態連載/完結與清水/澀澀二分動態展演）
   function renderSubCategoryBar() {
