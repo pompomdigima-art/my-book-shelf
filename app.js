@@ -953,7 +953,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const targetKey = normalizeSeriesText(seriesName).toLowerCase();
     return allItems.filter((item) => {
       if (normalizeSeriesText(item.series).toLowerCase() !== targetKey) return false;
-      if (mediaType && mediaType !== 'all' && item.mediaType !== mediaType) return false;
+      // [v3.2.3] 判定 novel, manga, book 同屬圖書大類，搜尋系列成員時允許互相涵蓋
+      if (mediaType && mediaType !== 'all') {
+        const isTargetBookLike = mediaType === 'novel' || mediaType === 'manga' || mediaType === 'book';
+        const isItemBookLike = item.mediaType === 'novel' || item.mediaType === 'manga' || item.mediaType === 'book';
+        if (isTargetBookLike && isItemBookLike) return true;
+        if (item.mediaType !== mediaType) return false;
+      }
       return true;
     }).sort((a, b) => {
       const va = parseFloat((a.volume || '').replace(/[^\d.]/g, ''));
