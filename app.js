@@ -3546,12 +3546,14 @@ async function lookupIsbn(rawIsbn) {
       renderShelf();
     });
 
-    // [v3.1.4] 小恐龍夥伴開關與雙風格選單事件監聽
+    // [v3.2.4] 小恐龍夥伴開關、風格與角色選單事件監聽
     const enableDinoChk = document.getElementById('enableDinoChk');
     const dinoStyleSelect = document.getElementById('dinoStyleSelect');
+    const dinoCompanionSelect = document.getElementById('dinoCompanionSelect');
 
     if (enableDinoChk) enableDinoChk.checked = state.enableDinoTrack;
     if (dinoStyleSelect) dinoStyleSelect.value = state.dinoStyle;
+    if (dinoCompanionSelect) dinoCompanionSelect.value = state.dinoCompanion;
 
     enableDinoChk?.addEventListener('change', (e) => {
       state.enableDinoTrack = Boolean(e.target.checked);
@@ -3562,6 +3564,12 @@ async function lookupIsbn(rawIsbn) {
     dinoStyleSelect?.addEventListener('change', (e) => {
       state.dinoStyle = e.target.value;
       localStorage.setItem('vault_dino_style', state.dinoStyle);
+      initDinoTrack();
+    });
+
+    dinoCompanionSelect?.addEventListener('change', (e) => {
+      state.dinoCompanion = e.target.value;
+      localStorage.setItem('vault_dino_companion', state.dinoCompanion);
       initDinoTrack();
     });
 
