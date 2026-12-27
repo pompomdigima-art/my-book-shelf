@@ -3584,7 +3584,26 @@ async function lookupIsbn(rawIsbn) {
       if (f) importBackupJsonFile(f);
     });
 
-    document.getElementById('openChangelogBtn')?.addEventListener('click', () => openModal('changelogModal'));
+    // [v3.2.4] 更新設定 Modal 與日誌內的 v3.2.0 版本履歷說明
+    document.getElementById('openChangelogBtn')?.addEventListener('click', () => {
+      const box = document.getElementById('changelogContentBox');
+      if (box) {
+        box.innerHTML = `
+          <div style="font-size:13px; line-height:1.6;">
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">🚀 v3.2.0 重大升級履歷</div>
+            <ul style="padding-left:18px; margin:0 0 10px;">
+              <li>新增/編輯 Modal 媒體選擇升級為 6 大類，推薦標籤膠囊隨媒體即時連動。</li>
+              <li>分類標籤列全寬向下展開功能（自動感測溢出，點擊 ▾/▴ 彈性切換）。</li>
+              <li>漫畫分類純化（移除重複與跨類標籤）。</li>
+              <li>次級標籤與追更/分級提示標題 100% 支援四語系動態翻譯。</li>
+              <li>電腦版同系列作品合併 Key 歸一化（跨類別與舊資料完全整合）。</li>
+              <li>設定 Modal 補齊小恐龍夥伴開關、風格與角色切換（柴犬/貓咪/小藍龍/無）。</li>
+            </ul>
+          </div>
+        `;
+      }
+      openModal('changelogModal');
+    });
     document.getElementById('closeChangelogBtn')?.addEventListener('click', () => closeModal('changelogModal'));
 
     const lb = document.getElementById('imageLightbox');
