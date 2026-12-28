@@ -3970,6 +3970,16 @@ async function lookupIsbn(rawIsbn) {
       openDetailModal(pick.id);
     };
 
+    document.getElementById('settingsBtn')?.addEventListener('click', () => {
+      renderSettingsTagTree();
+      openModal('settingsModal');
+    });
+    document.getElementById('mSettingsBtn')?.addEventListener('click', () => {
+      morePop?.classList.remove('open');
+      renderSettingsTagTree();
+      openModal('settingsModal');
+    });
+    
     document.getElementById('randomBtn')?.addEventListener('click', triggerRandom);
     document.getElementById('mRandomBtn')?.addEventListener('click', () => { morePop?.classList.remove('open'); triggerRandom(); });
 
