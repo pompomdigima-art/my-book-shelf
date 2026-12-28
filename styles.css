@@ -221,6 +221,28 @@ header {
   min-width: 0;
 }
 
+/* [v3.5.1] 中間動態掛件區塊容器與塌陷機制 */
+.header-widgets-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* 當小恐龍與音樂播放器皆關閉時，中間容器 100% 自動塌陷 */
+.header-widgets-wrap:empty {
+  display: none !important;
+}
+
+.right-controls {
+  margin-left: auto; /* 自動將控制選單推至靠最右側對齊 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
 .media-bar {
   display: flex;
   gap: 6px;
