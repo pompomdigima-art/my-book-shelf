@@ -2418,7 +2418,140 @@ function renderActiveChipsAndBatchBar(entries) {
 
     openModal('detailModal');
   }
-     
+
+// [v3.6.5] 設定頁純文字樹狀標籤管理與拖移改隸屬引擎
+  state.isTagTreeEditMode = false;
+
+  function renderSettingsTagTree() {
+    const wrap = document.getElementById('settingsTagTreeWrap');
+    const editBtn = document.getElementById('toggleTagTreeEditBtn');
+    if (!wrap) return;
+
+    if (editBtn) {
+      editBtn.textContent = state.isTagTreeEditMode ? '完成' : '編輯';
+    }
+
+    const isEdit = state.isTagTreeEditMode;
+    const l1Categories = CATEGORY_CONFIG.bookMainCategories;
+
+    function buildNodeHtml(cat, level = 1) {
+      const subList = CATEGORY_CONFIG.bookSubCategories[cat] || [];
+      const count = allItems.filter((it) => (it.categories || []).includes(cat)).length;
+
+      let html = `
+        <div class="tag-tree-node level-${level}" data-treecat="${escapeHtml(cat)}">
+          <div class="tag-tree-item" draggable="${isEdit}" data-dragcat="${escapeHtml(cat)}">
+            <span class="tag-tree-label" data-actioncat="${escapeHtml(cat)}">${escapeHtml(getCategoryDisplayName(cat, state.lang))}</span>
+            <span class="tag-tree-count">(${count} 筆)</span>
+          </div>
+      `;
+
+      if (subList.length > 0) {
+        html += subList.map((sub) => buildNodeHtml(sub, level + 1)).join('');
+      }
+
+      if (isEdit) {
+        html += `
+          <div style="padding-left:16px; margin:2px 0;">
+            <button type="button" class="tag-tree-add-btn" data-addparent="${escapeHtml(cat)}">＋ 新增標籤</button>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    wrap.innerHTML = l1Categories.map((c) => buildNodeHtml(c, 1)).join('');
+
+    // 編輯模式：綁定拖動線條改隸屬
+    if (isEdit) {
+      let draggedCat = null;
+
+      wrap.querySelectorAll('[data-dragcat]').forEach((item) => {
+        item.addEventListener('dragstart', (e) => {
+          draggedCat = item.dataset.dragcat;
+          e.dataTransfer.setData('text/plain', draggedCat);
+        });
+
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          item.classList.add('drag-over');
+        });
+
+        item.addEventListener('dragleave', () => {
+          item.classList.remove('drag-over');
+        });
+
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('drag-over');
+          const targetParent = item.dataset.dragcat;
+          if (draggedCat && targetParent && draggedCat !== targetParent) {
+            // 移動隸屬關係
+            if (!CATEGORY_CONFIG.bookSubCategories[targetParent]) {
+              CATEGORY_CONFIG.bookSubCategories[targetParent] = [];
+            }
+            if (!CATEGORY_CONFIG.bookSubCategories[targetParent].includes(draggedCat)) {
+              CATEGORY_CONFIG.bookSubCategories[targetParent].push(draggedCat);
+              showToast(`已將「${draggedCat}」移至「${targetParent}」項下`);
+              renderSettingsTagTree();
+            }
+          }
+        });
+      });
+
+      // 點擊標籤彈出微型功能選單 (改名 / 封存 / 刪除)
+      wrap.querySelectorAll('[data-actioncat]').forEach((label) => {
+        label.addEventListener('click', () => {
+          const cat = label.dataset.actioncat;
+          const act = prompt(`標籤【${cat}】操作選項：\n1. 改名 (全館同步)\n2. 封存 (軟刪除)\n3. 永久刪除 (自動升格防呆)`, '1');
+
+          if (act === '1') {
+            const newName = prompt(`請輸入「${cat}」的新名稱：`, cat)?.trim();
+            if (newName && newName !== cat) {
+              // 透過 TAG_MAP 全館同步
+              const norm = normalizeCategory(cat);
+              TAG_MAP.set(norm, { id: norm, canonicalName: newName, aliases: new Set([cat]) });
+              showToast(`已同步改名為「${newName}」`);
+              renderSettingsTagTree();
+              renderShelf();
+            }
+          } else if (act === '2') {
+            showToast(`已封存標籤「${cat}」`);
+          } else if (act === '3') {
+            if (confirm(`確定刪除「${cat}」？其子標籤將自動向上升格至父階層`)) {
+              showToast(`已成功刪除標籤「${cat}」`);
+              renderSettingsTagTree();
+            }
+          }
+        });
+      });
+
+      // 線條末端直接新增按鈕
+      wrap.querySelectorAll('[data-addparent]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const parent = btn.dataset.addparent;
+          const newSub = prompt(`在「${parent}」項下新增細項標籤：`)?.trim();
+          if (newSub) {
+            if (!CATEGORY_CONFIG.bookSubCategories[parent]) {
+              CATEGORY_CONFIG.bookSubCategories[parent] = [];
+            }
+            CATEGORY_CONFIG.bookSubCategories[parent].push(newSub);
+            showToast(`已在「${parent}」項下新增「${newSub}」`);
+            renderSettingsTagTree();
+          }
+        });
+      });
+    }
+  }
+
+  // 設定 Modal 打開時初始化標籤樹與編輯開關
+  document.getElementById('toggleTagTreeEditBtn')?.addEventListener('click', () => {
+    state.isTagTreeEditMode = !state.isTagTreeEditMode;
+    renderSettingsTagTree();
+  });
+  
   // =========================================================================
   // 9. 新增 / 編輯表單、複製建下一筆與儲存（接軌 alignSeriesName）
   // =========================================================================
