@@ -53,9 +53,9 @@
       <button type="button" class="icon-btn" id="clearSearchBtn">✕</button>
     </div>
 
+     <!-- [v3.5.1] 第 2 排：左側 4 大媒體列 ＋ 中間動態掛件 ＋ 靠最右控制選單群組 -->
     <div class="controls-row">
-      <div class="controls-row">
-      <!-- [v3.4.0] 頂部媒體切換列：小說與漫畫整合正名為「📚 書籍」（僅此 4 大媒體保留 Icon） -->
+      <!-- 1. 左側：4 大媒體切換列 -->
       <div class="media-bar" id="mediaBar">
         <button type="button" class="media-btn active" data-media="all">全部</button>
         <button type="button" class="media-btn" data-media="book">📚 書籍</button>
@@ -64,25 +64,27 @@
         <button type="button" class="media-btn" data-media="series">📺 影集</button>
       </div>
 
-      <div class="dino-lane-wrap" id="dinoLaneWrap" title="點擊小恐龍跳躍／互動；雙擊或點夥伴可觸發驚喜">
-        <canvas id="dinoCanvas" width="320" height="52"></canvas>
-        <span class="weather-badge" id="weatherBadge">--°</span>
-      </div>
+      <!-- 2. 中間：頂部動態掛件列 (小恐龍 ＋ Mini播放器，可自訂開關/全關自動塌陷) -->
+      <div class="header-widgets-wrap" id="headerWidgetsWrap">
+        <div class="dino-lane-wrap" id="dinoLaneWrap" title="點擊小恐龍跳躍／互動；雙擊或點夥伴可觸發驚喜">
+          <canvas id="dinoCanvas" width="320" height="52"></canvas>
+          <span class="weather-badge" id="weatherBadge">--°</span>
+        </div>
 
-      <!-- [v3.3.4] 頂部 Mini 音樂播放器 (預設佔據 4 格 = 40% 寬度) -->
-      <div class="mini-music-player" id="miniMusicPlayer">
-        <div class="player-info" id="playerTrackTitle">🎵 尚未播放音樂</div>
-        <div class="player-controls">
-          <button type="button" class="player-btn" id="playerPlayBtn" title="播放 / 暫停">▶</button>
-          <button type="button" class="player-btn" id="playerNextBtn" title="下一首">⏭</button>
-          <button type="button" class="player-btn" id="playerShuffleBtn" title="隨機播放模式">🔀</button>
-          <button type="button" class="player-btn" id="openMusicModalBtn" title="打開音樂庫">📂</button>
+        <div class="mini-music-player" id="miniMusicPlayer">
+          <div class="player-info" id="playerTrackTitle">🎵 尚未播放音樂</div>
+          <div class="player-controls">
+            <button type="button" class="player-btn" id="playerPlayBtn" title="播放 / 暫停">▶</button>
+            <button type="button" class="player-btn" id="playerNextBtn" title="下一首">⏭</button>
+            <button type="button" class="player-btn" id="playerShuffleBtn" title="隨機播放模式">🔀</button>
+            <button type="button" class="player-btn" id="openMusicModalBtn" title="打開音樂庫">📂</button>
+          </div>
         </div>
       </div>
 
+      <!-- 3. 靠最右對齊：控制選單群組 (狀態選單 ＋ 排序 ＋ 檢視切換) -->
       <div class="right-controls">
-        <!-- [v3.4.0] 獨立狀態選單：狀態與題材標籤徹底分層，版面整齊不衝突 -->
-        <select id="statusFilterSelect" class="status-select" style="margin-right: 4px;">
+        <select id="statusFilterSelect" class="status-select">
           <option value="all">狀態：全部</option>
           <option value="reading">進行中 / 追番中</option>
           <option value="preorder">待進貨 / 預購中</option>
@@ -90,6 +92,27 @@
           <option value="wishlist">待看清單</option>
           <option value="done">已完成 / 已看完</option>
         </select>
+
+        <div class="sort-group">
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="default">預設順序</option>
+            <option value="updatedAt">最近更新</option>
+            <option value="date">完成/日期</option>
+            <option value="rating">評分高低</option>
+            <option value="title">書名/片名</option>
+          </select>
+          <button type="button" id="sortDirBtn" class="sort-dir-btn" title="切換升冪／降冪">↓</button>
+        </div>
+        <div class="view-switcher" aria-label="檢視模式">
+          <button type="button" class="view-btn active" data-view="large" title="大圖卡片">▦</button>
+          <button type="button" class="view-btn" data-view="small" title="精簡封面">⊞</button>
+          <button type="button" class="view-btn" data-view="list" title="清單檢視">☰</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- [v3.5.1] 第 3 排：純文字一級題材標籤列 (固定於此排，獨立從左至右單一排布) -->
+    <div class="tabs" id="tabsBar"></div>
 
         <div class="sort-group">
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
