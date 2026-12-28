@@ -3586,7 +3586,7 @@ async function lookupIsbn(rawIsbn) {
 
           if (!confirm(`確定要從系列中移除《${target.title}》嗎？`)) return;
 
-          await dbDeleteItem(id);
+          await dbDelete(id);
           allItems = allItems.filter((x) => x.id !== id);
           showToast(`已從系列移除《${target.title}》`);
 
