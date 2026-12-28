@@ -2393,6 +2393,14 @@ function renderActiveChipsAndBatchBar(entries) {
     });
 
     openModal('detailModal');
+     <div class="modal-header-actions">
+        <button type="button" class="edit-trigger-btn subtle" id="backToSeriesBtn" style="display:none;">← 回系列</button>
+        <button type="button" class="edit-trigger-btn subtle" id="cloneNextBtn" title="複製這筆建立下一筆">📄 建下一筆</button>
+        <button type="button" class="edit-trigger-btn" id="editFromDetailBtn">✏️ 編輯</button>
+        <!-- [v3.6.4] 新增詳情頁快捷刪除按鈕 (附帶二次確認防誤觸) -->
+        <button type="button" class="edit-trigger-btn danger" id="deleteFromDetailBtn" title="刪除這筆紀錄">🗑️ 刪除</button>
+        <button type="button" class="close-btn" id="closeDetailBtn" aria-label="關閉">✕</button>
+      </div>
   }
 
   // =========================================================================
