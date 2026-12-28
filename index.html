@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2f6f5e" />
-  <title>閱讀與影音收藏庫 v3.3</title>
+  <title>閱讀與影音收藏庫 v3.6.5</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -53,15 +53,15 @@
       <button type="button" class="icon-btn" id="clearSearchBtn">✕</button>
     </div>
 
-     <!-- [v3.5.1] 第 2 排：左側 4 大媒體列 ＋ 中間動態掛件 ＋ 靠最右控制選單群組 -->
+    <!-- [v3.5.1] 第 2 排：左側 4 大媒體列 ＋ 中間動態掛件 ＋ 靠最右控制選單群組 -->
     <div class="controls-row">
       <!-- 1. 左側：4 大媒體切換列 -->
       <div class="media-bar" id="mediaBar">
-        <button type="button" class="media-btn active" data-media="all">全部</button>
-        <button type="button" class="media-btn" data-media="book">📚 書籍</button>
-        <button type="button" class="media-btn" data-media="movie">🎬 電影</button>
-        <button type="button" class="media-btn" data-media="anime">✨ 動漫</button>
-        <button type="button" class="media-btn" data-media="series">📺 影集</button>
+        <button type="button" class="media-pill active" data-media="all">全部</button>
+        <button type="button" class="media-pill" data-media="book">📚 書籍</button>
+        <button type="button" class="media-pill" data-media="movie">🎬 電影</button>
+        <button type="button" class="media-pill" data-media="anime">✨ 動漫</button>
+        <button type="button" class="media-pill" data-media="series">📺 影集</button>
       </div>
 
       <!-- 2. 中間：頂部動態掛件列 (小恐龍 ＋ Mini播放器，可自訂開關/全關自動塌陷) -->
@@ -83,15 +83,15 @@
       </div>
 
       <!-- 3. 靠最右對齊：控制選單群組 (狀態選單 ＋ 排序 ＋ 檢視切換) -->
-        <div class="right-controls">
-          <select id="statusFilterSelect" class="status-select">
-            <option value="all">狀態：全部</option>
-            <option value="reading">進行中 / 追番中</option>
-            <option value="preorder">待進貨 / 預購中</option>
-            <option value="buy">待搶購 / 想買</option>
-            <option value="wishlist">待看清單</option>
-            <option value="done">已完成 / 已看完</option>
-          </select>
+      <div class="right-controls">
+        <select id="statusFilterSelect" class="status-select">
+          <option value="all">狀態：全部</option>
+          <option value="reading">進行中 / 追番中</option>
+          <option value="preorder">待進貨 / 預購中</option>
+          <option value="buy">待搶購 / 想買</option>
+          <option value="wishlist">待看清單</option>
+          <option value="done">已完成 / 已看完</option>
+        </select>
 
         <div class="sort-group">
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
@@ -128,12 +128,10 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title" id="detailModalTitle">收藏詳情</div>
-        <!-- 🎯 替換為包含「🗑️ 刪除」按鈕的新區塊 -->
         <div class="modal-header-actions">
           <button type="button" class="edit-trigger-btn subtle" id="backToSeriesBtn" style="display:none;">← 回系列</button>
           <button type="button" class="edit-trigger-btn subtle" id="cloneNextBtn" title="複製這筆建立下一筆">📄 建下一筆</button>
           <button type="button" class="edit-trigger-btn" id="editFromDetailBtn">✏️ 編輯</button>
-          <!-- [v3.6.4] 新增詳情頁快捷刪除按鈕 (附帶二次確認防誤觸) -->
           <button type="button" class="edit-trigger-btn danger" id="deleteFromDetailBtn" title="刪除這筆紀錄">🗑️ 刪除</button>
           <button type="button" class="close-btn" id="closeDetailBtn" aria-label="關閉">✕</button>
         </div>
@@ -213,8 +211,7 @@
             <input type="text" id="fVolume" placeholder="例：第 1 集、第 2 季、劇場版" />
           </div>
         </div>
-        
-        <!-- 集數類型：供系列合輯挑選代表集（正篇優先，避免外傳/再版誤算） -->
+
         <div class="form-row">
           <label for="fEditionType">集數類型（系列代表集判定）</label>
           <select id="fEditionType">
@@ -224,7 +221,7 @@
             <option value="special">特別篇／OAD／特典冊</option>
           </select>
         </div>
-        
+
         <div class="grid-2">
           <div class="form-row">
             <label for="fStatus">狀態</label>
@@ -242,18 +239,6 @@
           </div>
         </div>
 
- <!-- [v3.6.5] 全館分級標籤管理面板 (純文字極簡 ＋ 右上角單一編輯按鈕) -->
-      <div class="sub-panel">
-        <div class="sub-panel-title" style="display:flex; justify-content:space-between; align-items:center;">
-          <span>🏷️ 全館分級標籤管理</span>
-          <button type="button" class="mini-action-btn primary" id="toggleTagTreeEditBtn">編輯</button>
-        </div>
-        <p style="font-size:12px; color:var(--sub); margin-top:4px; margin-bottom:8px;">
-          點擊「編輯」可直接拖移線條改變屬性、點擊標籤改名/封存/刪除，或在線條末端直接新增。
-        </p>
-        <div id="settingsTagTreeWrap" class="settings-tag-tree"></div>
-      </div>
-        
         <div class="sub-panel" id="bookProgressPanel">
           <div class="sub-panel-title">📖 閱讀進度（頁數）</div>
           <div class="grid-2">
@@ -394,7 +379,6 @@
           </div>
         </div>
 
-        <!-- [v3.4.0] 雙層細項類別動態展開容器 (勾選文學書/漫畫/輕小說時自動展開) -->
         <div class="form-row" id="subTagSelectorWrap" style="display:none; margin-top:10px;">
           <label for="subTagSelector" id="subTagSelectorLabel">細項分類（可複選）</label>
           <div id="subTagSelector" class="tag-selector"></div>
@@ -472,8 +456,7 @@
         <div class="form-row">
           <label for="batchMediaType">預設類型</label>
           <select id="batchMediaType">
-            <option value="novel">📚 小說</option>
-            <option value="manga">📖 漫畫</option>
+            <option value="book">📚 書籍</option>
             <option value="movie">🎬 電影</option>
             <option value="anime">✨ 動漫</option>
             <option value="series">📺 影集</option>
@@ -607,7 +590,7 @@
           <option value="xl">特大字（長輩/護眼）</option>
         </select>
       </div>
-      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v2.9）。</div>
+      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v3.6.5）。</div>
 
       <div class="grid-2">
         <div class="form-row">
@@ -632,7 +615,19 @@
         </label>
       </div>
 
-      <!-- [v3.5.1] 頂部動態掛件列設定 (獨立勾選小恐龍與 Mini 音樂播放器，全關即自動塌陷) -->
+      <!-- [v3.6.5] 全館分級標籤管理面板 (已移至設定 Modal) -->
+      <div class="sub-panel">
+        <div class="sub-panel-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>🏷️ 全館分級標籤管理</span>
+          <button type="button" class="mini-action-btn primary" id="toggleTagTreeEditBtn">編輯</button>
+        </div>
+        <p style="font-size:12px; color:var(--sub); margin-top:4px; margin-bottom:8px;">
+          點擊「編輯」可直接拖移線條改變屬性、點擊標籤改名/封存/刪除，或在線條末端直接新增。
+        </p>
+        <div id="settingsTagTreeWrap" class="settings-tag-tree"></div>
+      </div>
+
+      <!-- [v3.5.1] 頂部動態掛件列設定 -->
       <div class="sub-panel">
         <div class="sub-panel-title">🧩 頂部動態掛件列 (Header Widgets)</div>
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
@@ -646,29 +641,29 @@
           </label>
         </div>
         <div class="grid-2" style="margin-bottom:8px;">
-        <div class="form-row" style="margin-bottom:0;">
-          <label for="dinoStyleSelect">跑道風格</label>
-          <select id="dinoStyleSelect">
-            <option value="pixel">8-Bit 像素風</option>
-            <option value="retro">歐風復古手繪風</option>
-          </select>
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="dinoStyleSelect">跑道風格</label>
+            <select id="dinoStyleSelect">
+              <option value="pixel">8-Bit 像素風</option>
+              <option value="retro">歐風復古手繪風</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label for="dinoCompanionSelect">夥伴角色</label>
+            <select id="dinoCompanionSelect">
+              <option value="random">隨機</option>
+              <option value="none">無夥伴</option>
+              <option value="dog">柴犬</option>
+              <option value="cat">貓咪</option>
+              <option value="dino2">小藍龍</option>
+            </select>
+          </div>
         </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <label for="dinoCompanionSelect">夥伴角色</label>
-          <select id="dinoCompanionSelect">
-            <option value="random">隨機</option>
-            <option value="none">無夥伴</option>
-            <option value="dog">柴犬</option>
-            <option value="cat">貓咪</option>
-            <option value="dino2">小藍龍</option>
-          </select>
+        <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+          <span id="weatherDetailTxt" style="font-size:12px; color:var(--sub);">尚未取得定位天氣</span>
+          <button type="button" class="mini-action-btn" id="refreshWeatherBtn">📍 重新抓定位天氣</button>
         </div>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
-        <span id="weatherDetailTxt" style="font-size:12px; color:var(--sub);">尚未取得定位天氣</span>
-        <button type="button" class="mini-action-btn" id="refreshWeatherBtn">📍 重新抓定位天氣</button>
-      </div>
-    </div>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
         <button type="button" class="btn btn-primary" id="exportJsonBtn">匯出 JSON 備份</button>
@@ -677,7 +672,7 @@
       <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
       <div class="status-note" id="backupStatus"></div>
 
-      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v3.3.0 更新紀錄</button>
+      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v3.6.5 更新紀錄</button>
     </div>
   </div>
 
@@ -685,9 +680,10 @@
   <div class="modal" id="changelogModal" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">📝 v3.3.0 更新紀錄</div>
+        <div class="modal-title">📝 v3.6.5 更新紀錄</div>
         <button type="button" class="close-btn" id="closeChangelogBtn" aria-label="關閉">✕</button>
       </div>
+      <div id="changelogContentBox"></div>
       <ul class="changelog-list">
         <li><strong>非 Module 全域腳本架構：</strong>以傳統 <code>&lt;script src="..." defer&gt;</code> 載入 <code>seriesIntegrator.js</code>、<code>dinoTrackSurprise.js</code> 與 <code>app.js</code>，直接開檔或搭配本機伺服器都更穩定。</li>
         <li><strong>四語系與小恐龍天氣跑道：</strong>支援繁體中文、English、日本語、Deutsch，跑道依天氣與季節呈現服裝與粒子效果，支援跳躍與彩蛋互動。</li>
@@ -707,7 +703,6 @@
         <button type="button" class="close-btn" id="closeMusicBtn" aria-label="關閉">✕</button>
       </div>
 
-      <!-- 音檔上傳區 -->
       <div class="sub-panel">
         <div class="sub-panel-title">📤 上傳音樂檔（支援 .mp3 / .m4a / .wav / .flac）</div>
         <div class="grid-2" style="margin-bottom:8px;">
@@ -732,13 +727,11 @@
         <div class="status-note" id="musicUploadStatus">音檔純本地離線儲存，100% 零廣告。</div>
       </div>
 
-      <!-- 音樂分類與播放控制 -->
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
         <div class="media-bar" id="musicCategoryTabs" style="margin:0;"></div>
         <button type="button" class="mini-action-btn primary" id="playCategoryAllBtn">▶ 播放當前分類所有歌曲</button>
       </div>
 
-      <!-- 音樂曲目清單 -->
       <div id="musicTrackList" class="perk-edit-list" style="max-height:280px; overflow-y:auto;"></div>
     </div>
   </div>
@@ -750,9 +743,9 @@
     <div class="lightbox-cap" id="lightboxCap"></div>
   </div>
 
-   <!-- PWA 版本更新提示浮動視窗 -->
+  <!-- PWA 版本更新提示浮動視窗 -->
   <div id="pwaUpdateToast" class="pwa-update-toast" style="display:none;">
-    <span>🎉 檢測到 v3.3.0 最新版本！</span>
+    <span>🎉 檢測到 v3.6.5 最新版本！</span>
     <button type="button" id="reloadPwaBtn" class="mini-action-btn primary">立即套用</button>
   </div>
 
