@@ -4390,14 +4390,6 @@ async function lookupIsbn(rawIsbn) {
       if (e.target === lb) closeLightbox();
     });
 
-    document.querySelectorAll('.modal').forEach((m) => {
-      m.addEventListener('click', (e) => {
-        if (e.target === m && m.id !== 'cropModal') {
-          closeModal(m.id);
-        }
-      });
-    });
-
     document.addEventListener('keydown', (e) => {
       if (lb?.classList.contains('open')) {
         if (e.key === 'Escape') { closeLightbox(); return; }
