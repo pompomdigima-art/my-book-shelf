@@ -517,20 +517,20 @@ const REMOVED_CATEGORY_TAGS = new Set(['電子書', '紙本書']);
     return clean;
   }
 
-  function normalizeCategories(cats, fallbackCat) {
-    const list = [];
-    if (Array.isArray(cats)) {
-      cats.forEach((c) => {
-        const norm = normalizeCategory(c);
-        if (norm && !list.includes(norm)) list.push(norm);
-      });
-    }
-    if (fallbackCat) {
-      const norm = normalizeCategory(fallbackCat);
-      if (norm && !list.includes(norm)) list.push(norm);
-    }
-    return list;
+ function normalizeCategories(cats, fallbackCat) {
+  const list = [];
+  if (Array.isArray(cats)) {
+    cats.forEach((c) => {
+      const norm = normalizeCategory(c);
+      if (norm && !REMOVED_CATEGORY_TAGS.has(norm) && !list.includes(norm)) list.push(norm);
+    });
   }
+  if (fallbackCat) {
+    const norm = normalizeCategory(fallbackCat);
+    if (norm && !REMOVED_CATEGORY_TAGS.has(norm) && !list.includes(norm)) list.push(norm);
+  }
+  return list;
+}
 
   function getCategoryDisplayName(catKey, lang = 'zh-Hant') {
     const normKey = normalizeCategory(catKey);
