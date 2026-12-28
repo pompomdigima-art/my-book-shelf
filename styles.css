@@ -1,3 +1,7 @@
+/* =========================================================================
+   閱讀與影音收藏庫 styles.css — v3.8.0
+   ========================================================================= */
+
 :root {
   --bg: #f6f5f0;
   --surface: #ffffff;
@@ -73,6 +77,15 @@ body {
   font-size: calc(14px * var(--font-scale));
   padding-bottom: 96px;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* [v3.8.0] 鍵盤與無障礙焦點提示強化 */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* =========================================================================
