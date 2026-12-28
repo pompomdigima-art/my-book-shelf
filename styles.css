@@ -321,13 +321,6 @@ body.theme-dark .weather-badge {
   color: #eef2f0;
 }
 
-.right-controls {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
 .sort-group {
   display: inline-flex;
   align-items: center;
