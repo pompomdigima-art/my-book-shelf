@@ -43,9 +43,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         '武俠/歷史小說', '推理/驚悚小說', '言情小說', '科幻/奇幻小說', '其他類型'
       ],
       '漫畫': [
-        '台漫', '日漫', '韓漫', '美漫',
+        '台漫', '日漫', '韓漫', '美漫', 'N站',
         '科幻冒險', '熱血運動', '神怪靈異', '校園青春', '勵志搞笑', '政治宗教', '職場職人', '動漫畫冊', 'BL', 'GL/百合',
-        '連載中', '已完結', '清水', '澀澀', '校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅',
+        '連載中', '已完結', '清水', '澀澀', '短篇', '強強', '全一冊', '商業誌', '電子書', '紙本書',
+        '校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅',
         '先婚後愛', '巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '忠犬攻', '誘受/強受',
         '黑化/執念', '雙性/孕期', 'BDSM/主奴', '人外/觸手'
       ],
@@ -73,6 +74,15 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   // [v3.4.0] 4 語系完整分類字典（繁中 / 英 / 日 / 德）
   // 100% 對齊 CATEGORY_CONFIG 所有主分類、細項分類與改編屬性
   const CATEGORY_TRANSLATIONS = {
+     // [v3.5.2] 專屬平台與次級題材新標籤 4 語系字典
+    'N站': { 'zh-Hant': 'N站', en: 'N-Site', ja: 'Nサイト', de: 'N-Website' },
+    '短篇': { 'zh-Hant': '短篇', en: 'Short Story', ja: '短編・読み切り', de: 'Kurzgeschichte' },
+    '強強': { 'zh-Hant': '強強', en: 'Power Couple', ja: '強強', de: 'Stark x Stark' },
+    '全一冊': { 'zh-Hant': '全一冊', en: 'Single Volume', ja: '全1巻', de: 'Einzelband' },
+    '商業誌': { 'zh-Hant': '商業誌', en: 'Commercial Release', ja: '商業誌', de: 'Kommerziell' },
+    '電子書': { 'zh-Hant': '電子書', en: 'E-Book', ja: '電子書籍', de: 'E-Book' },
+    '紙本書': { 'zh-Hant': '紙本書', en: 'Physical Book', ja: '紙書籍', de: 'Gedrucktes Buch' },
+    
     // 地區與來源標籤
     '華文': { 'zh-Hant': '華文', en: 'Chinese Literature', ja: '華文・中国語', de: 'Chinesisch' },
     '日文翻譯': { 'zh-Hant': '日文翻譯', en: 'Japanese Trans.', ja: '邦訳・日本', de: 'Japanisch Trans.' },
