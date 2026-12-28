@@ -1536,15 +1536,81 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
     }
 
-    const isMangaOrBl = state.mediaFilter === 'manga' || 
-                        state.selectedCategories.has('漫畫') || 
-                        state.selectedCategories.has('BL') || 
-                        state.selectedCategories.has('LGBTQ+/BL');
+    // [v3.6.2] 全站通用樹狀展開狀態機 (Universal Category Tree State Machine)
+  // 不再特化單一標籤，全站任何具備子節點的 L1/L2 標籤皆適用；多選時採用「主焦點展開 / 其餘收合摘要」防爆高
+  function renderSubCategoryBar() {
+    let subBar = document.getElementById('subCategoryBar');
+    if (!subBar) {
+      subBar = document.createElement('div');
+      subBar.id = 'subCategoryBar';
+      subBar.className = 'sub-category-bar';
+      const mainTabs = document.getElementById('tabsBar');
+      mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
+    }
 
-    if (!isMangaOrBl) {
+    // 1. 找出所有當前已被選擇且擁有子層的標籤
+    const selectedParentTags = Array.from(state.selectedCategories).filter((cat) => {
+      return Boolean(CATEGORY_CONFIG.bookSubCategories[cat]);
+    });
+
+    if (selectedParentTags.length === 0) {
       subBar.style.display = 'none';
       return;
     }
+
+    subBar.style.display = 'flex';
+    const t = getLangDict();
+
+    // 2. 確定「主焦點標籤 (Primary Focus Tag)」：預設為最後選擇的標籤
+    const focusTag = state.activeFocusTab || selectedParentTags[selectedParentTags.length - 1];
+
+    // 3. 多選防爆高摘要列：若選擇多個父標籤，顯示「焦點切換頁籤」
+    let summaryHtml = '';
+    if (selectedParentTags.length > 1) {
+      summaryHtml = `
+        <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--sub); border-bottom:1px dashed var(--border); padding-bottom:4px; margin-bottom:4px; overflow-x:auto;">
+          <span>已選分類：</span>
+          ${selectedParentTags.map((tag) => {
+            const isFocus = tag === focusTag;
+            return `<button type="button" class="sub-pill ${isFocus ? 'active' : ''}" data-focustag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // 4. 動態獲取該焦點標籤項下的 L2 / L3 細項
+    const subList = CATEGORY_CONFIG.bookSubCategories[focusTag] || [];
+
+    let html = summaryHtml + `
+      <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+    `;
+
+    html += subList.map((tag) => {
+      const active = state.selectedCategories.has(tag) ? 'active' : '';
+      return `<button type="button" class="sub-pill tag ${active}" data-subtag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
+    }).join('');
+
+    html += `</div>`;
+    subBar.innerHTML = html;
+
+    // 5. 綁定多選焦點切換與細項點擊事件
+    subBar.querySelectorAll('[data-focustag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeFocusTab = btn.dataset.focustag;
+        renderSubCategoryBar();
+      });
+    });
+
+    subBar.querySelectorAll('[data-subtag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tag = btn.dataset.subtag;
+        if (state.selectedCategories.has(tag)) state.selectedCategories.delete(tag);
+        else state.selectedCategories.add(tag);
+        renderSubCategoryBar();
+        renderShelf();
+      });
+    });
+  }
 
     subBar.style.display = 'flex';
     const t = getLangDict();
