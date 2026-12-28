@@ -2288,7 +2288,7 @@ function renderActiveChipsAndBatchBar(entries) {
       ${renderBreadcrumbPath(item)}
       <div class="detail-hero">
         <div class="detail-cover" id="detailCoverBox" style="${isSafeImageSrc(item.cover) ? 'cursor:zoom-in;' : ''}">
-          ${renderCoverHtml(item.cover, item.title)}
+          ${renderCoverHtml(item.cover, item.title, item.rating)}
         </div>
         <div class="detail-info">
           <div class="detail-book-title">${escapeHtml(item.title)}</div>
