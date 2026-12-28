@@ -3261,6 +3261,9 @@ function formatMatchedVolumesText(matchedItems) {
   // 11. 系列視窗、進度儀表板、特典牆、統計與購書清單、分享卡
   // =========================================================================
   function openSeriesModal(seriesName, mediaType) {
+    const filteringActive = hasActiveFilterCriteria();
+    const matchedIdSet = new Set(members.filter(itemMatchesCurrentFilters).map((m) => m.id));
+    let onlyMatched = false;
     state.activeSeriesContext = { seriesName, mediaType };
     const t = getLangDict();
     const members = getSeriesMembers(seriesName, mediaType);
