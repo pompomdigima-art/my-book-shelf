@@ -3733,7 +3733,12 @@ async function lookupIsbn(rawIsbn) {
       const inp = document.getElementById('newCustomCatInput');
       const val = normalizeCategory(inp.value);
       if (!val) return;
-      if (!DEFAULT_CATEGORIES.includes(val) && !state.customCategories.includes(val)) {
+      const baseCats = [
+        ...CATEGORY_CONFIG.bookMainCategories,
+        ...CATEGORY_CONFIG.mediaCategories,
+        ...CATEGORY_CONFIG.adaptationTags
+      ];
+      if (!baseCats.includes(val) && !state.customCategories.includes(val)) {
         state.customCategories.push(val);
         localStorage.setItem('vault_custom_cats', JSON.stringify(state.customCategories));
       }
