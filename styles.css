@@ -1910,7 +1910,6 @@ body.theme-dark .weather-badge {
   flex: 0 0 auto;
   min-width: 180px;
   max-width: 250px;
-  margin-left: auto; /* 推至最右側與控制區緊靠 */
   box-sizing: border-box;
   overflow: hidden;
 }
