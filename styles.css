@@ -2239,3 +2239,48 @@ body.theme-dark .backup-warn {
   font-size: 13px;
   color: var(--text);
 }
+
+@media (max-width: 720px) {
+  header {
+    padding: 8px 10px 6px;
+    max-height: 44vh;
+    overflow-y: auto;
+  }
+  .header-top {
+    margin-bottom: 6px;
+  }
+  .controls-row {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .media-bar {
+    flex-wrap: nowrap;
+    padding-bottom: 0;
+  }
+  .media-pill {
+    padding: 4px 9px;
+  }
+  .mini-music-player {
+    height: 36px;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  .player-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .right-controls {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .status-select,
+  .sort-select {
+    padding: 4px 6px;
+  }
+  .tabs {
+    padding-right: 8px;
+  }
+  .tab {
+    padding: 4px 10px;
+  }
+}
