@@ -1514,6 +1514,21 @@ body.theme-dark .weather-badge {
   font-weight: 600;
 }
 
+/* [v3.6.3] 新增/編輯 Modal 行內「＋新增標籤」膠囊樣式 */
+.tag-chip.add-chip {
+  background: var(--surface);
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.tag-chip.add-chip:hover {
+  background: var(--accent);
+  color: #ffffff;
+  border-style: solid;
+}
+
 .star-picker {
   display: flex;
   gap: 8px;
