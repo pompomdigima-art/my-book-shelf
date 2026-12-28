@@ -1525,18 +1525,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
   }
   
   
-  // [v3.5.2] 三層漸進式動態標籤列（ Level 1 ➔ Level 2 追更/分級/N站 ➔ Level 3 屬性與來源膠囊）
-  function renderSubCategoryBar() {
-    let subBar = document.getElementById('subCategoryBar');
-    if (!subBar) {
-      subBar = document.createElement('div');
-      subBar.id = 'subCategoryBar';
-      subBar.className = 'sub-category-bar';
-      const mainTabs = document.getElementById('tabsBar');
-      mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
-    }
 
-    // [v3.6.2] 全站通用樹狀展開狀態機 (Universal Category Tree State Machine)
+  // [v3.6.2] 全站通用樹狀展開狀態機 (Universal Category Tree State Machine)
   // 不再特化單一標籤，全站任何具備子節點的 L1/L2 標籤皆適用；多選時採用「主焦點展開 / 其餘收合摘要」防爆高
   function renderSubCategoryBar() {
     let subBar = document.getElementById('subCategoryBar');
@@ -1562,9 +1552,10 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const t = getLangDict();
 
     // 2. 確定「主焦點標籤 (Primary Focus Tag)」：預設為最後選擇的標籤
-    const focusTag = state.activeFocusTab || selectedParentTags[selectedParentTags.length - 1];
+    const focusTag = (state.activeFocusTab && selectedParentTags.includes(state.activeFocusTab))
+      ? state.activeFocusTab
+      : selectedParentTags[selectedParentTags.length - 1];
 
-    // 3. 多選防爆高摘要列：若選擇多個父標籤，顯示「焦點切換頁籤」
     let summaryHtml = '';
     if (selectedParentTags.length > 1) {
       summaryHtml = `
@@ -1580,17 +1571,33 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
 
     // 4. 動態獲取該焦點標籤項下的 L2 / L3 細項
     const subList = CATEGORY_CONFIG.bookSubCategories[focusTag] || [];
+    const showMangaControls = focusTag === '漫畫' || focusTag === '輕小說';
 
-    let html = summaryHtml + `
-      <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
-    `;
+    let html = summaryHtml;
 
+    if (showMangaControls) {
+      html += `
+        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
+          <span style="font-size: 11px; color: var(--sub);">${escapeHtml(t.mangaTracking || '追更：')}</span>
+          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'all' ? 'active' : ''}" data-mstatus="all">${escapeHtml(t.allTab || '全部')}</button>
+          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">${escapeHtml(getCategoryDisplayName('連載中', state.lang))}</button>
+          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">${escapeHtml(getCategoryDisplayName('已完結', state.lang))}</button>
+          <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級／來源：')}</span>
+          <button type="button" class="sub-pill ${state.mangaSubRating === 'all' ? 'active' : ''}" data-mrating="all">${escapeHtml(t.allTab || '全部')}</button>
+          <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">${escapeHtml(getCategoryDisplayName('清水', state.lang))}</button>
+          <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">${escapeHtml(getCategoryDisplayName('澀澀', state.lang))}</button>
+          <button type="button" class="sub-pill ${state.mangaSubRating === 'nstation' ? 'active' : ''}" data-mrating="nstation">${escapeHtml(getCategoryDisplayName('N站', state.lang))}</button>
+        </div>
+      `;
+    }
+
+    html += `<div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">`;
     html += subList.map((tag) => {
       const active = state.selectedCategories.has(tag) ? 'active' : '';
       return `<button type="button" class="sub-pill tag ${active}" data-subtag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
     }).join('');
-
     html += `</div>`;
+
     subBar.innerHTML = html;
 
     // 5. 綁定多選焦點切換與細項點擊事件
@@ -1598,6 +1605,23 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       btn.addEventListener('click', () => {
         state.activeFocusTab = btn.dataset.focustag;
         renderSubCategoryBar();
+      });
+    });
+
+    subBar.querySelectorAll('[data-mstatus]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mangaStatusFilter = btn.dataset.mstatus || 'all';
+        renderSubCategoryBar();
+        renderShelf();
+      });
+    });
+
+    subBar.querySelectorAll('[data-mrating]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.mrating;
+        state.mangaSubRating = state.mangaSubRating === val ? 'all' : val;
+        renderSubCategoryBar();
+        renderShelf();
       });
     });
 
