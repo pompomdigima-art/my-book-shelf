@@ -1937,12 +1937,22 @@ function renderShelf() {
     }
   }
 
-function renderCoverHtml(cover, title = '') {
-  if (isSafeImageSrc(cover)) {
-    return `<img src="${escapeHtml(cover)}" alt="${escapeHtml(title)}" loading="lazy" />`;
+// [v3.6.2] 封面 HTML 渲染：新增 rating 參數，自動在 .cover-wrap 左下角疊加半透明星等徽章
+  function renderCoverHtml(coverUrl, altTitle, rating = 0) {
+    let imgInner = '';
+    if (isSafeImageSrc(coverUrl)) {
+      imgInner = `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(altTitle)}" class="book-cover-img" loading="lazy" />`;
+    } else {
+      imgInner = `<div class="no-cover-placeholder"><span>${escapeHtml(altTitle ? altTitle.slice(0, 2) : '無封面')}</span></div>`;
+    }
+
+    // 若有有效評分，生成角落疊加徽章
+    const ratingOverlay = rating > 0
+      ? `<div class="cover-rating-overlay" title="評分：${rating} 星">★ ${rating}</div>`
+      : '';
+
+    return `${imgInner}${ratingOverlay}`;
   }
-  return `<div class="cover-placeholder">${escapeHtml(title || '無封面')}</div>`;
-}
   
 function renderActiveChipsAndBatchBar(entries) {
     let summaryWrap = document.getElementById('shelfSummaryWrap');
