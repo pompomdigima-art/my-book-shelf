@@ -1280,49 +1280,63 @@ const REMOVED_CATEGORY_TAGS = new Set(['電子書', '紙本書']);
       });
     }
 
-    const built = typeof buildHomeDisplayItems === 'function'
-      ? buildHomeDisplayItems(sourceItems, {
-          mergeSeries: state.groupSeries,
-          searchQuery: state.searchQuery,
-          statusFilter: statusOrCat,
-          mediaFilter: 'all'
-        })
-      : sourceItems.map((entry) => ({ type: 'item', entry }));
+   const mediaScopedItems = allItems.filter((it) => state.mediaFilter === 'all' || it.mediaType === state.mediaFilter);
+const filteringActive = hasActiveFilterCriteria();
 
-    const entries = built.map((node) => {
-      if (node.type === 'series') {
-        const members = node.items;
-        const info = getSeriesTrackInfo(members);
-        return {
-          kind: 'series',
-          seriesName: node.seriesName,
-          seriesOriginalTitle: info.seriesOriginalTitle || node.latestEntry?.seriesOriginalTitle || '',
-          mediaType: node.mediaType,
-          members,
-          matchedCount: node.matchedCount,
-          nextVolumeSuggestion: node.nextVolumeSuggestion,
-          cover: members.find((m) => m.cover)?.cover || node.latestEntry?.cover || '',
-          title: node.seriesName,
-          author: node.latestEntry?.author || '',
-          rating: info.avgRating,
-          ratedCount: info.ratedCount,
-          date: info.latestItem?.date || '',
-          updatedAt: info.latestItem?.updatedAt || node.latestEntry?.updatedAt || 0,
-          info
-        };
-      }
+const seriesBuckets = new Map();
+const singles = [];
 
-      const it = node.entry;
-      return {
-        kind: 'item',
-        item: it,
-        title: it.title,
-        author: it.author || '',
-        rating: it.rating || 0,
-        date: it.date || '',
-        updatedAt: it.updatedAt || 0
-      };
-    });
+mediaScopedItems.forEach((it) => {
+  if (state.groupSeries && it.series) {
+    const key = `${it.mediaType}::${normalizeSeriesText(it.series).toLowerCase()}`;
+    if (!seriesBuckets.has(key)) seriesBuckets.set(key, []);
+    seriesBuckets.get(key).push(it);
+  } else if (!filteringActive || itemMatchesCurrentFilters(it)) {
+    singles.push(it);
+  }
+});
+
+const entries = [];
+seriesBuckets.forEach((members) => {
+  const matchedMembers = filteringActive ? members.filter(itemMatchesCurrentFilters) : members;
+  if (filteringActive && matchedMembers.length === 0) return;
+
+  const info = getSeriesTrackInfo(members);
+  const volSummary = filteringActive ? formatMatchedVolumesText(matchedMembers) : null;
+  entries.push({
+    kind: 'series',
+    seriesName: members[0].series,
+    seriesOriginalTitle: info.seriesOriginalTitle || '',
+    mediaType: members[0].mediaType,
+    members,
+    matchedMembers,
+    matchedIds: new Set(matchedMembers.map((m) => m.id)),
+    matchedCount: filteringActive ? matchedMembers.length : null,
+    totalCount: members.length,
+    matchedVolShort: volSummary ? volSummary.short : '',
+    matchedVolFull: volSummary ? volSummary.full : '',
+    cover: members.find((m) => m.cover)?.cover || '',
+    title: members[0].series,
+    author: info.latestItem?.author || '',
+    rating: info.avgRating,
+    ratedCount: info.ratedCount,
+    date: info.latestItem?.date || '',
+    updatedAt: info.latestItem?.updatedAt || 0,
+    info
+  });
+});
+
+singles.forEach((it) => {
+  entries.push({
+    kind: 'item',
+    item: it,
+    title: it.title,
+    author: it.author || '',
+    rating: it.rating || 0,
+    date: it.date || '',
+    updatedAt: it.updatedAt || 0
+  });
+});
 
     if (state.sortBy !== 'default') {
       const mult = state.sortDir === 'asc' ? 1 : -1;
