@@ -3396,6 +3396,89 @@ async function lookupIsbn(rawIsbn) {
     openModal('seriesModal');
   }
 
+// [v3.6.4] 系列 Modal 單集雙軌刪除 (桌機 Hover / 手機管理模式開關)
+  function openSeriesModal(seriesName) {
+    const members = getSeriesMembers(seriesName);
+    if (!members || members.length === 0) {
+      showToast('找不到該系列作品', 'warning');
+      return;
+    }
+
+    const titleEl = document.getElementById('seriesModalTitle');
+    const bodyEl = document.getElementById('seriesListBody');
+    if (titleEl) titleEl.textContent = `系列：${seriesName} (${members.length} 本)`;
+
+    // 增加「切換管理模式」開關（方便觸控/手機裝置一鍵展開單集刪除鈕）
+    let isManageMode = false;
+    
+    function renderSeriesBody() {
+      if (!bodyEl) return;
+      bodyEl.className = `series-list-body ${isManageMode ? 'manage-mode' : ''}`;
+      
+      let html = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:12px; color:var(--sub);">懸停卡片或開啟管理可進行單集移除</span>
+          <button type="button" class="mini-action-btn" id="toggleSeriesManageBtn">
+            ${isManageMode ? '✓ 完成管理' : '⚙️ 手機管理模式'}
+          </button>
+        </div>
+        <div class="series-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;">
+      `;
+
+      html += members.map((m) => `
+        <div class="series-item-card" data-id="${m.id}">
+          <button type="button" class="series-item-remove-btn" data-delid="${m.id}" title="移除這一集">✕</button>
+          <div class="series-item-cover">${renderCoverHtml(m.cover, m.title, m.rating)}</div>
+          <div class="series-item-title">${escapeHtml(m.title)}</div>
+          <div class="series-item-vol">${escapeHtml(m.volume || '全一冊')}</div>
+        </div>
+      `).join('');
+
+      html += `</div>`;
+      bodyEl.innerHTML = html;
+
+      // 綁定管理模式切換按鈕
+      document.getElementById('toggleSeriesManageBtn')?.addEventListener('click', () => {
+        isManageMode = !isManageMode;
+        renderSeriesBody();
+      });
+
+      // 綁定單集移除事件
+      bodyEl.querySelectorAll('[data-delid]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.delid;
+          const target = members.find((x) => x.id === id);
+          if (!target) return;
+
+          if (!confirm(`確定要從系列中移除《${target.title}》嗎？`)) return;
+
+          await dbDeleteItem(id);
+          allItems = allItems.filter((x) => x.id !== id);
+          showToast(`已從系列移除《${target.title}》`);
+
+          const updatedMembers = getSeriesMembers(seriesName);
+          // 若系列單集歸零，自動清理合輯卡並關閉 Modal
+          if (updatedMembers.length === 0) {
+            closeModal('seriesModal');
+          } else {
+            openSeriesModal(seriesName); // 重新刷新系列 Modal
+          }
+
+          // 保持原條件，當頁歸零平滑退頁
+          const remainingFiltered = getFilteredEntries();
+          if (remainingFiltered.length === 0 && state.currentPage > 1) {
+            state.currentPage -= 1;
+          }
+          renderShelf();
+        });
+      });
+    }
+
+    renderSeriesBody();
+    openModal('seriesModal');
+  }
+  
   function openDashModal() {
     const body = document.getElementById('dashBody');
     const groups = [
