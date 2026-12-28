@@ -638,13 +638,20 @@
         </label>
       </div>
 
+      <!-- [v3.5.1] 頂部動態掛件列設定 (獨立勾選小恐龍與 Mini 音樂播放器，全關即自動塌陷) -->
       <div class="sub-panel">
-      <div class="sub-panel-title">🦖 小恐龍天氣跑道（桌機寬螢幕顯示）</div>
-      <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer;">
-        <input type="checkbox" id="enableDinoChk" checked />
-        <span>啟用小恐龍天氣跑道</span>
-      </label>
-      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="sub-panel-title">🧩 頂部動態掛件列 (Header Widgets)</div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="enableDinoChk" checked />
+            <span>🦖 顯示小恐龍天氣跑道</span>
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:500;">
+            <input type="checkbox" id="enableMiniMusicChk" checked />
+            <span>🎵 顯示 Mini 背景音樂播放器</span>
+          </label>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
         <div class="form-row" style="margin-bottom:0;">
           <label for="dinoStyleSelect">跑道風格</label>
           <select id="dinoStyleSelect">
