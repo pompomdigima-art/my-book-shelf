@@ -1817,6 +1817,95 @@ const REMOVED_CATEGORY_TAGS = new Set(['電子書', '紙本書']);
     });
   }
 
+function resetBookHierarchyFilters() {
+  state.bookMainCat = 'all';
+  state.mangaSubCats.clear();
+  state.mangaStatusFilter = 'all';
+  state.mangaSubRating = 'all';
+  state.blRegionFilter = 'all';
+  state.blDetailCats.clear();
+}
+
+function resetMediaHierarchyFilters() {
+  state.mediaGenreFilter = 'all';
+  state.mediaSourceFilter = 'all';
+}
+
+function isMediaTypeVideo(t = state.mediaFilter) {
+  return t === 'movie' || t === 'anime' || t === 'series';
+}
+
+function hasActiveFilterCriteria() {
+  return Boolean(
+    state.searchQuery.trim() ||
+    ['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(state.tabFilter) ||
+    state.bookMainCat !== 'all' ||
+    state.mangaSubCats.size > 0 ||
+    state.mangaStatusFilter !== 'all' ||
+    state.mangaSubRating !== 'all' ||
+    state.blRegionFilter !== 'all' ||
+    state.blDetailCats.size > 0 ||
+    state.mediaGenreFilter !== 'all' ||
+    state.mediaSourceFilter !== 'all'
+  );
+}
+
+function itemMatchesCurrentFilters(it) {
+  const cats = normalizeCategories(it.categories, it.category);
+
+  // 狀態篩選
+  if (['done', 'reading', 'preorder', 'buy', 'wishlist'].includes(state.tabFilter)) {
+    if (it.status !== state.tabFilter) return false;
+  }
+
+  // 搜尋關鍵字
+  const q = state.searchQuery.trim().toLowerCase();
+  if (q) {
+    const hay = [
+      it.title, it.originalTitle, it.author, it.publisher,
+      it.series, it.seriesOriginalTitle, it.volume, it.review, it.perks
+    ].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+
+  // 書籍階層
+  if (state.mediaFilter === 'book' || (state.mediaFilter === 'all' && it.mediaType === 'book')) {
+    if (state.bookMainCat !== 'all' && !cats.includes(state.bookMainCat)) return false;
+    if (state.bookMainCat === '漫畫') {
+      for (const mc of state.mangaSubCats) {
+        if (!cats.includes(mc)) return false;
+      }
+      if (state.mangaSubCats.has('BL')) {
+        if (state.mangaStatusFilter === 'ongoing' && !cats.includes('連載中')) return false;
+        if (state.mangaStatusFilter === 'completed' && !cats.includes('已完結')) return false;
+        if (state.mangaSubRating === 'sfw' && !cats.includes('清水')) return false;
+        if (state.mangaSubRating === 'nsfw' && !cats.includes('澀澀')) return false;
+        if (state.blRegionFilter !== 'all' && !cats.includes(state.blRegionFilter)) return false;
+        for (const dt of state.blDetailCats) {
+          if (!cats.includes(dt)) return false;
+        }
+      }
+    }
+  }
+
+  // 影視階層（AND 交集）
+  if (isMediaTypeVideo(state.mediaFilter)) {
+    if (state.mediaGenreFilter !== 'all' && !cats.includes(state.mediaGenreFilter)) return false;
+    if (state.mediaSourceFilter !== 'all' && !cats.includes(state.mediaSourceFilter)) return false;
+  }
+
+  return true;
+}
+
+function formatMatchedVolumesText(matchedItems) {
+  const labels = matchedItems.map((m) => (m.volume && m.volume.trim()) || m.title || '未標集數');
+  const fullText = labels.join('、');
+  if (labels.length > 4) {
+    return { short: `${labels.slice(0, 3).join('、')}…`, full: fullText };
+  }
+  return { short: fullText, full: fullText };
+}
+
   // =========================================================================
   // 8. 詳情 Modal、系列返回、複製建下一筆與可切上一張/下一張＋最愛燈箱
   // =========================================================================
