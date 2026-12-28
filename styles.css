@@ -2189,3 +2189,69 @@ body.theme-dark .weather-badge {
   margin: 0 2px;
   user-select: none;
 }
+
+/* [v3.6.5] 設定頁純文字樹狀標籤管理介面 */
+.settings-tag-tree {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.tag-tree-node {
+  position: relative;
+  margin: 4px 0;
+  padding-left: 16px;
+  border-left: 1px dashed var(--border); /* 樹狀階層連接線 */
+}
+
+.tag-tree-node.level-1 {
+  padding-left: 0;
+  border-left: none;
+  margin-top: 8px;
+}
+
+.tag-tree-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+
+.tag-tree-item:hover {
+  background: var(--pill-bg);
+}
+
+.tag-tree-item.drag-over {
+  background: rgba(47, 111, 94, 0.15);
+  border: 1px dashed var(--accent);
+}
+
+.tag-tree-label {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tag-tree-count {
+  font-size: 11px;
+  color: var(--sub);
+}
+
+.tag-tree-add-btn {
+  font-size: 11px;
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px 6px;
+  font-weight: 600;
+}
+
+.tag-tree-add-btn:hover {
+  text-decoration: underline;
+}
