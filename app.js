@@ -2402,7 +2402,7 @@ function renderActiveChipsAndBatchBar(entries) {
           return;
         }
 
-        await dbDeleteItem(item.id);
+        await dbDelete(item.id);
         allItems = allItems.filter((x) => x.id !== item.id);
         closeModal('detailModal');
         showToast(`已成功刪除《${item.title}》`);
