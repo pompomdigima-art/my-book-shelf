@@ -1389,6 +1389,9 @@ singles.forEach((it) => {
     for (const entry of list) {
       let st = 'done';
       if (entry.kind === 'series') {
+        const matchLine = typeof entry.matchedCount === 'number'
+          ? `<div class="series-match-line" title="符合 ${entry.matchedCount}/${entry.totalCount} · ${escapeHtml(entry.matchedVolFull)}">符合 ${entry.matchedCount}/${entry.totalCount} · ${escapeHtml(entry.matchedVolShort)}</div>`
+            : '';
         const rep = pickSeriesRepresentativeItem(entry.members || entry.info?.members || []);
         st = rep?.status || entry.info?.latestItem?.status || 'done';
       } else {
