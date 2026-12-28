@@ -827,6 +827,7 @@ body.theme-dark .weather-badge {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
+/* [v3.5.1] Modal 彈窗與防誤觸鎖定 (背景 pointer-events 鎖定) */
 .modal {
   display: none;
   position: fixed;
@@ -835,6 +836,39 @@ body.theme-dark .weather-badge {
   z-index: 40;
   align-items: flex-end;
   justify-content: center;
+  pointer-events: auto;
+}
+
+/* 鎖定 Modal 外圍背景防誤觸：點擊黑底背景不關閉，僅允許點擊內部 sheet 或點擊 ✕ 按鈕關閉 */
+.modal-sheet {
+  pointer-events: auto;
+}
+
+/* [v3.5.1] 次級與三級動態標籤面板樣式 */
+.sub-category-bar {
+  margin: 6px 14px 0;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.sub-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sub-cat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
 }
 
 .modal.open {
