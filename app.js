@@ -3288,6 +3288,9 @@ function formatMatchedVolumesText(matchedItems) {
     let isManageMode = false;
 
     function renderSeriesBody() {
+      const displayMembers = (filteringActive && onlyMatched)
+      ? members.filter((m) => matchedIdSet.has(m.id))
+      : members;
       if (!bodyEl) return;
       bodyEl.className = `series-list-body ${isManageMode ? 'manage-mode' : ''}`;
 
