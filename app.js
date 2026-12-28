@@ -751,9 +751,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     mangaSubRating: 'all',         // 'sfw' (清水) | 'nsfw' (澀澀) | 'all'
     mangaStatusFilter: 'all',      // 'ongoing' (連載中) | 'completed' (已完結) | 'all'
 
-    // [v3.1.4] 雙風格小恐龍夥伴與設定開關狀態
+    // [v3.5.0] 頂部動態掛件開關狀態 (小恐龍 ＋ Mini 音樂播放器)
     enableDinoTrack: localStorage.getItem('vault_enable_dino') !== 'false',
+    enableMiniMusic: localStorage.getItem('vault_enable_mini_music') !== 'false',
     dinoStyle: localStorage.getItem('vault_dino_style') || 'pixel',
+    
     // [v3.2.4] 小恐龍夥伴角色選擇（'random' 隨機 | 'dog' 柴犬 | 'cat' 貓咪 | 'dino2' 小藍龍 | 'none' 無夥伴）
     dinoCompanion: localStorage.getItem('vault_dino_companion') || 'random',
 
