@@ -1479,20 +1479,13 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         }
         state.currentPage = 1;
         renderTabsBar();
-        renderActiveChips();
-        renderShelf();
+        renderSubCategoryBar();
+        renderShelf(); // renderShelf 內部已會自動呼叫 renderActiveChipsAndBatchBar
       });
-    });
-  }
-
-    // [v3.2.2] 點擊 ▾ / ▴ 直接切換全寬多行展開與單行滑動
-    document.getElementById('togglePopBtn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      state.isTabsExpanded = !state.isTabsExpanded;
-      renderTabsBar();
     });
 
     renderSubCategoryBar();
+  }
   
   
   // [v3.5.2] 三層漸進式動態標籤列（ Level 1 ➔ Level 2 追更/分級/N站 ➔ Level 3 屬性與來源膠囊）
