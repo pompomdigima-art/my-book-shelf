@@ -3478,10 +3478,17 @@ async function lookupIsbn(rawIsbn) {
   // =========================================================================
   // 11. 系列視窗、進度儀表板、特典牆、統計與購書清單、分享卡
   // =========================================================================
+ // [修正版] 系列展開視窗（保留摘要、跳轉、開詳情 ＋ 雙軌單集刪除）
   function openSeriesModal(seriesName, mediaType) {
     state.activeSeriesContext = { seriesName, mediaType };
     const t = getLangDict();
     const members = getSeriesMembers(seriesName, mediaType);
+    if (!members || members.length === 0) {
+      closeModal('seriesModal');
+      showToast('找不到該系列作品');
+      return;
+    }
+
     const info = getSeriesTrackInfo(members);
     const nextDraft = createNextVolumeDraft({
       seriesName,
@@ -3490,139 +3497,91 @@ async function lookupIsbn(rawIsbn) {
       nextVolumeSuggestion: members.length > 0 ? `第 ${members.length + 1} 集` : '第 1 集'
     });
 
-    document.getElementById('seriesModalTitle').textContent = `📚 ${seriesName}`;
-
-    const summaryBanner = `
-      <div class="sub-panel" style="margin-bottom:12px;">
-        <div style="font-weight:700; margin-bottom:4px;">${escapeHtml(t.seriesSummary(info.owned, info.pending))}（共 ${members.length} 筆）</div>
-        ${info.seriesOriginalTitle ? `<div style="font-size:12px; color:var(--sub); margin-bottom:6px;">系列原文名：${escapeHtml(info.seriesOriginalTitle)}</div>` : ''}
-        <div style="font-size:12px; color:var(--sub); margin-bottom:6px;">下一集建議：${escapeHtml(nextDraft.nextVolumeSuggestion || nextDraft.volume || '')}</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          ${info.lastProgressItem ? `<button type="button" class="edit-trigger-btn" id="jumpLastProgBtn">▶ ${escapeHtml(t.lastWatched)}：${escapeHtml(info.lastProgressItem.volume || info.lastProgressItem.title)}</button>` : ''}
-          ${info.latestItem ? `<button type="button" class="edit-trigger-btn subtle" id="jumpLatestBtn">🕒 ${escapeHtml(t.latestItem)}：${escapeHtml(info.latestItem.volume || info.latestItem.title)}</button>` : ''}
-        </div>
-      </div>
-    `;
-
-    const listHtml = members.map((m) => {
-      const prog = getProgressSummaryText(m);
-      return `
-        <div class="series-item" data-open-id="${escapeHtml(m.id)}">
-          ${isSafeImageSrc(m.cover)
-            ? `<img class="series-thumb" src="${escapeHtml(m.cover)}" alt="" />`
-            : `<div class="series-thumb" style="display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--sub);">無圖</div>`
-          }
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:700; font-size:14px;">${escapeHtml(m.title)}</div>
-            <div style="font-size:12px; color:var(--sub);">${escapeHtml([m.volume, getStatusLabel(m.status), prog].filter(Boolean).join(' · '))}</div>
-          </div>
-          <div class="stars">${'★'.repeat(m.rating || 0)}</div>
-        </div>
-      `;
-    }).join('');
-
-    const body = document.getElementById('seriesListBody');
-    body.innerHTML = summaryBanner + listHtml;
-
-    body.querySelectorAll('[data-open-id]').forEach((row) => {
-      row.addEventListener('click', () => {
-        state.returnToSeriesAfterDetail = true;
-        closeModal('seriesModal');
-        openDetailModal(row.dataset.openId);
-      });
-    });
-
-    const jumpProg = document.getElementById('jumpLastProgBtn');
-    if (jumpProg && info.lastProgressItem) {
-      jumpProg.addEventListener('click', () => {
-        state.returnToSeriesAfterDetail = true;
-        closeModal('seriesModal');
-        openDetailModal(info.lastProgressItem.id);
-      });
-    }
-
-    const jumpLat = document.getElementById('jumpLatestBtn');
-    if (jumpLat && info.latestItem) {
-      jumpLat.addEventListener('click', () => {
-        state.returnToSeriesAfterDetail = true;
-        closeModal('seriesModal');
-        openDetailModal(info.latestItem.id);
-      });
-    }
-
-    openModal('seriesModal');
-  }
-
-// [v3.6.4] 系列 Modal 單集雙軌刪除 (桌機 Hover / 手機管理模式開關)
-  function openSeriesModal(seriesName) {
-    const members = getSeriesMembers(seriesName);
-    if (!members || members.length === 0) {
-      showToast('找不到該系列作品', 'warning');
-      return;
-    }
-
-    const titleEl = document.getElementById('seriesModalTitle');
+    document.getElementById('seriesModalTitle').textContent = `📚 ${seriesName} (${members.length})`;
     const bodyEl = document.getElementById('seriesListBody');
-    if (titleEl) titleEl.textContent = `系列：${seriesName} (${members.length} 本)`;
-
-    // 增加「切換管理模式」開關（方便觸控/手機裝置一鍵展開單集刪除鈕）
     let isManageMode = false;
-    
+
     function renderSeriesBody() {
       if (!bodyEl) return;
       bodyEl.className = `series-list-body ${isManageMode ? 'manage-mode' : ''}`;
-      
-      let html = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:12px; color:var(--sub);">懸停卡片或開啟管理可進行單集移除</span>
-          <button type="button" class="mini-action-btn" id="toggleSeriesManageBtn">
-            ${isManageMode ? '✓ 完成管理' : '⚙️ 手機管理模式'}
-          </button>
+
+      const summaryBanner = `
+        <div class="sub-panel" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+            <div style="font-weight:700;">${escapeHtml(t.seriesSummary(info.owned, info.pending))}（共 ${members.length} 筆）</div>
+            <button type="button" class="mini-action-btn" id="toggleSeriesManageBtn">
+              ${isManageMode ? '✓ 完成管理' : '⚙️ 管理／移除單集'}
+            </button>
+          </div>
+          ${info.seriesOriginalTitle ? `<div style="font-size:12px; color:var(--sub); margin-bottom:6px;">系列原文名：${escapeHtml(info.seriesOriginalTitle)}</div>` : ''}
+          <div style="font-size:12px; color:var(--sub); margin-bottom:6px;">下一集建議：${escapeHtml(nextDraft.nextVolumeSuggestion || nextDraft.volume || '')}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            ${info.lastProgressItem ? `<button type="button" class="edit-trigger-btn" id="jumpLastProgBtn">▶ ${escapeHtml(t.lastWatched)}：${escapeHtml(info.lastProgressItem.volume || info.lastProgressItem.title)}</button>` : ''}
+            ${info.latestItem ? `<button type="button" class="edit-trigger-btn subtle" id="jumpLatestBtn">🕒 ${escapeHtml(t.latestItem)}：${escapeHtml(info.latestItem.volume || info.latestItem.title)}</button>` : ''}
+          </div>
         </div>
-        <div class="series-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(130px, 1fr)); gap:10px;">
       `;
 
-      html += members.map((m) => `
-        <div class="series-item-card" data-id="${m.id}">
-          <button type="button" class="series-item-remove-btn" data-delid="${m.id}" title="移除這一集">✕</button>
-          <div class="series-item-cover">${renderCoverHtml(m.cover, m.title, m.rating)}</div>
-          <div class="series-item-title">${escapeHtml(m.title)}</div>
-          <div class="series-item-vol">${escapeHtml(m.volume || '全一冊')}</div>
+      const gridHtml = `
+        <div class="series-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px;">
+          ${members.map((m) => `
+            <div class="series-item-card" data-open-id="${escapeHtml(m.id)}" style="cursor:pointer;">
+              <button type="button" class="series-item-remove-btn" data-delid="${escapeHtml(m.id)}" title="移除這一集">✕</button>
+              <div class="cover-wrap" style="margin-bottom:4px;">${renderCoverHtml(m.cover, m.title, m.rating)}</div>
+              <div style="font-size:12px; font-weight:700; line-height:1.3;">${escapeHtml(m.title)}</div>
+              <div style="font-size:11px; color:var(--sub);">${escapeHtml([m.volume, getStatusLabel(m.status)].filter(Boolean).join(' · '))}</div>
+            </div>
+          `).join('')}
         </div>
-      `).join('');
+      `;
 
-      html += `</div>`;
-      bodyEl.innerHTML = html;
+      bodyEl.innerHTML = summaryBanner + gridHtml;
 
-      // 綁定管理模式切換按鈕
       document.getElementById('toggleSeriesManageBtn')?.addEventListener('click', () => {
         isManageMode = !isManageMode;
         renderSeriesBody();
       });
 
-      // 綁定單集移除事件
+      document.getElementById('jumpLastProgBtn')?.addEventListener('click', () => {
+        state.returnToSeriesAfterDetail = true;
+        closeModal('seriesModal');
+        openDetailModal(info.lastProgressItem.id);
+      });
+
+      document.getElementById('jumpLatestBtn')?.addEventListener('click', () => {
+        state.returnToSeriesAfterDetail = true;
+        closeModal('seriesModal');
+        openDetailModal(info.latestItem.id);
+      });
+
+      bodyEl.querySelectorAll('[data-open-id]').forEach((card) => {
+        card.addEventListener('click', () => {
+          state.returnToSeriesAfterDetail = true;
+          closeModal('seriesModal');
+          openDetailModal(card.dataset.openId);
+        });
+      });
+
       bodyEl.querySelectorAll('[data-delid]').forEach((btn) => {
         btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           const id = btn.dataset.delid;
           const target = members.find((x) => x.id === id);
           if (!target) return;
-
           if (!confirm(`確定要從系列中移除《${target.title}》嗎？`)) return;
 
           await dbDelete(id);
-          allItems = allItems.filter((x) => x.id !== id);
+          await refreshAllItems();
           showToast(`已從系列移除《${target.title}》`);
 
-          const updatedMembers = getSeriesMembers(seriesName);
-          // 若系列單集歸零，自動清理合輯卡並關閉 Modal
+          const updatedMembers = getSeriesMembers(seriesName, mediaType);
           if (updatedMembers.length === 0) {
+            state.activeSeriesContext = null;
             closeModal('seriesModal');
           } else {
-            openSeriesModal(seriesName); // 重新刷新系列 Modal
+            openSeriesModal(seriesName, mediaType);
           }
 
-          // 保持原條件，當頁歸零平滑退頁
           const remainingFiltered = getFilteredEntries();
           if (remainingFiltered.length === 0 && state.currentPage > 1) {
             state.currentPage -= 1;
