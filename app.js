@@ -3930,12 +3930,14 @@ async function lookupIsbn(rawIsbn) {
       renderShelf();
     });
 
-    // [v3.2.4] 小恐龍夥伴開關、風格與角色選單事件監聽
+    // [v3.5.0] 頂部動態掛件 (小恐龍 ＋ Mini播放器) 開關與設定事件監聽
     const enableDinoChk = document.getElementById('enableDinoChk');
+    const enableMiniMusicChk = document.getElementById('enableMiniMusicChk');
     const dinoStyleSelect = document.getElementById('dinoStyleSelect');
     const dinoCompanionSelect = document.getElementById('dinoCompanionSelect');
 
     if (enableDinoChk) enableDinoChk.checked = state.enableDinoTrack;
+    if (enableMiniMusicChk) enableMiniMusicChk.checked = state.enableMiniMusic;
     if (dinoStyleSelect) dinoStyleSelect.value = state.dinoStyle;
     if (dinoCompanionSelect) dinoCompanionSelect.value = state.dinoCompanion;
 
@@ -3943,6 +3945,13 @@ async function lookupIsbn(rawIsbn) {
       state.enableDinoTrack = Boolean(e.target.checked);
       localStorage.setItem('vault_enable_dino', String(state.enableDinoTrack));
       initDinoTrack();
+      updateHeaderWidgetsVisibility();
+    });
+
+    enableMiniMusicChk?.addEventListener('change', (e) => {
+      state.enableMiniMusic = Boolean(e.target.checked);
+      localStorage.setItem('vault_enable_mini_music', String(state.enableMiniMusic));
+      updateHeaderWidgetsVisibility();
     });
 
     dinoStyleSelect?.addEventListener('change', (e) => {
