@@ -3983,15 +3983,13 @@ async function lookupIsbn(rawIsbn) {
       if (box) {
         box.innerHTML = `
           <div style="font-size:13px; line-height:1.6;">
-            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">🎉 v3.4.0 重大升級履歷</div>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:4px;">🎉 v3.5.0 重大升級履歷</div>
             <ul style="padding-left:18px; margin:0 0 10px;">
-              <li><strong>書籍正名與資料層純化：</strong>小說與漫畫統一歸於「📚 書籍」，徹底刪除舊相容碼。</li>
-              <li><strong>首頁選單獨立分層：</strong>狀態選單與題材標籤列徹底分離，版面簡潔不衝突。</li>
-              <li><strong>純文字去 Icon 規範：</strong>僅 4 大媒體保留 Icon，其餘標籤與音樂分類 100% 採用純文字膠囊。</li>
-              <li><strong>集中式 CATEGORY_CONFIG 字典：</strong>提供書籍 17 大類、三大雙層細項與 7 大改編屬性標籤。</li>
-              <li><strong>⚡ 同系列標籤連動自動同步：</strong>修改某一集標籤存檔，全系列自動一鍵連動同步。</li>
-              <li><strong>🎵 本地音樂庫升級：</strong>支援單曲循環 🔂 與自訂新增音樂分類。</li>
-              <li><strong>詳情頁層級箭頭路徑：</strong>無 Icon 箭頭路徑，點擊可直接跳轉篩選同類作品。</li>
+              <li><strong>Header 排版三區塊獨立對齊：</strong>第 2 排左側 4 大媒體列、中間掛件區、靠最右獨立控制群組。</li>
+              <li><strong>三層漸進式動態選單：</strong>Level 1 ➔ Level 2 (追更/分級/N站) ➔ Level 3 (屬性膠囊過濾)。</li>
+              <li><strong>漫畫 BL 專屬 N站 與新標籤：</strong>新增 N站、短篇、強強、全一冊、商業誌、電子書/紙本書標籤。</li>
+              <li><strong>頂部動態掛件列獨立設定：</strong>獨立勾選小恐龍與 Mini 播放器，全關時 100% 自動塌陷。</li>
+              <li><strong>Modal 背景防誤觸鎖定：</strong>點擊外圍黑底背景完全鎖定，防呆保護輸入資料。</li>
             </ul>
           </div>
         `;
