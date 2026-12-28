@@ -2377,7 +2377,7 @@ function renderActiveChipsAndBatchBar(entries) {
         const type = bEl.dataset.btype;
         const val = bEl.dataset.bval;
         closeModal('detailModal');
-        if (type === 'media') {
+       if (type === 'media') {
           state.mediaFilter = val;
           renderMediaBar();
         } else if (type === 'cat') {
@@ -2392,17 +2392,33 @@ function renderActiveChipsAndBatchBar(entries) {
       });
     });
 
-    openModal('detailModal');
-     <div class="modal-header-actions">
-        <button type="button" class="edit-trigger-btn subtle" id="backToSeriesBtn" style="display:none;">← 回系列</button>
-        <button type="button" class="edit-trigger-btn subtle" id="cloneNextBtn" title="複製這筆建立下一筆">📄 建下一筆</button>
-        <button type="button" class="edit-trigger-btn" id="editFromDetailBtn">✏️ 編輯</button>
-        <!-- [v3.6.4] 新增詳情頁快捷刪除按鈕 (附帶二次確認防誤觸) -->
-        <button type="button" class="edit-trigger-btn danger" id="deleteFromDetailBtn" title="刪除這筆紀錄">🗑️ 刪除</button>
-        <button type="button" class="close-btn" id="closeDetailBtn" aria-label="關閉">✕</button>
-      </div>
-  }
+    // 🎯 [v3.6.4] 詳情頁刪除按鈕綁定 (二次書名確認 ＋ 平滑退頁)
+    const delBtn = document.getElementById('deleteFromDetailBtn');
+    if (delBtn) {
+      delBtn.onclick = async () => {
+        const titleConfirm = prompt(`確定要刪除《${item.title}》嗎？\n請輸入作品名稱以進行刪除確認：`);
+        if (titleConfirm !== item.title) {
+          if (titleConfirm !== null) showToast('輸入名稱不相符，已取消刪除', 'warning');
+          return;
+        }
 
+        await dbDeleteItem(item.id);
+        allItems = allItems.filter((x) => x.id !== item.id);
+        closeModal('detailModal');
+        showToast(`已成功刪除《${item.title}》`);
+
+        // 當頁歸零平滑退頁處理
+        const remainingFiltered = getFilteredEntries();
+        if (remainingFiltered.length === 0 && state.currentPage > 1) {
+          state.currentPage -= 1;
+        }
+        renderShelf();
+      };
+    }
+
+    openModal('detailModal');
+  }
+     
   // =========================================================================
   // 9. 新增 / 編輯表單、複製建下一筆與儲存（接軌 alignSeriesName）
   // =========================================================================
