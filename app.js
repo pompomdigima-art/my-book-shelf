@@ -4043,6 +4043,7 @@ async function lookupIsbn(rawIsbn) {
       showToast('本機資料庫初始化異常，請檢查瀏覽器儲存權限');
     }
 
+    updateHeaderWidgetsVisibility();
     applyAppearance();
     fetchWeatherByLocation(false);
 
