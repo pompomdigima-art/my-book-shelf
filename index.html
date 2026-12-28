@@ -83,36 +83,16 @@
       </div>
 
       <!-- 3. 靠最右對齊：控制選單群組 (狀態選單 ＋ 排序 ＋ 檢視切換) -->
-      <div class="right-controls">
-        <select id="statusFilterSelect" class="status-select">
-          <option value="all">狀態：全部</option>
-          <option value="reading">進行中 / 追番中</option>
-          <option value="preorder">待進貨 / 預購中</option>
-          <option value="buy">待搶購 / 想買</option>
-          <option value="wishlist">待看清單</option>
-          <option value="done">已完成 / 已看完</option>
-        </select>
-
-        <div class="sort-group">
-          <select id="sortSelect" class="sort-select" aria-label="排序方式">
-            <option value="default">預設順序</option>
-            <option value="updatedAt">最近更新</option>
-            <option value="date">完成/日期</option>
-            <option value="rating">評分高低</option>
-            <option value="title">書名/片名</option>
+      <div class="tabs" id="tabsBar"></div>
+        <div class="right-controls">
+          <select id="statusFilterSelect" class="status-select">
+            <option value="all">狀態：全部</option>
+            <option value="reading">進行中 / 追番中</option>
+            <option value="preorder">待進貨 / 預購中</option>
+            <option value="buy">待搶購 / 想買</option>
+            <option value="wishlist">待看清單</option>
+            <option value="done">已完成 / 已看完</option>
           </select>
-          <button type="button" id="sortDirBtn" class="sort-dir-btn" title="切換升冪／降冪">↓</button>
-        </div>
-        <div class="view-switcher" aria-label="檢視模式">
-          <button type="button" class="view-btn active" data-view="large" title="大圖卡片">▦</button>
-          <button type="button" class="view-btn" data-view="small" title="精簡封面">⊞</button>
-          <button type="button" class="view-btn" data-view="list" title="清單檢視">☰</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- [v3.5.1] 第 3 排：純文字一級題材標籤列 (固定於此排，獨立從左至右單一排布) -->
-    <div class="tabs" id="tabsBar"></div>
 
         <div class="sort-group">
           <select id="sortSelect" class="sort-select" aria-label="排序方式">
