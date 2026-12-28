@@ -967,6 +967,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const laneWrap = document.getElementById('dinoLaneWrap');
     if (!canvas) return;
 
+   // [v3.3.3] 關閉小恐龍時 100% 隱藏整個外框與天氣標籤，完全釋放頂部空間
     if (!state.enableDinoTrack) {
       if (laneWrap) laneWrap.style.display = 'none';
       canvas.style.display = 'none';
@@ -975,22 +976,6 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
         dinoTrackController = null;
       }
       updateHeaderWidgetsVisibility();
-      return;
-    }
-  
-  function initDinoTrack() {
-    const canvas = document.getElementById('dinoCanvas');
-    const laneWrap = document.getElementById('dinoLaneWrap');
-    if (!canvas) return;
-
-    // [v3.3.3] 關閉小恐龍時 100% 隱藏整個外框與天氣標籤，完全釋放頂部空間
-    if (!state.enableDinoTrack) {
-      if (laneWrap) laneWrap.style.display = 'none';
-      canvas.style.display = 'none';
-      if (dinoTrackController) {
-        dinoTrackController.destroy();
-        dinoTrackController = null;
-      }
       return;
     }
 
