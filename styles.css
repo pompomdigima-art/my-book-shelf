@@ -939,6 +939,62 @@ body.theme-dark .weather-badge {
   flex-wrap: wrap;
 }
 
+/* [v3.6.4] 詳情頁紅色危險刪除按鈕 */
+.edit-trigger-btn.danger {
+  background: rgba(207, 34, 46, 0.1);
+  color: #cf222e;
+  border-color: rgba(207, 34, 46, 0.3);
+}
+
+.edit-trigger-btn.danger:hover {
+  background: #cf222e;
+  color: #ffffff;
+  border-color: #cf222e;
+}
+
+/* [v3.6.4] 系列卡片單集刪除按鈕 (桌機懸停 / 手機管理模式雙軌) */
+.series-item-card {
+  position: relative;
+}
+
+.series-item-remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(207, 34, 46, 0.88);
+  color: #ffffff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+  z-index: 5;
+}
+
+/* 桌機端：Hover 時顯現 */
+@media (hover: hover) {
+  .series-item-card:hover .series-item-remove-btn {
+    opacity: 1;
+  }
+}
+
+/* 手機／觸控端：開啟管理模式時常駐顯示 */
+.series-list-body.manage-mode .series-item-remove-btn {
+  opacity: 1;
+}
+
+.series-item-remove-btn:hover {
+  transform: scale(1.1);
+  background: #cf222e;
+}
+
 .close-btn {
   background: var(--pill-bg);
   border: none;
