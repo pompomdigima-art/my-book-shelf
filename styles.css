@@ -292,7 +292,7 @@ header {
 
 @media (min-width: 900px) {
   .dino-lane-wrap {
-    display: block;
+    display: flex;
   }
 }
 
