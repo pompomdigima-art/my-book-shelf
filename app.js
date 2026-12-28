@@ -2453,18 +2453,26 @@ function syncCompletionProgressPanels() {
       ? cats.filter((c) => getCategoryDisplayName(c, state.lang).toLowerCase().includes(searchVal) || c.toLowerCase().includes(searchVal))
       : cats;
 
-    // 1. 渲染主分類膠囊
-    wrap.innerHTML = filteredCats.map((c) => {
+    // [v3.6.3] 1. 渲染 L1 主分類膠囊 ＋ 尾端「＋新增標籤」行內入口
+    let mainChipsHtml = filteredCats.map((c) => {
       const sel = state.selectedFormCategories.includes(c) ? 'selected' : '';
       const lbl = getCategoryDisplayName(c, state.lang);
       return `<button type="button" class="tag-chip ${sel}" data-cat="${escapeHtml(c)}">${escapeHtml(lbl)}</button>`;
     }).join('');
 
-    wrap.querySelectorAll('.tag-chip').forEach((chip) => {
+    mainChipsHtml += `<button type="button" class="tag-chip add-chip" id="addL1FormTagBtn">＋ 新增分類</button>`;
+    wrap.innerHTML = mainChipsHtml;
+
+    // L1 主標籤點擊事件 (含取消勾選時，自動清除該 L1 項下所有子標籤之連動處理)
+    wrap.querySelectorAll('.tag-chip[data-cat]').forEach((chip) => {
       chip.addEventListener('click', () => {
         const c = chip.dataset.cat;
         if (state.selectedFormCategories.includes(c)) {
-          state.selectedFormCategories = state.selectedFormCategories.filter((x) => x !== c);
+          // 取消勾選 L1 時，將該 L1 項下所有已選子標籤一併清除 (解除關聯)
+          const childTags = CATEGORY_CONFIG.bookSubCategories[c] || [];
+          state.selectedFormCategories = state.selectedFormCategories.filter(
+            (x) => x !== c && !childTags.includes(x)
+          );
         } else {
           state.selectedFormCategories.push(c);
         }
@@ -2472,12 +2480,35 @@ function syncCompletionProgressPanels() {
       });
     });
 
-    // 2. 檢查選中的主分類是否有次級細項 (如：文學書、漫畫、輕小說)
+    // L1 行內「＋新增分類」按鈕事件 (含同層同名防呆與自動勾選)
+    document.getElementById('addL1FormTagBtn')?.addEventListener('click', () => {
+      const newTag = prompt('請輸入要新增的主分類名稱：')?.trim();
+      if (!newTag) return;
+
+      const norm = normalizeCategory(newTag);
+      if (!cats.includes(norm)) {
+        cats.push(norm);
+        if (!state.customCategories) state.customCategories = [];
+        if (!state.customCategories.includes(norm)) state.customCategories.push(norm);
+      }
+
+      if (!state.selectedFormCategories.includes(norm)) {
+        state.selectedFormCategories.push(norm);
+      }
+      renderFormTagSelector();
+    });
+
+    // [v3.6.3] 2. 漸進式動態展開 L2/L3 細項膠囊 ＋ 各層級尾端「＋新增細項」
     if (subWrap && subContainer) {
       const selectedSubCats = [];
+      const parentMap = {}; // 子標籤 -> 所屬父標籤
+
       state.selectedFormCategories.forEach((cat) => {
         if (CATEGORY_CONFIG.bookSubCategories[cat]) {
-          selectedSubCats.push(...CATEGORY_CONFIG.bookSubCategories[cat]);
+          CATEGORY_CONFIG.bookSubCategories[cat].forEach((sc) => {
+            selectedSubCats.push(sc);
+            parentMap[sc] = cat;
+          });
         }
       });
 
@@ -2487,13 +2518,16 @@ function syncCompletionProgressPanels() {
           ? selectedSubCats.filter((sc) => getCategoryDisplayName(sc, state.lang).toLowerCase().includes(searchVal) || sc.toLowerCase().includes(searchVal))
           : selectedSubCats;
 
-        subContainer.innerHTML = filteredSubCats.map((sc) => {
+        let subChipsHtml = filteredSubCats.map((sc) => {
           const sel = state.selectedFormCategories.includes(sc) ? 'selected' : '';
           const lbl = getCategoryDisplayName(sc, state.lang);
           return `<button type="button" class="tag-chip ${sel}" data-subcat="${escapeHtml(sc)}">${escapeHtml(lbl)}</button>`;
         }).join('');
 
-        subContainer.querySelectorAll('.tag-chip').forEach((chip) => {
+        subChipsHtml += `<button type="button" class="tag-chip add-chip" id="addSubFormTagBtn">＋ 新增細項標籤</button>`;
+        subContainer.innerHTML = subChipsHtml;
+
+        subContainer.querySelectorAll('.tag-chip[data-subcat]').forEach((chip) => {
           chip.addEventListener('click', () => {
             const sc = chip.dataset.subcat;
             if (state.selectedFormCategories.includes(sc)) {
@@ -2503,6 +2537,29 @@ function syncCompletionProgressPanels() {
             }
             renderFormTagSelector();
           });
+        });
+
+        // 子標籤行內「＋新增細項標籤」事件 (掛載至當前主要父分類)
+        document.getElementById('addSubFormTagBtn')?.addEventListener('click', () => {
+          const newSub = prompt('請輸入要新增的細項標籤名稱：')?.trim();
+          if (!newSub) return;
+
+          const normSub = normalizeCategory(newSub);
+
+          // 自動找到第一個選中的父分類進行掛載
+          const activeParent = state.selectedFormCategories.find((c) => CATEGORY_CONFIG.bookSubCategories[c]) || '漫畫';
+          if (!CATEGORY_CONFIG.bookSubCategories[activeParent]) {
+            CATEGORY_CONFIG.bookSubCategories[activeParent] = [];
+          }
+
+          if (!CATEGORY_CONFIG.bookSubCategories[activeParent].includes(normSub)) {
+            CATEGORY_CONFIG.bookSubCategories[activeParent].push(normSub);
+          }
+
+          if (!state.selectedFormCategories.includes(normSub)) {
+            state.selectedFormCategories.push(normSub);
+          }
+          renderFormTagSelector();
         });
       } else {
         subWrap.style.display = 'none';
