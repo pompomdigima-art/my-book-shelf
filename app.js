@@ -1815,7 +1815,7 @@ function renderShelf() {
         return `
           <div class="small-card" data-id="${escapeHtml(it.id)}">
             <div class="cover-wrap">
-              ${renderCoverHtml(it.cover, it.title)}
+              ${renderCoverHtml(it.cover, it.title, it.rating)}
             </div>
             <div class="small-card-title">${escapeHtml(it.title)}</div>
           </div>
@@ -1901,7 +1901,7 @@ function renderShelf() {
         return `
           <div class="book-card" data-id="${escapeHtml(it.id)}">
             <div class="cover-wrap">
-              ${renderCoverHtml(it.cover, it.title)}
+              ${renderCoverHtml(it.cover, it.title, it.rating)}
               <span class="badge ${escapeHtml(it.status)}">${escapeHtml(getStatusLabel(it.status))}</span>
               ${progTxt ? `<span class="page-pill">${escapeHtml(progTxt)}</span>` : ''}
             </div>
