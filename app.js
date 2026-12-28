@@ -1445,145 +1445,224 @@ const REMOVED_CATEGORY_TAGS = new Set(['電子書', '紙本書']);
   }
 
   function renderTabsBar() {
-    const bar = document.getElementById('tabsBar');
-    if (!bar) return;
-    const t = getLangDict();
+  const bar = document.getElementById('tabsBar');
+  if (!bar) return;
+  const t = getLangDict();
 
-    const prevScrollLeft = bar.scrollLeft;
-    bar.classList.toggle('is-expanded', Boolean(state.isTabsExpanded));
-
-    const cats = getAllCategories(state.mediaFilter);
-    const html = [
-      `<button type="button" class="tab ${state.tabFilter === 'all' && state.selectedCategories.size === 0 ? 'active' : ''}" data-tab="all">${escapeHtml(t.allTab)}</button>`,
-      ...cats.map((c) => {
-        const displayName = getCategoryDisplayName(c, state.lang);
-        const active = state.selectedCategories.has(c) || state.tabFilter === c ? 'active' : '';
-        return `<button type="button" class="tab ${active}" data-tab="${escapeHtml(c)}">${escapeHtml(displayName)}</button>`;
-      })
+  if (state.mediaFilter === 'book') {
+    // 書籍第二行：17 大主分類固定單選
+    bar.innerHTML = [
+      `<button type="button" class="tab ${state.bookMainCat === 'all' ? 'active' : ''}" data-bmain="all">${escapeHtml(t.allTab)}</button>`,
+      ...CATEGORY_CONFIG.bookMainCategories.map((c) =>
+        `<button type="button" class="tab ${state.bookMainCat === c ? 'active' : ''}" data-bmain="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))}</button>`
+      )
     ].join('');
 
-    bar.innerHTML = html;
-    bar.scrollLeft = prevScrollLeft;
-
-    bar.querySelectorAll('.tab').forEach((btn) => {
+    bar.querySelectorAll('[data-bmain]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const tabKey = btn.dataset.tab;
-        if (tabKey === 'all') {
-          state.tabFilter = 'all';
-          state.selectedCategories.clear();
-        } else {
-          if (state.selectedCategories.has(tabKey)) state.selectedCategories.delete(tabKey);
-          else state.selectedCategories.add(tabKey);
-          state.tabFilter = state.selectedCategories.size === 1 ? Array.from(state.selectedCategories)[0] : 'all';
+        const val = btn.dataset.bmain;
+        state.bookMainCat = state.bookMainCat === val ? 'all' : val;
+        if (state.bookMainCat !== '漫畫') {
+          state.mangaSubCats.clear();
+          state.mangaStatusFilter = 'all';
+          state.mangaSubRating = 'all';
+          state.blRegionFilter = 'all';
+          state.blDetailCats.clear();
         }
         state.currentPage = 1;
         renderTabsBar();
-        renderSubCategoryBar();
         renderShelf();
       });
     });
+  } else if (isMediaTypeVideo(state.mediaFilter)) {
+    // 影視第二行：18 個題材固定單選（同列切換直接替換）
+    bar.innerHTML = [
+      `<button type="button" class="tab ${state.mediaGenreFilter === 'all' ? 'active' : ''}" data-mgenre="all">${escapeHtml(t.allTab)}</button>`,
+      ...CATEGORY_CONFIG.mediaCategories.map((c) =>
+        `<button type="button" class="tab ${state.mediaGenreFilter === c ? 'active' : ''}" data-mgenre="${escapeHtml(c)}">${escapeHtml(getCategoryDisplayName(c, state.lang))}</button>`
+      )
+    ].join('');
 
-    renderSubCategoryBar();
+    bar.querySelectorAll('[data-mgenre]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.mgenre;
+        state.mediaGenreFilter = val === 'all' ? 'all' : val;
+        state.currentPage = 1;
+        renderTabsBar();
+        renderShelf();
+      });
+    });
+  } else {
+    bar.innerHTML = `<button type="button" class="tab active" data-tab="all">${escapeHtml(t.allTab)}</button>`;
   }
 
-  function renderSubCategoryBar() {
-    let subBar = document.getElementById('subCategoryBar');
-    if (!subBar) {
-      subBar = document.createElement('div');
-      subBar.id = 'subCategoryBar';
-      subBar.className = 'sub-category-bar';
-      const mainTabs = document.getElementById('tabsBar');
-      mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
-    }
+  renderSubCategoryBar();
+}
 
-    const selectedParentTags = Array.from(state.selectedCategories).filter((cat) => Boolean(CATEGORY_CONFIG.bookSubCategories[cat]));
-    if (selectedParentTags.length === 0) {
-      subBar.style.display = 'none';
-      return;
-    }
+function renderSubCategoryBar() {
+  let subBar = document.getElementById('subCategoryBar');
+  if (!subBar) {
+    subBar = document.createElement('div');
+    subBar.id = 'subCategoryBar';
+    subBar.className = 'sub-category-bar';
+    const mainTabs = document.getElementById('tabsBar');
+    mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
+  }
 
+  // 影視第三行：全部 + 5 個改編來源固定單選（影視 BL 不開第四行）
+  if (isMediaTypeVideo(state.mediaFilter)) {
     subBar.style.display = 'flex';
-    const t = getLangDict();
-    const focusTag = (state.activeFocusTab && selectedParentTags.includes(state.activeFocusTab))
-      ? state.activeFocusTab
-      : selectedParentTags[selectedParentTags.length - 1];
-
-    let summaryHtml = '';
-    if (selectedParentTags.length > 1) {
-      summaryHtml = `
-        <div style="display:flex; align-items:center; gap:6px; font-size:11px; color:var(--sub); border-bottom:1px dashed var(--border); padding-bottom:4px; margin-bottom:4px; overflow-x:auto;">
-          <span>已選分類：</span>
-          ${selectedParentTags.map((tag) => {
-            const isFocus = tag === focusTag;
-            return `<button type="button" class="sub-pill ${isFocus ? 'active' : ''}" data-focustag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
-          }).join('')}
-        </div>
-      `;
-    }
-
-    const subList = CATEGORY_CONFIG.bookSubCategories[focusTag] || [];
-    const showMangaControls = focusTag === '漫畫' || focusTag === '輕小說';
-
-    let html = summaryHtml;
-    if (showMangaControls) {
-      html += `
-        <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px;">
-          <span style="font-size: 11px; color: var(--sub);">${escapeHtml(t.mangaTracking || '追更：')}</span>
-          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'all' ? 'active' : ''}" data-mstatus="all">${escapeHtml(t.allTab || '全部')}</button>
-          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">${escapeHtml(getCategoryDisplayName('連載中', state.lang))}</button>
-          <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">${escapeHtml(getCategoryDisplayName('已完結', state.lang))}</button>
-          <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級／來源：')}</span>
-          <button type="button" class="sub-pill ${state.mangaSubRating === 'all' ? 'active' : ''}" data-mrating="all">${escapeHtml(t.allTab || '全部')}</button>
-          <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">${escapeHtml(getCategoryDisplayName('清水', state.lang))}</button>
-          <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">${escapeHtml(getCategoryDisplayName('澀澀', state.lang))}</button>
-          <button type="button" class="sub-pill ${state.mangaSubRating === 'nstation' ? 'active' : ''}" data-mrating="nstation">${escapeHtml(getCategoryDisplayName('N站', state.lang))}</button>
-        </div>
-      `;
-    }
-
-    html += `<div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">`;
-    html += subList.map((tag) => {
-      const active = state.selectedCategories.has(tag) ? 'active' : '';
-      return `<button type="button" class="sub-pill tag ${active}" data-subtag="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`;
-    }).join('');
-    html += `</div>`;
-
-    subBar.innerHTML = html;
-
-    subBar.querySelectorAll('[data-focustag]').forEach((btn) => {
+    subBar.innerHTML = `
+      <div class="sub-cat-row">
+        <span class="sub-cat-label">改編來源：</span>
+        <button type="button" class="sub-pill ${state.mediaSourceFilter === 'all' ? 'active' : ''}" data-msrc="all">全部</button>
+        ${CATEGORY_CONFIG.adaptationTags.map((src) =>
+          `<button type="button" class="sub-pill ${state.mediaSourceFilter === src ? 'active' : ''}" data-msrc="${escapeHtml(src)}">${escapeHtml(getCategoryDisplayName(src, state.lang))}</button>`
+        ).join('')}
+      </div>
+    `;
+    subBar.querySelectorAll('[data-msrc]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.activeFocusTab = btn.dataset.focustag;
-        renderSubCategoryBar();
-      });
-    });
-
-    subBar.querySelectorAll('[data-mstatus]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.mangaStatusFilter = btn.dataset.mstatus || 'all';
+        state.mediaSourceFilter = btn.dataset.msrc || 'all';
+        state.currentPage = 1;
         renderSubCategoryBar();
         renderShelf();
       });
     });
-
-    subBar.querySelectorAll('[data-mrating]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const val = btn.dataset.mrating;
-        state.mangaSubRating = state.mangaSubRating === val ? 'all' : val;
-        renderSubCategoryBar();
-        renderShelf();
-      });
-    });
-
-    subBar.querySelectorAll('[data-subtag]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const tag = btn.dataset.subtag;
-        if (state.selectedCategories.has(tag)) state.selectedCategories.delete(tag);
-        else state.selectedCategories.add(tag);
-        renderSubCategoryBar();
-        renderShelf();
-      });
-    });
+    return;
   }
+
+  // 書籍第三行：僅選「漫畫」時顯示 10 類固定複選
+  if (state.mediaFilter !== 'book' || state.bookMainCat !== '漫畫') {
+    subBar.style.display = 'none';
+    subBar.innerHTML = '';
+    return;
+  }
+
+  const showBlLayer4 = state.mangaSubCats.has('BL');
+  let html = `
+    <div class="sub-cat-row">
+      <span class="sub-cat-label">漫畫分類（可複選）：</span>
+      <button type="button" class="sub-pill ${state.mangaSubCats.size === 0 ? 'active' : ''}" data-msub="all">全漫畫</button>
+      ${CATEGORY_CONFIG.mangaTenCategories.map((tag) =>
+        `<button type="button" class="sub-pill ${state.mangaSubCats.has(tag) ? 'active' : ''}" data-msub="${escapeHtml(tag)}">${escapeHtml(getCategoryDisplayName(tag, state.lang))}</button>`
+      ).join('')}
+    </div>
+  `;
+
+  // 第四行：僅 漫畫 + BL
+  if (showBlLayer4) {
+    // 動態計算書櫃內「BL 漫畫」實際有對應項目的細項標籤
+    const usedDetailTags = new Set();
+    allItems.forEach((it) => {
+      if (it.mediaType !== 'book') return;
+      const cats = normalizeCategories(it.categories, it.category);
+      if (!cats.includes('漫畫') || !cats.includes('BL')) return;
+      CATEGORY_CONFIG.blDetailTags.forEach((dt) => {
+        if (cats.includes(dt)) usedDetailTags.add(dt);
+      });
+    });
+    const visibleDetailTags = CATEGORY_CONFIG.blDetailTags.filter((dt) => usedDetailTags.has(dt));
+
+    html += `
+      <div class="sub-cat-row">
+        <span class="sub-cat-label">追更：</span>
+        ${CATEGORY_CONFIG.blTrackingOptions.map((o) =>
+          `<button type="button" class="sub-pill ${state.mangaStatusFilter === o.key ? 'active' : ''}" data-mstatus="${o.key}">${escapeHtml(o.label)}</button>`
+        ).join('')}
+        <span class="sub-cat-label" style="margin-left:8px;">分級：</span>
+        ${CATEGORY_CONFIG.blRatingOptions.map((o) =>
+          `<button type="button" class="sub-pill ${state.mangaSubRating === o.key ? 'active' : ''}" data-mrating="${o.key}">${escapeHtml(o.label)}</button>`
+        ).join('')}
+      </div>
+      <div class="sub-cat-row">
+        <span class="sub-cat-label">地區：</span>
+        <button type="button" class="sub-pill ${state.blRegionFilter === 'all' ? 'active' : ''}" data-blregion="all">全部</button>
+        ${CATEGORY_CONFIG.blRegionOptions.map((r) =>
+          `<button type="button" class="sub-pill ${state.blRegionFilter === r ? 'active' : ''}" data-blregion="${escapeHtml(r)}">${escapeHtml(getCategoryDisplayName(r, state.lang))}</button>`
+        ).join('')}
+      </div>
+    `;
+
+    if (visibleDetailTags.length > 0) {
+      html += `
+        <div class="sub-cat-row">
+          <span class="sub-cat-label">細項（複選）：</span>
+          ${visibleDetailTags.map((dt) =>
+            `<button type="button" class="sub-pill ${state.blDetailCats.has(dt) ? 'active' : ''}" data-bldetail="${escapeHtml(dt)}">${escapeHtml(getCategoryDisplayName(dt, state.lang))}</button>`
+          ).join('')}
+        </div>
+      `;
+    }
+  }
+
+  subBar.style.display = 'flex';
+  subBar.innerHTML = html;
+
+  subBar.querySelectorAll('[data-msub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.msub;
+      if (val === 'all') {
+        state.mangaSubCats.clear();
+        state.mangaStatusFilter = 'all';
+        state.mangaSubRating = 'all';
+        state.blRegionFilter = 'all';
+        state.blDetailCats.clear();
+      } else if (state.mangaSubCats.has(val)) {
+        state.mangaSubCats.delete(val);
+        if (val === 'BL') {
+          state.mangaStatusFilter = 'all';
+          state.mangaSubRating = 'all';
+          state.blRegionFilter = 'all';
+          state.blDetailCats.clear();
+        }
+      } else {
+        state.mangaSubCats.add(val);
+      }
+      state.currentPage = 1;
+      renderSubCategoryBar();
+      renderShelf();
+    });
+  });
+
+  subBar.querySelectorAll('[data-mstatus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mangaStatusFilter = btn.dataset.mstatus || 'all';
+      state.currentPage = 1;
+      renderSubCategoryBar();
+      renderShelf();
+    });
+  });
+
+  subBar.querySelectorAll('[data-mrating]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mangaSubRating = btn.dataset.mrating || 'all';
+      state.currentPage = 1;
+      renderSubCategoryBar();
+      renderShelf();
+    });
+  });
+
+  subBar.querySelectorAll('[data-blregion]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.blRegionFilter = btn.dataset.blregion || 'all';
+      state.currentPage = 1;
+      renderSubCategoryBar();
+      renderShelf();
+    });
+  });
+
+  subBar.querySelectorAll('[data-bldetail]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const dt = btn.dataset.bldetail;
+      if (state.blDetailCats.has(dt)) state.blDetailCats.delete(dt);
+      else state.blDetailCats.add(dt);
+      state.currentPage = 1;
+      renderSubCategoryBar();
+      renderShelf();
+    });
+  });
+}
 
   function renderShelf() {
     const container = document.getElementById('shelfContainer');
