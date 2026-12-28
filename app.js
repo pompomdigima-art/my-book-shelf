@@ -2272,7 +2272,7 @@ function renderActiveChipsAndBatchBar(entries) {
           state.selectedCategories.add(val);
           state.tabFilter = val;
           renderTabsBar();
-          renderActiveChips();
+          renderSubCategoryBar();
         }
         state.currentPage = 1;
         renderShelf();
