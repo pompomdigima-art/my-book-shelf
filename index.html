@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#2f6f5e" />
-  <title>閱讀與影音收藏庫 v3.6.5</title>
+  <title>閱讀與影音收藏庫 v3.8.0</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
@@ -50,7 +51,7 @@
 
     <div class="search-bar" id="searchBar">
       <input type="search" id="searchInput" placeholder="搜尋書名、原文名、作者、出版社、系列、心得或特典..." autocomplete="off" />
-      <button type="button" class="icon-btn" id="clearSearchBtn">✕</button>
+      <button type="button" class="icon-btn" id="clearSearchBtn" aria-label="清除搜尋">✕</button>
     </div>
 
     <!-- [v3.5.1] 第 2 排：左側 4 大媒體列 ＋ 中間動態掛件 ＋ 靠最右控制選單群組 -->
@@ -76,7 +77,7 @@
           <div class="player-controls">
             <button type="button" class="player-btn" id="playerPlayBtn" title="播放 / 暫停">▶</button>
             <button type="button" class="player-btn" id="playerNextBtn" title="下一首">⏭</button>
-            <button type="button" class="player-btn" id="playerShuffleBtn" title="隨機播放模式">🔀</button>
+            <button type="button" class="player-btn" id="playerShuffleBtn" title="播放模式切換">🔀</button>
             <button type="button" class="player-btn" id="openMusicModalBtn" title="打開音樂庫">📂</button>
           </div>
         </div>
@@ -84,7 +85,7 @@
 
       <!-- 3. 靠最右對齊：控制選單群組 (狀態選單 ＋ 排序 ＋ 檢視切換) -->
       <div class="right-controls">
-        <select id="statusFilterSelect" class="status-select">
+        <select id="statusFilterSelect" class="status-select" aria-label="狀態篩選">
           <option value="all">狀態：全部</option>
           <option value="reading">進行中 / 追番中</option>
           <option value="preorder">待進貨 / 預購中</option>
@@ -124,7 +125,7 @@
   </div>
 
   <!-- 1. 詳情 Modal -->
-  <div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title" id="detailModalTitle">收藏詳情</div>
@@ -141,7 +142,7 @@
   </div>
 
   <!-- 2. 新增 / 編輯 Modal -->
-  <div class="modal" id="editModal" aria-hidden="true">
+  <div class="modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title" id="modalTitle">新增收藏</div>
@@ -159,6 +160,7 @@
             </div>
             <div class="cover-actions">
               <button type="button" class="mini-action-btn" id="cropCoverBtn">✂️ 裁切封面</button>
+              <button type="button" class="mini-action-btn" id="ocrCoverBtn">🔍 OCR 辨識</button>
               <button type="button" class="mini-action-btn" id="clearCoverBtn">🗑️ 移除封面</button>
             </div>
             <input type="file" id="coverFileInput" accept="image/*" style="display:none;" />
@@ -321,6 +323,7 @@
             <label for="fIsbn">ISBN 條碼</label>
             <div style="display:flex; gap:6px;">
               <input type="text" id="fIsbn" placeholder="輸入或掃描 13 碼 ISBN" style="flex:1;" />
+              <button type="button" class="icon-btn" id="modalScanIsbnBtn" title="相機掃碼">📷</button>
               <button type="button" class="icon-btn" id="lookupIsbnBtn">查書</button>
             </div>
             <div class="status-note" id="isbnLookupStatus"></div>
@@ -407,7 +410,7 @@
   </div>
 
   <!-- 3. 封面裁切 Modal -->
-  <div class="modal" id="cropModal" aria-hidden="true">
+  <div class="modal" id="cropModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">裁切封面（2:3 比例）</div>
@@ -426,7 +429,7 @@
   </div>
 
   <!-- 4. 條碼掃描 Modal -->
-  <div class="modal" id="scannerModal" aria-hidden="true">
+  <div class="modal" id="scannerModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">掃描 ISBN 條碼</div>
@@ -445,7 +448,7 @@
   </div>
 
   <!-- 5. 相簿批次建檔 Modal -->
-  <div class="modal" id="batchPhotoModal" aria-hidden="true">
+  <div class="modal" id="batchPhotoModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">相簿批次建檔（支援 OCR 辨識）</div>
@@ -483,7 +486,7 @@
   </div>
 
   <!-- 6. 系列展開 Modal -->
-  <div class="modal" id="seriesModal" aria-hidden="true">
+  <div class="modal" id="seriesModal" role="dialog" aria-modal="true" aria-labelledby="seriesModalTitle" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title" id="seriesModalTitle">系列集數</div>
@@ -497,7 +500,7 @@
   </div>
 
   <!-- 7. 待看 / 待買 / 追更進度 Modal -->
-  <div class="modal" id="dashModal" aria-hidden="true">
+  <div class="modal" id="dashModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">📊 待看／待買／追更進度</div>
@@ -508,7 +511,7 @@
   </div>
 
   <!-- 8. 特典牆 Modal -->
-  <div class="modal" id="perksWallModal" aria-hidden="true">
+  <div class="modal" id="perksWallModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">🏆 特典收藏牆</div>
@@ -519,7 +522,7 @@
   </div>
 
   <!-- 9. 統計、預算與購書清單 Modal -->
-  <div class="modal" id="statsModal" aria-hidden="true">
+  <div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">📈 收藏統計、預算與購書清單</div>
@@ -534,7 +537,7 @@
   </div>
 
   <!-- 10. 分享卡 Modal -->
-  <div class="modal" id="shareModal" aria-hidden="true">
+  <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">✨ 收藏推薦分享卡</div>
@@ -551,7 +554,7 @@
   </div>
 
   <!-- 11. 設定、語系、備份與更新紀錄 Modal -->
-  <div class="modal" id="settingsModal" aria-hidden="true">
+  <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">⚙️ 設定、語系與備份</div>
@@ -590,7 +593,7 @@
           <option value="xl">特大字（長輩/護眼）</option>
         </select>
       </div>
-      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v3.6.5）。</div>
+      <div class="font-preview-box" id="fontPreviewBox">字體預覽：閱讀是一場跨越時空的溫柔對話（v3.8.0）。</div>
 
       <div class="grid-2">
         <div class="form-row">
@@ -672,19 +675,20 @@
       <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
       <div class="status-note" id="backupStatus"></div>
 
-      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v3.6.5 更新紀錄</button>
+      <button type="button" class="btn btn-outline" id="openChangelogBtn" style="margin-top:8px;">📝 查看 v3.8.0 更新紀錄</button>
     </div>
   </div>
 
   <!-- 12. 更新紀錄 Modal -->
-  <div class="modal" id="changelogModal" aria-hidden="true">
+  <div class="modal" id="changelogModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">📝 v3.6.5 更新紀錄</div>
+        <div class="modal-title">📝 v3.8.0 更新紀錄</div>
         <button type="button" class="close-btn" id="closeChangelogBtn" aria-label="關閉">✕</button>
       </div>
       <div id="changelogContentBox"></div>
       <ul class="changelog-list">
+        <li><strong>v3.8.0 結構與互動收斂：</strong>同步全站版本號、補齊編輯表單內相機掃碼（<code>#modalScanIsbnBtn</code>）與封面 OCR（<code>#ocrCoverBtn</code>）按鈕，並強化 Modal 無障礙屬性與 CDN 預連線。</li>
         <li><strong>非 Module 全域腳本架構：</strong>以傳統 <code>&lt;script src="..." defer&gt;</code> 載入 <code>seriesIntegrator.js</code>、<code>dinoTrackSurprise.js</code> 與 <code>app.js</code>，直接開檔或搭配本機伺服器都更穩定。</li>
         <li><strong>四語系與小恐龍天氣跑道：</strong>支援繁體中文、English、日本語、Deutsch，跑道依天氣與季節呈現服裝與粒子效果，支援跳躍與彩蛋互動。</li>
         <li><strong>系列追更與集數提示：</strong>系列卡片顯示已收與待購／預購數，系列視窗標示最近進度／最新集數，詳情頁支援「← 回系列」與同系列縮圖快捷列。</li>
@@ -696,7 +700,7 @@
   </div>
 
   <!-- 13. 本地音樂庫與音檔上傳 Modal -->
-  <div class="modal" id="musicModal" aria-hidden="true">
+  <div class="modal" id="musicModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">🎵 本地音樂庫與音檔管理</div>
@@ -745,7 +749,7 @@
 
   <!-- PWA 版本更新提示浮動視窗 -->
   <div id="pwaUpdateToast" class="pwa-update-toast" style="display:none;">
-    <span>🎉 檢測到 v3.6.5 最新版本！</span>
+    <span>🎉 檢測到 v3.8.0 最新版本！</span>
     <button type="button" id="reloadPwaBtn" class="mini-action-btn primary">立即套用</button>
   </div>
 
