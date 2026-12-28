@@ -1804,7 +1804,7 @@ function renderShelf() {
           return `
             <div class="small-card" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
-                ${renderCoverHtml(entry.cover, entry.title)}
+                ${renderCoverHtml(entry.cover, entry.title, entry.rating)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
               </div>
               <div class="small-card-title">${escapeHtml(entry.title)}</div>
@@ -1867,7 +1867,7 @@ function renderShelf() {
           return `
             <div class="book-card is-series" data-series="${escapeHtml(entry.seriesName)}" data-media="${escapeHtml(entry.mediaType)}">
               <div class="cover-wrap">
-                ${renderCoverHtml(entry.cover, entry.title)}
+                ${renderCoverHtml(entry.cover, entry.title, entry.rating)}
                 <span class="badge series">${escapeHtml(t.seriesVols(entry.members.length))}</span>
                 <span class="page-pill">${escapeHtml(sumTxt)}</span>
               </div>
