@@ -75,6 +75,9 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* =========================================================================
+   Header & Controls
+   ========================================================================= */
 header {
   position: sticky;
   top: 0;
@@ -88,7 +91,7 @@ header {
 
 .header-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 8px;
@@ -114,8 +117,9 @@ header {
 }
 
 .brand-btn span:last-child {
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .icon-btns {
@@ -148,6 +152,11 @@ header {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.icon-btn:hover {
+  border-color: var(--accent);
 }
 
 .icon-btn:active {
@@ -159,11 +168,11 @@ header {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  min-width: 165px;
+  min-width: 175px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
   padding: 6px;
   z-index: 45;
   flex-direction: column;
@@ -216,31 +225,10 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: 8px;
   min-width: 0;
-}
-
-/* [v3.5.1] 中間動態掛件區塊容器與塌陷機制 */
-.header-widgets-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 1 auto;
-  min-width: 0;
-}
-
-/* 當小恐龍與音樂播放器皆關閉時，中間容器 100% 自動塌陷 */
-.header-widgets-wrap:empty {
-  display: none !important;
-}
-
-.right-controls {
-  margin-left: auto; /* 自動將控制選單推至靠最右側對齊 */
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
 }
 
 .media-bar {
@@ -276,11 +264,24 @@ header {
   font-weight: 600;
 }
 
-/* [跑道比例] 適度拉高桌機跑道並保留裁切防呆，避免 30px 壓扁恐龍與帽子 */
+/* 中間動態掛件區：小恐龍 ＋ Mini 播放器 */
+.header-widgets-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.header-widgets-wrap:empty {
+  display: none;
+}
+
 .dino-lane-wrap {
   display: none;
-  flex: 1;
-  min-width: 160px;
+  flex: 1 1 180px;
+  min-width: 150px;
   height: 44px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -288,6 +289,7 @@ header {
   position: relative;
   user-select: none;
   cursor: pointer;
+  background: var(--bg);
 }
 
 @media (min-width: 900px) {
@@ -304,21 +306,96 @@ header {
 
 .weather-badge {
   position: absolute;
-  top: 2px;
+  top: 3px;
   right: 6px;
   font-size: 10px;
   line-height: 1.2;
-  padding: 1px 5px;
+  padding: 1px 6px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.78);
   color: #1f2328;
   pointer-events: none;
   font-weight: 600;
 }
 
 body.theme-dark .weather-badge {
-  background: rgba(18, 21, 20, 0.65);
+  background: rgba(18, 21, 20, 0.72);
   color: #eef2f0;
+}
+
+.mini-music-player {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 6px 10px;
+  height: 44px;
+  flex: 0 0 auto;
+  min-width: 176px;
+  max-width: 260px;
+  overflow: hidden;
+}
+
+.mini-music-player .player-info {
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+  font-weight: 500;
+}
+
+.mini-music-player .player-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.player-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.player-btn:hover,
+.player-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.right-controls {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-select {
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .sort-group {
@@ -335,7 +412,7 @@ body.theme-dark .weather-badge {
   background: transparent;
   border: none;
   color: var(--text);
-  padding: 4px 6px 4px 8px;
+  padding: 5px 6px 5px 8px;
   font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
   cursor: pointer;
 }
@@ -346,7 +423,7 @@ body.theme-dark .weather-badge {
   border-left: 1px solid var(--border);
   color: var(--accent);
   font-weight: 700;
-  padding: 4px 7px;
+  padding: 5px 7px;
   font-size: 11px;
   cursor: pointer;
   line-height: 1.2;
@@ -372,7 +449,7 @@ body.theme-dark .weather-badge {
   background: transparent;
   color: var(--sub);
   border-radius: 7px;
-  padding: 3px 7px;
+  padding: 4px 7px;
   font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
   cursor: pointer;
   line-height: 1.2;
@@ -385,26 +462,45 @@ body.theme-dark .weather-badge {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
+@media (max-width: 899px) {
+  .mini-music-player {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+}
+
 @media (max-width: 720px) {
   .desktop-only-btns { display: none; }
   .mobile-more-wrap { display: inline-flex; }
   .brand-btn { font-size: clamp(14px, calc(15px * var(--font-scale)), 18px); }
-  .controls-row { flex-wrap: wrap; gap: 6px; }
+  .controls-row { gap: 6px; }
   .media-bar { width: 100%; flex: 1 1 100%; }
-  .right-controls { width: 100%; justify-content: space-between; }
+  .header-widgets-wrap { width: 100%; flex: 1 1 100%; }
+  .right-controls { width: 100%; justify-content: space-between; margin-left: 0; }
 }
 
+/* =========================================================================
+   Category Tabs & Sub-Category Bars
+   ========================================================================= */
 .tabs {
   display: flex;
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  padding: 0 16px 2px 0;
   max-width: 100%;
+  transition: all 0.2s ease-in-out;
 }
 
 .tabs::-webkit-scrollbar {
   display: none;
+}
+
+.tabs.is-expanded {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  white-space: normal;
+  padding-bottom: 8px;
 }
 
 .tab {
@@ -425,6 +521,101 @@ body.theme-dark .weather-badge {
   font-weight: 600;
 }
 
+.sub-category-bar {
+  margin: 6px 14px 0;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: all 0.2s ease-in-out;
+}
+
+.sub-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sub-cat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+  white-space: nowrap;
+}
+
+.sub-pill {
+  padding: 2px 9px;
+  font-size: 11px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sub-pill.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.match-btn,
+.popover-btn {
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--sub);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.match-btn.active,
+.popover-btn:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  font-size: 11px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.active-chip:hover {
+  background: var(--primary);
+  color: #fff;
+}
+
+.active-chip.clear-all {
+  border-color: var(--sub);
+  color: var(--sub);
+}
+
+.active-chip.clear-all:hover {
+  background: var(--sub);
+  color: #fff;
+}
+
+/* =========================================================================
+   Shelf Views (Large / Small / List)
+   ========================================================================= */
 .shelf-grid.view-large {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -493,18 +684,13 @@ body.theme-dark .weather-badge {
   display: block;
 }
 
-/* [v3.6.2] 封面角落半透明星等徽章 (疊加於 .cover-wrap 左下角) */
-.cover-wrap {
-  position: relative; /* 確保角落徽章能精準絕對定位 */
-}
-
 .cover-rating-overlay {
   position: absolute;
   bottom: 6px;
   left: 6px;
   background: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(4px);
-  color: #f59e0b; /* 經典金黃星等色 */
+  color: #f59e0b;
   font-size: clamp(9px, calc(10px * var(--font-scale)), 12px);
   font-weight: 700;
   padding: 2px 6px;
@@ -518,7 +704,6 @@ body.theme-dark .weather-badge {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-/* 精簡封面模式 (Small View) 下自動微型化，避免遮擋視覺 */
 .view-small .cover-rating-overlay {
   font-size: 9px;
   padding: 1px 4px;
@@ -526,7 +711,8 @@ body.theme-dark .weather-badge {
   left: 4px;
 }
 
-.cover-placeholder {
+.cover-placeholder,
+.no-cover-placeholder {
   width: 100%;
   height: 100%;
   display: flex;
@@ -626,6 +812,11 @@ body.theme-dark .weather-badge {
   background: #fef3c7;
   color: #92400e;
   flex-shrink: 0;
+}
+
+body.theme-dark .mini-cat-pill.perk {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
 }
 
 .book-meta {
@@ -786,6 +977,27 @@ body.theme-dark .weather-badge {
   font-size: clamp(10px, calc(11px * var(--font-scale)), 13px);
 }
 
+.batch-chk {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  pointer-events: none;
+}
+
+.book-card.batch-selected,
+.small-card.batch-selected,
+.list-row.batch-selected {
+  outline: 2px solid var(--primary);
+  border-radius: 10px;
+}
+
+/* =========================================================================
+   Pagination & FAB
+   ========================================================================= */
 .pagination-bar {
   display: flex;
   justify-content: center;
@@ -853,48 +1065,19 @@ body.theme-dark .weather-badge {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
-/* [v3.5.1] Modal 彈窗與防誤觸鎖定 (背景 pointer-events 鎖定) */
+/* =========================================================================
+   Modals, Lightbox & Popovers
+   ========================================================================= */
 .modal {
   display: none;
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(2px);
   z-index: 40;
   align-items: flex-end;
   justify-content: center;
   pointer-events: auto;
-}
-
-/* 鎖定 Modal 外圍背景防誤觸：點擊黑底背景不關閉，僅允許點擊內部 sheet 或點擊 ✕ 按鈕關閉 */
-.modal-sheet {
-  pointer-events: auto;
-}
-
-/* [v3.5.1] 次級與三級動態標籤面板樣式 */
-.sub-category-bar {
-  margin: 6px 14px 0;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: all 0.2s ease-in-out;
-}
-
-.sub-cat-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.sub-cat-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--sub);
-  white-space: nowrap;
 }
 
 .modal.open {
@@ -902,6 +1085,7 @@ body.theme-dark .weather-badge {
 }
 
 .modal-sheet {
+  pointer-events: auto;
   background: var(--bg);
   color: var(--text);
   width: 100%;
@@ -913,7 +1097,7 @@ body.theme-dark .weather-badge {
 }
 
 @media (min-width: 600px) {
-  .modal { align-items: center; }
+  .modal { align-items: center; padding: 16px; }
   .modal-sheet { border-radius: 20px; max-height: 88vh; }
 }
 
@@ -939,62 +1123,6 @@ body.theme-dark .weather-badge {
   flex-wrap: wrap;
 }
 
-/* [v3.6.4] 詳情頁紅色危險刪除按鈕 */
-.edit-trigger-btn.danger {
-  background: rgba(207, 34, 46, 0.1);
-  color: #cf222e;
-  border-color: rgba(207, 34, 46, 0.3);
-}
-
-.edit-trigger-btn.danger:hover {
-  background: #cf222e;
-  color: #ffffff;
-  border-color: #cf222e;
-}
-
-/* [v3.6.4] 系列卡片單集刪除按鈕 (桌機懸停 / 手機管理模式雙軌) */
-.series-item-card {
-  position: relative;
-}
-
-.series-item-remove-btn {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: rgba(207, 34, 46, 0.88);
-  color: #ffffff;
-  border: none;
-  font-size: 12px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.15s ease;
-  z-index: 5;
-}
-
-/* 桌機端：Hover 時顯現 */
-@media (hover: hover) {
-  .series-item-card:hover .series-item-remove-btn {
-    opacity: 1;
-  }
-}
-
-/* 手機／觸控端：開啟管理模式時常駐顯示 */
-.series-list-body.manage-mode .series-item-remove-btn {
-  opacity: 1;
-}
-
-.series-item-remove-btn:hover {
-  transform: scale(1.1);
-  background: #cf222e;
-}
-
 .close-btn {
   background: var(--pill-bg);
   border: none;
@@ -1010,7 +1138,7 @@ body.theme-dark .weather-badge {
 .edit-trigger-btn {
   background: var(--accent-soft);
   color: var(--accent);
-  border: none;
+  border: 1px solid transparent;
   border-radius: 999px;
   padding: 6px 12px;
   font-size: calc(12px * var(--font-scale));
@@ -1022,6 +1150,18 @@ body.theme-dark .weather-badge {
 .edit-trigger-btn.subtle {
   background: var(--pill-bg);
   color: var(--text);
+}
+
+.edit-trigger-btn.danger {
+  background: rgba(207, 34, 46, 0.1);
+  color: var(--danger);
+  border-color: rgba(207, 34, 46, 0.3);
+}
+
+.edit-trigger-btn.danger:hover {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
 }
 
 .lightbox {
@@ -1067,6 +1207,84 @@ body.theme-dark .weather-badge {
   border-radius: 50%;
   font-size: 20px;
   cursor: pointer;
+}
+
+.category-popover {
+  position: fixed;
+  top: 110px;
+  right: 16px;
+  z-index: 1000;
+  width: 280px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  display: none;
+}
+
+.category-popover.open {
+  display: block;
+}
+
+.pop-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.pop-item {
+  padding: 6px 8px;
+  font-size: 11px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+
+.pop-item.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* =========================================================================
+   Detail, Series & Forms
+   ========================================================================= */
+.breadcrumb-path {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: calc(13px * var(--font-scale));
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.breadcrumb-item {
+  cursor: pointer;
+  color: var(--primary);
+}
+
+.breadcrumb-item:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+.breadcrumb-arrow {
+  color: var(--sub);
+  font-size: 11px;
+  margin: 0 2px;
+  user-select: none;
 }
 
 .detail-hero {
@@ -1269,11 +1487,6 @@ body.theme-dark .weather-badge {
   border-radius: 8px;
   padding: 3px;
   border: 2px solid transparent;
-  transition: transform 0.12s ease;
-}
-
-.series-quick-item:active {
-  transform: scale(0.96);
 }
 
 .series-quick-item.current {
@@ -1314,6 +1527,46 @@ body.theme-dark .weather-badge {
 .series-quick-item.current .series-quick-label {
   color: var(--accent);
   font-weight: 700;
+}
+
+.series-item-card {
+  position: relative;
+}
+
+.series-item-remove-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(207, 34, 46, 0.9);
+  color: #fff;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+  z-index: 5;
+}
+
+@media (hover: hover) {
+  .series-item-card:hover .series-item-remove-btn {
+    opacity: 1;
+  }
+}
+
+.series-list-body.manage-mode .series-item-remove-btn {
+  opacity: 1;
+}
+
+.series-item-remove-btn:hover {
+  transform: scale(1.1);
+  background: var(--danger);
 }
 
 .perk-edit-list {
@@ -1383,14 +1636,22 @@ body.theme-dark .weather-badge {
   font-size: 13px;
 }
 
-.dup-alert {
+.dup-alert,
+.backup-warn {
   background: #fff8e6;
   border: 1px solid #f0c36d;
   color: #7c4a00;
   border-radius: 12px;
   padding: 10px 12px;
   margin-bottom: 12px;
-  font-size: calc(13px * var(--font-scale));
+  font-size: calc(12.5px * var(--font-scale));
+}
+
+body.theme-dark .dup-alert,
+body.theme-dark .backup-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.4);
+  color: #fde68a;
 }
 
 .dup-alert-title {
@@ -1433,17 +1694,17 @@ body.theme-dark .weather-badge {
   font-family: inherit;
 }
 
-/* [v3.3.1] 修正 Checkbox 跑版與單行排版 */
 .setting-checkbox-row {
   display: flex;
   align-items: center;
   margin-bottom: 10px;
 }
+
 .setting-checkbox-row input[type="checkbox"] {
-  width: 16px !important;
-  height: 16px !important;
-  padding: 0 !important;
-  margin: 0 !important;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin: 0;
   cursor: pointer;
 }
 
@@ -1516,6 +1777,19 @@ body.theme-dark .weather-badge {
   text-align: center;
 }
 
+.mini-action-btn.primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.mini-action-btn.danger {
+  background: rgba(207, 34, 46, 0.1);
+  color: var(--danger);
+  border-color: rgba(207, 34, 46, 0.3);
+}
+
 .candidate-strip {
   display: flex;
   gap: 8px;
@@ -1570,7 +1844,6 @@ body.theme-dark .weather-badge {
   font-weight: 600;
 }
 
-/* [v3.6.3] 新增/編輯 Modal 行內「＋新增標籤」膠囊樣式 */
 .tag-chip.add-chip {
   background: var(--surface);
   border: 1px dashed var(--accent);
@@ -1581,8 +1854,22 @@ body.theme-dark .weather-badge {
 
 .tag-chip.add-chip:hover {
   background: var(--accent);
-  color: #ffffff;
+  color: #fff;
   border-style: solid;
+}
+
+.micro-tag-search {
+  height: 26px;
+  width: 140px;
+  padding: 2px 8px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
 }
 
 .star-picker {
@@ -1656,27 +1943,9 @@ body.theme-dark .weather-badge {
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
 }
 
-.series-item {
-  display: flex;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 10px;
-  align-items: center;
-  cursor: pointer;
-  background: var(--surface);
-}
-
-.series-thumb {
-  width: 48px;
-  height: 72px;
-  border-radius: 6px;
-  background: var(--pill-bg);
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
+/* =========================================================================
+   Stats, Perks Wall, Music, Tag Tree & Toasts
+   ========================================================================= */
 .dash-group { margin-bottom: 14px; }
 
 .dash-group-title {
@@ -1708,19 +1977,6 @@ body.theme-dark .weather-badge {
   background: var(--pill-bg);
   flex-shrink: 0;
 }
-
-.trend-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: calc(11px * var(--font-scale));
-}
-
-.trend-label { width: 64px; color: var(--sub); flex-shrink: 0; }
-.trend-track { flex: 1; height: 8px; background: var(--pill-bg); border-radius: 99px; overflow: hidden; }
-.trend-fill { height: 100%; background: var(--accent); border-radius: 99px; }
-.trend-val { min-width: 72px; text-align: right; font-weight: 600; flex-shrink: 0; }
 
 .changelog-list {
   margin: 8px 0 16px;
@@ -1850,244 +2106,6 @@ body.theme-dark .weather-badge {
   display: block;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--sub);
-}
-
-.status-note {
-  font-size: calc(12px * var(--font-scale));
-  color: var(--accent);
-  margin-top: 4px;
-  min-height: 16px;
-}
-
-.backup-warn {
-  background: #fff8e6;
-  border: 1px solid #f0c36d;
-  color: #7c4a00;
-  padding: 8px 10px;
-  border-radius: 10px;
-  font-size: 12px;
-  margin-bottom: 10px;
-}
-
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 72px;
-  transform: translateX(-50%);
-  background: rgba(31, 35, 40, 0.92);
-  color: #fff;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  z-index: 100;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-.toast.show {
-  opacity: 1;
-}
-
-/* [v3.0.0] 已套用條件膠囊 (Active Chips) 樣式 */
-.active-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 9px;
-  font-size: 11px;
-  border-radius: 20px;
-  background: var(--surface);
-  border: 1px solid var(--primary);
-  color: var(--primary);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-.active-chip:hover {
-  background: var(--primary);
-  color: #fff;
-}
-.active-chip.clear-all {
-  border-color: var(--sub);
-  color: var(--sub);
-}
-.active-chip.clear-all:hover {
-  background: var(--sub);
-  color: #fff;
-}
-
-/* [v3.0.0] 批量整理模式 (Batch Mode) 勾選框與選中外框樣式 */
-.batch-chk {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  z-index: 5;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--primary);
-  pointer-events: none;
-}
-.book-card.batch-selected,
-.small-card.batch-selected,
-.list-row.batch-selected {
-  outline: 2px solid var(--primary);
-  border-radius: 10px;
-}
-
-/* [v3.1.2] 橫向標籤列補齊右側邊界與純符號按鈕樣式 */
-#tabsBar {
-  padding-right: 16px !important;
-  transition: all 0.2s ease-in-out;
-}
-
-/* [v3.2.2] 分類標籤列全寬向下多行展開樣式 */
-#tabsBar.is-expanded {
-  flex-wrap: wrap !important;
-  overflow-x: visible !important;
-  white-space: normal !important;
-  padding-bottom: 8px !important;
-}
-
-.match-btn, .popover-btn {
-  padding: 2px 8px;
-  font-size: 13px;
-  font-weight: 700;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--sub);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.match-btn.active, .popover-btn:hover {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-
-/* 次級標籤列 */
-.sub-category-bar {
-  margin: 6px 14px 0;
-  padding: 8px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  display: flex;
-  flex-direction: column;
-}
-.sub-pill {
-  padding: 2px 8px;
-  font-size: 11px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  color: var(--main);
-  cursor: pointer;
-}
-.sub-pill.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-
-/* [v3.3.1] PWA 更新提示 Toast 樣式 */
-.pwa-update-toast {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 9999;
-  background: var(--surface);
-  border: 1px solid var(--primary);
-  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
-  padding: 10px 14px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--text);
-}
-
-/* [v3.3.2 預載] Modal 行內 26px 微型標籤搜尋框 */
-.micro-tag-search {
-  height: 26px !important;
-  width: 140px !important;
-  padding: 2px 8px !important;
-  font-size: 11px !important;
-  border-radius: 999px !important;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  display: inline-block;
-  margin-left: 8px;
-  vertical-align: middle;
-}
-
-/* [v3.4.5] 音樂播放器與右側控制群組緊密靠最右對齊，維護頂部俐落排版 */
-.mini-music-player {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 6px 10px;
-  height: 42px;
-  flex: 0 0 auto;
-  min-width: 180px;
-  max-width: 250px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.mini-music-player .player-info {
-  font-size: 11px;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 55%;
-  font-weight: 500;
-}
-
-.mini-music-player .player-controls {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.player-btn {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 8px;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.player-btn:hover {
-  background: var(--primary);
-  color: #fff;
-}
-
-.player-btn.active {
-  background: var(--primary);
-  color: #fff;
-  border-color: var(--primary);
-}
-
-/* 音樂曲目單列項目 */
 .track-row {
   display: flex;
   align-items: center;
@@ -2106,91 +2124,7 @@ body.theme-dark .weather-badge {
   background: rgba(47, 111, 94, 0.12);
   border-left: 3px solid var(--primary);
 }
-/* 快選Pop-over網格面板 */
-.category-popover {
-  position: fixed;
-  top: 110px;
-  right: 16px;
-  z-index: 1000;
-  width: 280px;
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-  display: none;
-}
-.category-popover.open {
-  display: block;
-}
-.pop-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  max-height: 260px;
-  overflow-y: auto;
-}
-.pop-item {
-  padding: 6px 8px;
-  font-size: 11px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg);
-  text-align: center;
-  cursor: pointer;
-}
-.pop-item.active {
-  background: var(--primary);
-  color: #fff;
-}
 
-/* [v3.4.0] 獨立狀態選單樣式 */
-.status-select {
-  background: var(--pill-bg);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 9px;
-  padding: 4px 8px;
-  font-size: clamp(11px, calc(12px * var(--font-scale)), 14px);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-/* [v3.4.0] 詳情 Modal 無 Icon 純文字層級箭頭 (Breadcrumb Path) */
-.breadcrumb-path {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  font-size: calc(13px * var(--font-scale));
-  font-weight: 500;
-  color: var(--text);
-  margin-bottom: 8px;
-  padding: 6px 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.breadcrumb-item {
-  cursor: pointer;
-  color: var(--primary);
-  transition: opacity 0.15s ease;
-}
-
-.breadcrumb-item:hover {
-  text-decoration: underline;
-  opacity: 0.85;
-}
-
-.breadcrumb-arrow {
-  color: var(--sub);
-  font-size: 11px;
-  margin: 0 2px;
-  user-select: none;
-}
-
-/* [v3.6.5] 設定頁純文字樹狀標籤管理介面 */
 .settings-tag-tree {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -2205,7 +2139,7 @@ body.theme-dark .weather-badge {
   position: relative;
   margin: 4px 0;
   padding-left: 16px;
-  border-left: 1px dashed var(--border); /* 樹狀階層連接線 */
+  border-left: 1px dashed var(--border);
 }
 
 .tag-tree-node.level-1 {
@@ -2254,4 +2188,54 @@ body.theme-dark .weather-badge {
 
 .tag-tree-add-btn:hover {
   text-decoration: underline;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--sub);
+}
+
+.status-note {
+  font-size: calc(12px * var(--font-scale));
+  color: var(--accent);
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  background: rgba(31, 35, 40, 0.92);
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.toast.show {
+  opacity: 1;
+}
+
+.pwa-update-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
 }
