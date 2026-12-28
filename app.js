@@ -1218,12 +1218,24 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       });
     }
 
-    // [v3.1.2] 漫畫追更狀態 (連載中 / 已完結) 過濾
+    // [v3.5.2] 漫畫／BL 追更狀態 (連載中 / 已完結) 與分級來源 (清水 / 澀澀 / N站) 雙重過濾
     if (state.mangaStatusFilter !== 'all') {
       const targetTag = state.mangaStatusFilter === 'ongoing' ? '連載中' : '已完結';
       sourceItems = sourceItems.filter((it) => {
         const itemCats = normalizeCategories(it.categories, it.category);
         return itemCats.includes(targetTag);
+      });
+    }
+
+    if (state.mangaSubRating !== 'all') {
+      sourceItems = sourceItems.filter((it) => {
+        const itemCats = normalizeCategories(it.categories, it.category);
+        if (state.mangaSubRating === 'sfw') return itemCats.includes('清水');
+        if (state.mangaSubRating === 'nsfw') return itemCats.includes('澀澀');
+        if (state.mangaSubRating === 'nstation') {
+          return itemCats.includes('N站') || (it.publisher && it.publisher.includes('N站')) || (it.borrowSource && it.borrowSource.includes('N站'));
+        }
+        return true;
       });
     }
 
