@@ -1325,11 +1325,11 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
           matchedCount: node.matchedCount,
           nextVolumeSuggestion: node.nextVolumeSuggestion,
           cover: members.find((m) => m.cover)?.cover || node.latestEntry?.cover || '',
-          title: node.seriesName,
+         title: node.seriesName,
           author: node.latestEntry?.author || '',
-          rating: Math.round(
-            members.reduce((acc, m) => acc + (m.rating || 0), 0) / Math.max(1, members.length)
-          ),
+          // [v3.6.1] 採用快取的有效算術平均星等（排除未評分/0分集數）
+          rating: info.avgRating,
+          ratedCount: info.ratedCount,
           date: info.latestItem?.date || '',
           updatedAt: info.latestItem?.updatedAt || node.latestEntry?.updatedAt || 0,
           info
