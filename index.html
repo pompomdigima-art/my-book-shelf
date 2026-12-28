@@ -242,6 +242,18 @@
           </div>
         </div>
 
+ <!-- [v3.6.5] 全館分級標籤管理面板 (純文字極簡 ＋ 右上角單一編輯按鈕) -->
+      <div class="sub-panel">
+        <div class="sub-panel-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>🏷️ 全館分級標籤管理</span>
+          <button type="button" class="mini-action-btn primary" id="toggleTagTreeEditBtn">編輯</button>
+        </div>
+        <p style="font-size:12px; color:var(--sub); margin-top:4px; margin-bottom:8px;">
+          點擊「編輯」可直接拖移線條改變屬性、點擊標籤改名/封存/刪除，或在線條末端直接新增。
+        </p>
+        <div id="settingsTagTreeWrap" class="settings-tag-tree"></div>
+      </div>
+        
         <div class="sub-panel" id="bookProgressPanel">
           <div class="sub-panel-title">📖 閱讀進度（頁數）</div>
           <div class="grid-2">
