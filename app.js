@@ -950,6 +950,34 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return 'clear';
   }
 
+// [v3.5.0] 頂部動態掛件顯示控制 (小恐龍 ＋ Mini播放器，全關時容器自動塌陷)
+  function updateHeaderWidgetsVisibility() {
+    const dinoWrap = document.getElementById('dinoLaneWrap');
+    const miniPlayer = document.getElementById('miniMusicPlayer');
+    if (dinoWrap) {
+      dinoWrap.style.display = state.enableDinoTrack ? 'flex' : 'none';
+    }
+    if (miniPlayer) {
+      miniPlayer.style.display = state.enableMiniMusic ? 'flex' : 'none';
+    }
+  }
+
+  function initDinoTrack() {
+    const canvas = document.getElementById('dinoCanvas');
+    const laneWrap = document.getElementById('dinoLaneWrap');
+    if (!canvas) return;
+
+    if (!state.enableDinoTrack) {
+      if (laneWrap) laneWrap.style.display = 'none';
+      canvas.style.display = 'none';
+      if (dinoTrackController) {
+        dinoTrackController.destroy();
+        dinoTrackController = null;
+      }
+      updateHeaderWidgetsVisibility();
+      return;
+    }
+  
   function initDinoTrack() {
     const canvas = document.getElementById('dinoCanvas');
     const laneWrap = document.getElementById('dinoLaneWrap');
