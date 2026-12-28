@@ -1422,19 +1422,26 @@ const REMOVED_CATEGORY_TAGS = new Set(['電子書', '紙本書']);
       )
       .join('');
 
-    bar.querySelectorAll('.media-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.mediaFilter = btn.dataset.media || 'all';
-        state.tabFilter = 'all';
-        state.selectedCategories.clear();
-        state.mangaStatusFilter = 'all';
-        state.mangaSubRating = 'all';
-        state.currentPage = 1;
-        renderMediaBar();
-        renderTabsBar();
-        renderShelf();
-      });
-    });
+   bar.querySelectorAll('.media-pill').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const nextMedia = btn.dataset.media || 'all';
+    state.mediaFilter = nextMedia;
+    state.tabFilter = 'all';
+    state.selectedCategories.clear();
+    if (isMediaTypeVideo(nextMedia)) {
+      resetBookHierarchyFilters();
+    } else if (nextMedia === 'book') {
+      resetMediaHierarchyFilters();
+    } else {
+      resetBookHierarchyFilters();
+      resetMediaHierarchyFilters();
+    }
+    state.currentPage = 1;
+    renderMediaBar();
+    renderTabsBar();
+    renderShelf();
+  });
+});
   }
 
   function renderTabsBar() {
