@@ -1468,7 +1468,7 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     renderSubCategoryBar();
   
   
-  // [v3.1.2] 漫畫與次級標籤專用列（含狀態連載/完結與清水/澀澀二分動態展演）
+  // [v3.5.2] 三層漸進式動態標籤列（ Level 1 ➔ Level 2 追更/分級/N站 ➔ Level 3 屬性與來源膠囊）
   function renderSubCategoryBar() {
     let subBar = document.getElementById('subCategoryBar');
     if (!subBar) {
@@ -1479,32 +1479,41 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
       mainTabs?.parentNode?.insertBefore(subBar, mainTabs.nextSibling);
     }
 
-const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('漫畫') || state.selectedCategories.has('LGBTQ+/BL');
-    if (!isManga) {
+    const isMangaOrBl = state.mediaFilter === 'manga' || 
+                        state.selectedCategories.has('漫畫') || 
+                        state.selectedCategories.has('BL') || 
+                        state.selectedCategories.has('LGBTQ+/BL');
+
+    if (!isMangaOrBl) {
       subBar.style.display = 'none';
       return;
     }
 
     subBar.style.display = 'flex';
-    const t = getLangDict(); // [v3.2.3] 載入多語系字典
-    const sfwTags = ['校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅', '先婚後愛'];
-    const nsfwTags = ['巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '雙性/孕期', '人外/觸手'];
+    const t = getLangDict();
+
+    // 通用與特化屬性標籤清單 (含短篇、強強、全一冊、商業誌)
+    const commonTags = ['短篇', '強強', '全一冊', '商業誌', '電子書', '紙本書'];
+    const sfwTags = [...commonTags, '校園', '職場', '年齡差', '演藝圈', '穿越/異世界', '竹馬/青梅', '先婚後愛'];
+    const nsfwTags = [...commonTags, '巨屌', 'ABO', 'NTR', '巨乳', '肌肉', '同人', '年下攻', '忠犬攻', '誘受/強受', '黑化/執念', '雙性/孕期', 'BDSM/主奴', '人外/觸手'];
     
-    let activeSubTags = [...sfwTags, ...nsfwTags];
+    // Level 3 標籤清單帶出判定 (包含 N站 全標籤展演)
+    let activeSubTags = Array.from(new Set([...sfwTags, ...nsfwTags]));
     if (state.mangaSubRating === 'sfw') activeSubTags = sfwTags;
     if (state.mangaSubRating === 'nsfw') activeSubTags = nsfwTags;
+    if (state.mangaSubRating === 'nstation') activeSubTags = Array.from(new Set([...sfwTags, ...nsfwTags]));
 
-    // [v3.3.2] 補齊顯式的【全部】按鈕，讓狀態選擇更清晰
     let html = `
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
         <span style="font-size: 11px; color: var(--sub);">${escapeHtml(t.mangaTracking || '追更：')}</span>
         <button type="button" class="sub-pill ${state.mangaStatusFilter === 'all' ? 'active' : ''}" data-mstatus="all">${escapeHtml(t.allTab || '全部')}</button>
         <button type="button" class="sub-pill ${state.mangaStatusFilter === 'ongoing' ? 'active' : ''}" data-mstatus="ongoing">${escapeHtml(getCategoryDisplayName('連載中', state.lang))}</button>
         <button type="button" class="sub-pill ${state.mangaStatusFilter === 'completed' ? 'active' : ''}" data-mstatus="completed">${escapeHtml(getCategoryDisplayName('已完結', state.lang))}</button>
-        <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級：')}</span>
+        <span style="font-size: 11px; color: var(--sub); margin-left: 8px;">${escapeHtml(t.mangaRating || '分級／來源：')}</span>
         <button type="button" class="sub-pill ${state.mangaSubRating === 'all' ? 'active' : ''}" data-mrating="all">${escapeHtml(t.allTab || '全部')}</button>
         <button type="button" class="sub-pill ${state.mangaSubRating === 'sfw' ? 'active' : ''}" data-mrating="sfw">${escapeHtml(getCategoryDisplayName('清水', state.lang))}</button>
         <button type="button" class="sub-pill ${state.mangaSubRating === 'nsfw' ? 'active' : ''}" data-mrating="nsfw">${escapeHtml(getCategoryDisplayName('澀澀', state.lang))}</button>
+        <button type="button" class="sub-pill ${state.mangaSubRating === 'nstation' ? 'active' : ''}" data-mrating="nstation">${escapeHtml(getCategoryDisplayName('N站', state.lang))}</button>
       </div>
       <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px;">
     `;
@@ -1519,8 +1528,7 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
 
     subBar.querySelectorAll('[data-mstatus]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const val = btn.dataset.mstatus;
-        state.mangaStatusFilter = state.mangaStatusFilter === val ? 'all' : val;
+        state.mangaStatusFilter = btn.dataset.mstatus || 'all';
         renderSubCategoryBar();
         renderShelf();
       });
@@ -1541,7 +1549,6 @@ const isManga = state.mediaFilter === 'manga' || state.selectedCategories.has('�
         if (state.selectedCategories.has(tag)) state.selectedCategories.delete(tag);
         else state.selectedCategories.add(tag);
         renderSubCategoryBar();
-        renderActiveChipsAndBatchBar(getFilteredEntries());
         renderShelf();
       });
     });
