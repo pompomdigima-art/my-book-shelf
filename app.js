@@ -475,14 +475,34 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     return sanitizeText(rawSeries, 160).replace(/\s+/g, ' ');
   }
 
+  // [v3.6.1] 雙軌 tagId 與 aliases 別名對照映射表（支援改名全館無縫同步與歷史資料無損遷移）
+  const TAG_MAP = new Map(); // id -> { id, canonicalName, aliases: Set }
+  const CATEGORY_ALIASES = {
+    'BL/LGBTQ+': 'BL',
+    'LGBTQ+/BL': 'BL',
+    '輕小說/BL': 'BL',
+    '小說': '文學書',
+    '小說/文學': '文學書'
+  };
+
   function normalizeCategory(rawCat) {
     const clean = sanitizeText(rawCat, 40);
     if (!clean) return '';
-    if (CATEGORY_SYNONYMS[clean]) return CATEGORY_SYNONYMS[clean];
+    
+    // 1. 優先匹配同義字與歷史別名表 (Aliases resolution)
+    if (CATEGORY_ALIASES[clean]) return CATEGORY_ALIASES[clean];
 
     const lower = clean.toLowerCase();
-    if (CATEGORY_SYNONYMS[lower]) return CATEGORY_SYNONYMS[lower];
+    if (CATEGORY_ALIASES[lower]) return CATEGORY_ALIASES[lower];
 
+    // 2. 匹配動態 tagMap 映射 (處理使用者改名後的舊歷史標籤)
+    for (const [tagId, item] of TAG_MAP.entries()) {
+      if (item.canonicalName === clean || item.aliases.has(clean) || item.aliases.has(lower)) {
+        return item.canonicalName;
+      }
+    }
+
+    // 3. 匹配多語系翻譯字典
     for (const [key, dict] of Object.entries(CATEGORY_TRANSLATIONS)) {
       for (const locLabel of Object.values(dict)) {
         if (String(locLabel).toLowerCase() === lower) {
