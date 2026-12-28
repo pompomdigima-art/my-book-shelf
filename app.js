@@ -1195,19 +1195,33 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     });
   }
 
+  // [v3.6.1] 系列資訊統計：加入「算術平均星等 (Arithmetic Average Rating)」計算與快取
   function getSeriesTrackInfo(members) {
     if (!members || members.length === 0) {
-      return { owned: 0, pending: 0, lastProgressItem: null, latestItem: null, seriesOriginalTitle: '' };
+      return { owned: 0, pending: 0, lastProgressItem: null, latestItem: null, seriesOriginalTitle: '', avgRating: 0, ratedCount: 0 };
     }
     let owned = 0;
     let pending = 0;
     let seriesOriginalTitle = '';
+    
+    // 過濾出有有效評分（rating > 0）的集數
+    let totalRatingSum = 0;
+    let ratedCount = 0;
 
     members.forEach((m) => {
       if (!seriesOriginalTitle && m.seriesOriginalTitle) seriesOriginalTitle = m.seriesOriginalTitle;
       if (m.status === 'buy' || m.status === 'preorder' || m.status === 'wishlist') pending += 1;
       else owned += 1;
+
+      const r = Number(m.rating) || 0;
+      if (r > 0) {
+        totalRatingSum += r;
+        ratedCount += 1;
+      }
     });
+
+    // 計算精準算術平均值（四捨五入至整數，若全無評分則為 0）
+    const avgRating = ratedCount > 0 ? Math.round(totalRatingSum / ratedCount) : 0;
 
     const progressCandidates = members.filter((m) =>
       m.status === 'reading' || (m.currentPage || 0) > 0 || (m.currentEpisode || 0) > 0
@@ -1218,9 +1232,8 @@ const { DinoTrackController } = window.DinoTrackSurprise || {};
     const sortedByUpdate = [...members].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     const latestItem = sortedByUpdate[0] || members[members.length - 1];
 
-    return { owned, pending, lastProgressItem, latestItem, seriesOriginalTitle };
+    return { owned, pending, lastProgressItem, latestItem, seriesOriginalTitle, avgRating, ratedCount };
   }
-
   function getProgressSummaryText(item) {
     if (!item) return '';
     if (item.mediaType === 'book') {
